@@ -27,13 +27,14 @@ function fresh() {
   const definitions = fields();
   const values = Object.fromEntries(definitions.map((f) => [f.key, f.kind === 'boolean' ? false : f.kind === 'number' ? f.min : '']));
   values.max_connections = 8; values.auto_types = 'ZIP ISO PDF MP4'; values.dns_provider = 'system';
+  const at = (h, m) => Math.floor(new Date(2026, 11, 30, h, m, 0).getTime() / 1000);
   return { configured: true, authenticated: true, owner: true, username: 'owner', csrf: 'synthetic-csrf', revision: 1, lang: 'en', mode: 'workspace', password,
     downloads: [
-      { id: 1, file: 'sample-debian-13.1-amd64.iso', url: 'https://downloads.example.test/debian.iso', status: 'Downloading', size: 4000000000, downloaded: 2380000000, speed: 12800000, category: 'General' },
-      { id: 2, file: 'sample-project-assets.zip', url: 'https://downloads.example.test/assets.zip', status: 'Queued', size: 183000000, downloaded: 0, speed: 0, category: 'Compressed' },
-      { id: 3, file: 'sample-documentation.pdf', url: 'https://downloads.example.test/guide.pdf', status: 'Complete', size: 4200000, downloaded: 4200000, speed: 0, category: 'General' },
-      { id: 4, file: 'sample-backup-with-a-long-filename-that-must-not-overflow-the-workspace.tar.gz', url: 'https://downloads.example.test/backup.tar.gz', status: 'Error', size: null, downloaded: 1200, speed: 0, category: 'General', error: 'Synthetic fixture: the source link expired.' },
-      { id: 5, file: 'sample-recording.mp4', url: 'https://downloads.example.test/recording.mp4', status: 'Stopped', size: 89000000, downloaded: 24000000, speed: 0, category: 'General' },
+      { id: 1, file: 'sample-debian-13.1-amd64.iso', url: 'https://downloads.example.test/debian.iso', status: 'Downloading', size: 4000000000, downloaded: 2380000000, speed: 12800000, category: 'General', path: '/downloads/sample-debian-13.1-amd64.iso', added: 'Dec 30 14:10:00 2026', added_at: at(14, 10) },
+      { id: 2, file: 'sample-project-assets.zip', url: 'https://downloads.example.test/assets.zip', status: 'Queued', size: 183000000, downloaded: 0, speed: 0, category: 'Compressed', path: '/downloads/Compressed/sample-project-assets.zip', added: 'Dec 30 14:08:00 2026', added_at: at(14, 8) },
+      { id: 3, file: 'sample-documentation.pdf', url: 'https://downloads.example.test/guide.pdf', status: 'Complete', size: 4200000, downloaded: 4200000, speed: 0, category: 'General', path: '/downloads/sample-documentation.pdf', added: null, added_at: null, finished: at(14, 5) },
+      { id: 4, file: 'sample-backup-with-a-long-filename-that-must-not-overflow-the-workspace.tar.gz', url: 'https://downloads.example.test/backup.tar.gz', status: 'Error', size: null, downloaded: 1200, speed: 0, category: 'General', path: '/downloads/sample-backup-with-a-long-filename-that-must-not-overflow-the-workspace.tar.gz', error: 'Synthetic fixture: the source link expired.', added: null, added_at: null },
+      { id: 5, file: 'sample-recording.mp4', url: 'https://downloads.example.test/recording.mp4', status: 'Stopped', size: 89000000, downloaded: 24000000, speed: 0, category: 'General', path: '/downloads/sample-recording.mp4', added: 'Dec 30 14:02:00 2026', added_at: at(14, 2) },
     ],
     queues: [{ name: 'Main download queue', files_at_once: 4, running: false, sync: false, ids: [2], schedule: { days: [true,true,true,true,true,true,true], start_at: null, stop_at: null, retries: null, once: null, start_on_startup: false } }, { name: 'Synchronization queue', files_at_once: 4, running: false, sync: true, ids: [], schedule: { days: [true,true,true,true,true,true,true] } }],
     categories: [{ key: 'General', name: 'General', folder: '', types: '', custom_id: null }, { key: 'Compressed', name: 'Compressed', folder: 'Compressed', types: '', custom_id: null }],
@@ -44,7 +45,24 @@ function fresh() {
 
 export async function startPreview(port = 0, options = {}) {
   let state = fresh(), delayed = null, additionPolls = 0, additionOutcome = null; const requests = [];
-  const snapshot = () => ({ downloads: state.downloads.map((d) => ({ ...d, source: d.torrent || d.url.startsWith('magnet:') ? 'torrent' : 'web' })), categories: state.categories, queues: state.queues, speed: state.downloads.reduce((n, d) => n + d.speed, 0), free: 328000000000 });
+  const downloadInfo = (d) => {
+    const out = {
+      id: d.id, file: d.file, url: d.url,
+      source: d.source || (d.torrent || String(d.url || '').startsWith('magnet:') ? 'torrent' : 'web'),
+      path: d.path || ('/downloads/' + (d.category ? d.category + '/' : '') + d.file), status: d.status, size: d.size ?? null, downloaded: d.downloaded ?? 0, speed: d.speed ?? 0,
+      added: d.added ?? null, added_at: d.added_at ?? null, category: d.category || 'General'
+    };
+    for (const key of ['error', 'left', 'exists', 'finished', 'kind', 'icon']) if (d[key] != null) out[key] = d[key];
+    if (d.torrent && out.kind == null) out.kind = 'torrent';
+    if (d.redownload) out.redownload = true;
+    return out;
+  };
+  const snapshot = () => ({
+    downloads: state.downloads.map(downloadInfo),
+    categories: state.categories.map((c) => ({ key: c.key, name: c.name })),
+    queues: state.queues.map((q) => ({ name: q.name, running: !!q.running, ids: q.ids || [] })),
+    speed: state.downloads.reduce((n, d) => n + (d.speed || 0), 0), free: 328000000000
+  });
   const config = () => ({ revision: String(state.revision), fields: state.definitions, values: state.values, categories: state.categories, queues: state.queues, server: { version: 'synthetic-fixture', downloads_root: '/downloads', timezone: 'Etc/UTC' } });
   const security = () => ({ revision: state.revision, username: state.username, policy: state.policy, bans: {} });
   const server = http.createServer(async (req, res) => {
@@ -58,10 +76,10 @@ export async function startPreview(port = 0, options = {}) {
       if (state.mode === 'setup') state.configured = false;
       if (state.mode === 'bypass' || state.mode === 'torrent-add-bypass') state.owner = false;
       if (state.mode === 'empty') state.downloads = [];
-      if (state.mode === 'torrent') Object.assign(state.downloads[0], { file: 'sample-open-data', url: 'magnet:?xt=urn:btih:0123456789012345678901234567890123456789', torrent: {
+      if (state.mode === 'torrent') Object.assign(state.downloads[0], { file: 'sample-open-data', url: 'magnet:?xt=urn:btih:0123456789012345678901234567890123456789', status: 'Complete', speed: 0, source: 'torrent', torrent: {
         hash: '0123456789012345678901234567890123456789', metadata_available: true, files_truncated: false, busy: false, uploaded: 1024, seeded_seconds: 60,
         upload_limit_kb: 0, in_order: false, ends_first: true, files: [{ index: 0, path: 'open-data/readme.txt', size: 1024, selected: true, downloaded: 1024 }, { index: 1, path: 'open-data/a-long-filename-for-an-international-dataset-ملف-البيانات.csv', size: 8388608, selected: true, downloaded: 1048576 }],
-        peers: [{ address: '192.0.2.5:6881', client: 'Synthetic peer', downloaded: 2048, uploaded: 1024 }], trackers: ['https://tracker.example.test/announce'], pieces_complete: 4, pieces_total: 32,
+        peers: [{ address: '192.0.2.5:6881', client: 'Synthetic peer', downloaded: 2048, uploaded: 1024, transport: 'tcp' }], trackers: ['https://tracker.example.test/announce'], pieces_complete: 4, pieces_total: 32,
       } });
       if (options.seed) options.seed(state, url);
       res.writeHead(200, { 'Content-Type': 'text/html', 'Cache-Control': 'no-store' });
@@ -114,7 +132,10 @@ export async function startPreview(port = 0, options = {}) {
         if (body.duplicate_choice === 'existing') { send({ id: existing.id, pending: false, duplicate: true }); return; }
       }
       const id = Math.max(0, ...state.downloads.map((d) => d.id)) + 1;
-      state.downloads.push({ id, file: body?.url?.split('/').pop() || 'sample-uploaded.torrent', url: body?.url || 'magnet:?xt=urn:btih:sample', category: body?.category || 'General', status: body?.start === false ? 'Queued' : 'Downloading', size: null, downloaded: 0, speed: 0 }); send({ id, pending: false }); return;
+      const now = new Date();
+      const stamp = `${now.toLocaleString('en-US', { month: 'short' })} ${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} ${now.getFullYear()}`;
+      const file = body?.url?.split('/').pop() || 'sample-uploaded.torrent';
+      state.downloads.push({ id, file, url: body?.url || 'magnet:?xt=urn:btih:sample', category: body?.category || 'General', status: body?.start === false ? 'Queued' : 'Downloading', size: null, downloaded: 0, speed: 0, path: '/downloads/' + file, added: stamp, added_at: Math.floor(now.getTime() / 1000) }); send({ id, pending: false }); return;
     }
     if (path === '/api/v1/actions') {
       const done = [], skipped = [];
@@ -131,7 +152,7 @@ export async function startPreview(port = 0, options = {}) {
       if (additionOutcome) { send(additionOutcome); return; }
       if (body.op === 'torrent.add.cancel') { additionOutcome = { state: 'cancelled' }; send(additionOutcome); return; }
       if (body.approve_existing !== true) { fail('confirmation-required'); return; }
-      state.downloads.push({ id: 6, file: 'reuse-fixture', url: 'magnet:?xt=urn:btih:reuse', status: 'Queued', size: 8, downloaded: 4, speed: 0, category: 'General' });
+      state.downloads.push({ id: 6, file: 'reuse-fixture', url: 'magnet:?xt=urn:btih:reuse', status: 'Queued', size: 8, downloaded: 4, speed: 0, category: 'General', path: '/downloads/reuse-fixture', added: 'Dec 30 14:12:00 2026', added_at: Math.floor(new Date(2026, 11, 30, 14, 12, 0).getTime() / 1000) });
       additionOutcome = { state: 'added', id: 6, reused: true }; send(additionOutcome); return;
     }
     if (path === '/api/v1/auth/settings') {
@@ -147,7 +168,20 @@ export async function startPreview(port = 0, options = {}) {
     if (path === '/api/v1/devices/revoke') { if (body.current_password !== state.password) fail('invalid-credentials', 401); else { state.devices = state.devices.filter((d) => d.id !== body.id); send({ ok: true }); } return; }
     if (path === '/api/v1/manage') {
       if (req.method === 'GET' || body.op === 'config') { send(config()); return; }
-      if (body.op === 'details') { const d = state.downloads.find((d) => d.id === body.id); const segments = d.size && d.status === 'Downloading' && !d.torrent ? Array.from({ length: 6 }, (_, index) => { const start = Math.floor(d.size * index / 6), end = Math.floor(d.size * (index + 1) / 6); return { start, end, cursor: start + Math.floor((end - start) * d.downloaded / d.size) }; }) : []; send({ ...d, path: '/downloads/' + (d.relative_folder ? d.relative_folder + '/' : '') + d.file, resumable: true, plain_file: !d.torrent, relative_folder: d.relative_folder || '', moving: false, expected_checksum: d.expected_checksum || '', checksum_result: d.checksum_result || null, limit_kb: d.limit_kb || 0, description: d.description || '', segments, connections: segments.map((s, index) => ({ id: index + 1, downloaded: s.cursor - s.start, speed: Math.floor(d.speed / 6), status: 'Receiving data...' })), log: [[1794182400, 'Synthetic fixture: transfer started.']] }); return; }
+      if (body.op === 'details') {
+        const d = state.downloads.find((d) => d.id === body.id);
+        const segments = d.size && d.status === 'Downloading' && !d.torrent ? Array.from({ length: 6 }, (_, index) => { const start = Math.floor(d.size * index / 6), end = Math.floor(d.size * (index + 1) / 6); return { start, end, cursor: start + Math.floor((end - start) * d.downloaded / d.size) }; }) : [];
+        send({
+          id: d.id, file: d.file, url: d.url,
+          path: '/downloads/' + (d.relative_folder ? d.relative_folder + '/' : '') + d.file,
+          description: d.description || '', resumable: true, limit_kb: d.limit_kb || 0, category: d.category || 'General',
+          log: [[1794182400, 'Synthetic fixture: transfer started.']],
+          connections: segments.map((s, index) => ({ id: index + 1, downloaded: s.cursor - s.start, speed: Math.floor((d.speed || 0) / 6), status: 'Receiving data...' })),
+          segments, moving: false, relative_folder: d.relative_folder || null,
+          expected_checksum: d.expected_checksum || null, checksum_result: d.checksum_result || null,
+          plain_file: !d.torrent, torrent: d.torrent || null
+        }); return;
+      }
       if (body.op === 'download.update') { Object.assign(state.downloads.find((d) => d.id === body.id), body); send({ ok: true }); return; }
       if (body.op === 'download.move') {
         if (body.folder.includes('..')) { fail('folder-outside-downloads'); return; }

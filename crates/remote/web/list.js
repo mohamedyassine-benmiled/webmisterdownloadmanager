@@ -17,7 +17,7 @@ var COLS = [
   { id: 'size', w: [88, 80], num: true, sort: function (i) { return i.size || i.done; } },
   { id: 'speed', w: [96, 88], num: true, sort: function (i) { return i.speed; } },
   { id: 'eta', w: [80, 72], num: true, sort: function (i) { var e = W.eta(i); return e === null ? Infinity : e; } },
-  { id: 'added', w: [112, 104], sort: function (i) { return i.added || i._order; } }
+  { id: 'added', w: [112, 104], sort: function (i) { return i.added == null ? null : i.added; } }
 ];
 var NAME_SORT = function (i) { return (i.name || '').toLowerCase(); };
 
@@ -273,6 +273,10 @@ function viewItems() {
   var collator = new Intl.Collator(LANG, { numeric: true });
   list.sort(function (a, b) {
     var x = get(a), y = get(b);
+    if (x === null || x === undefined || y === null || y === undefined) {
+      if (x == null && y == null) return order[a.id] - order[b.id];
+      return x == null ? 1 : -1;
+    }
     if (typeof x === 'string' || typeof y === 'string') {
       var cmp = collator.compare(String(x), String(y));
       if (cmp) return cmp * W.state.sort.dir;

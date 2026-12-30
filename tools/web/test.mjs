@@ -591,9 +591,9 @@ try {
 
   /* ---------- Review round 1: bug regression checks ---------- */
   liveAutoFull = true;
-  const openLive = async () => {
+  const openLive = async (path = '') => {
     const before = liveFullSent;
-    await page.goto(preview.url); await loaded();
+    await page.goto(preview.url + path); await loaded();
     await eventually(() => liveFullSent > before);
     await sleep(120);
     return liveRoutes.at(-1);
@@ -892,6 +892,18 @@ try {
   assert.equal(limitLayout.appearance, 'textfield', 'number spinners are hidden');
   await page.setViewportSize({ width: 1440, height: 1000 });
   check('R6 limit value fields disable with their checkbox, sit under the label on a phone and hide number spinners');
+
+  await openLive();
+  const addedCells = await page.locator('#tbody .c-added').allTextContents();
+  assert.equal(addedCells.some((t) => /Invalid Date|undefined|NaN|null/.test(t)), false, `Added column has no invalid text (${addedCells.join(' | ')})`);
+  assert.equal(await rowFor('sample-documentation').locator('.c-added').textContent(), '—');
+  assert.equal(await page.evaluate(() => [WM.fmtDate(null), WM.fmtDate(NaN), WM.fmtDate('not a date')].join('|')), '—|—|—');
+  await page.locator('.th-sort[data-col="added"]').click();
+  assert.match(await page.locator('#tbody tr').last().locator('.filename').textContent(), /sample-(documentation|backup)/);
+  await page.locator('.th-sort[data-col="added"]').click();
+  assert.match(await page.locator('#tbody tr').last().locator('.filename').textContent(), /sample-(documentation|backup)/);
+  check('P1 Added column formats added_at timestamps, shows an em dash without one, and sorts missing dates last both ways');
+
 
   await openLive();
   liveAutoFull = false;

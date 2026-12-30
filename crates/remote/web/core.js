@@ -107,8 +107,10 @@ W.fmtEta = function (sec) {
   return (h ? h + ':' : '') + p(m) + ':' + p(s);
 };
 W.fmtDate = function (t) {
-  if (!t) return '—';
-  var d = new Date(t > 1e12 ? t : t * 1000), now = new Date();
+  if (t === null || t === undefined || t === '') return '—';
+  var d = new Date(typeof t === 'number' && t < 1e12 ? t * 1000 : t);
+  if (isNaN(d.getTime())) return '—';
+  var now = new Date();
   var time = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
   if (d.toDateString() === now.toDateString()) return T('Today') + ' ' + time;
   var locale = LANG === 'de' ? 'de-DE' : (!LANG || LANG === 'en' ? 'en-GB' : LANG);

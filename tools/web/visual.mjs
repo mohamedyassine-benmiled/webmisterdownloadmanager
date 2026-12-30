@@ -48,17 +48,25 @@ function torrentFor(it) {
 }
 
 const STATUS = { downloading: 'Downloading', queued: 'Queued', stopped: 'Stopped', finished: 'Complete', error: 'Error' };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function stampText(ms) {
+  const d = new Date(ms);
+  return `${MONTHS[d.getMonth()]} ${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')} ${d.getFullYear()}`;
+}
 function seed(state, url) {
   const queueIds = {};
   state.categories = mock.categories.map((c) => ({ key: c.id, name: c.name, folder: c.folder, types: c.ext, custom_id: null }));
   state.downloads = mock.items.map((it, i) => {
     if (it.queue) (queueIds[it.queue] = queueIds[it.queue] || []).push(i + 1);
-    return {
+    const dated = i < 46;
+    const row = {
       id: i + 1, file: it.name, url: it.url, status: STATUS[it.state] || 'Stopped',
       size: it.size || null, downloaded: Math.round(it.done || 0), speed: Math.round(it.speed || 0),
-      category: it.category, error: it.error || '', short: it.short || '', added: it.added,
-      description: it.description || '', relative_folder: '', seeding: !!it.seeding, torrent: torrentFor(it)
+      category: it.category, added: dated ? stampText(it.added) : null, added_at: dated ? Math.floor(it.added / 1000) : null,
+      description: it.description || '', relative_folder: '', torrent: torrentFor(it), directory: it.folder
     };
+    if (it.error) row.error = it.error;
+    return row;
   });
   state.queues = mock.queues.map((q) => ({
     name: q.name, files_at_once: q.concurrent, running: !!q.running, sync: q.id === 'sync', ids: queueIds[q.id] || [],

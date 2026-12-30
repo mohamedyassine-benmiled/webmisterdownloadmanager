@@ -47,6 +47,7 @@ pub fn info(i: &Item, remote: bool, exists: Option<bool>) -> DownloadInfo {
         size: i.size,
         downloaded: i.downloaded,
         speed: if i.live.is_some() { i.rate() as u64 } else { 0 },
+        added_at: i.added.as_deref().and_then(stamp_timestamp),
         added: i.added.clone(),
         category: i.category.key().into_owned(),
         error: i.error.clone().filter(|_| i.status == Status::Error),
@@ -58,6 +59,16 @@ pub fn info(i: &Item, remote: bool, exists: Option<bool>) -> DownloadInfo {
         redownload: i.can_redownload(),
         icon: None,
     }
+}
+
+/// A stored "Added" stamp as seconds since 1970 in the server's local time.
+pub(crate) fn stamp_timestamp(stored: &str) -> Option<i64> {
+    use chrono::TimeZone;
+    let naive = crate::model::stamp_time(stored)?;
+    chrono::Local
+        .from_local_datetime(&naive)
+        .earliest()
+        .map(|at| at.timestamp())
 }
 
 /// What downloads `i` when it isn't a plain file ([`DownloadInfo::kind`]).
@@ -572,5 +583,18 @@ mod tests {
         assert_eq!(look_at(&archive), Found::Extracted, "its folder is there");
         std::fs::remove_dir(&folder).unwrap();
         assert_eq!(look_at(&archive), Found::Gone, "its folder is gone too");
+    }
+
+    #[test]
+    fn added_at_reads_local_stamps_and_ignores_missing_or_garbage() {
+        let stamp = "Dec 30 14:10:00 2026";
+        let at = stamp_timestamp(stamp).expect("a stored stamp has a timestamp");
+        let local = chrono::DateTime::from_timestamp(at, 0)
+            .unwrap()
+            .with_timezone(&chrono::Local);
+        assert_eq!(local.format("%b %d %H:%M:%S %Y").to_string(), stamp);
+        assert_eq!(stamp_timestamp(""), None);
+        assert_eq!(stamp_timestamp("not a date"), None);
+        assert_eq!(stamp_timestamp("Dec 99 99:99:99 2026"), None);
     }
 }

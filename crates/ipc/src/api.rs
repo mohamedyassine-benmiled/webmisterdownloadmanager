@@ -205,6 +205,9 @@ pub struct DownloadInfo {
     pub speed: u64,
     /// When it was added, as the list shows it; null for downloads from before that column.
     pub added: Option<String>,
+    /// When it was added, in seconds since 1970 (null when the list doesn't know).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub added_at: Option<i64>,
     /// Its category's `key` (see [`CategoryInfo`]).
     #[serde(default)]
     pub category: String,

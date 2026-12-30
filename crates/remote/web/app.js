@@ -22,7 +22,7 @@ W.mapDownload = function (x) {
   return {
     id: x.id, name: x.file, size: x.size, done: x.downloaded ?? 0, url: x.url || '', category: x.category || '',
     folder: x.relative_folder || '', state: state, queue: queue, speed: x.speed || 0, up: 0, torrent: torrent,
-    error: x.error || '', short: x.short || '', resume: x.resumable, ratio: null, added: x.added || null, seeding: !!x.seeding,
+    error: x.error || '', short: x.short || '', resume: x.resumable, ratio: null, added: x.added_at == null ? null : x.added_at, seeding: !!x.seeding,
     description: x.description || '', peers: x.torrent?.peers?.length || 0, seeds: 0, _order: x._order
   };
 };

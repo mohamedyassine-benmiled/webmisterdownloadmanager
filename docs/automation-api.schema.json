@@ -194,6 +194,14 @@
             "null"
           ]
         },
+        "added_at": {
+          "description": "When it was added, in seconds since 1970 (null when the list doesn't know).",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "category": {
           "default": "",
           "description": "Its category's `key` (see [`CategoryInfo`]).",
