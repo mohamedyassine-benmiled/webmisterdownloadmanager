@@ -14,9 +14,9 @@ var COLS = [
   { id: 'description', w: [160, 140], sort: function (i) { return i.description || ''; } },
   { id: 'status', w: [132, 112], sort: function (i) { return W.statusKey(i); } },
   { id: 'progress', w: [160, 120], sort: function (i) { var p = W.pct(i); return p === null ? -1 : p; } },
-  { id: 'size', w: [88, 80], num: true, sort: function (i) { return i.size || i.done; } },
-  { id: 'speed', w: [96, 88], num: true, sort: function (i) { return i.speed; } },
-  { id: 'eta', w: [80, 72], num: true, sort: function (i) { var e = W.eta(i); return e === null ? Infinity : e; } },
+  { id: 'size', w: [88, 80], rtl: [104, 104], num: true, sort: function (i) { return i.size || i.done; } },
+  { id: 'speed', w: [96, 88], rtl: [128, 128], num: true, sort: function (i) { return i.speed; } },
+  { id: 'eta', w: [80, 72], rtl: [108, 104], num: true, sort: function (i) { var e = W.eta(i); return e === null ? Infinity : e; } },
   { id: 'added', w: [112, 104], sort: function (i) { return i.added == null ? null : i.added; } }
 ];
 var NAME_SORT = function (i) { return (i.name || '').toLowerCase(); };
@@ -36,7 +36,10 @@ function visibleCols() {
     return true;
   });
 }
-function colWidth(c) { return W.state.widths[c.id] || c.w[compact() ? 1 : 0]; }
+function colWidth(c) {
+  var base = document.documentElement.dir === 'rtl' && c.rtl ? c.rtl : c.w;
+  return W.state.widths[c.id] || base[compact() ? 1 : 0];
+}
 
 /* ---------- header ---------- */
 function buildHead() {

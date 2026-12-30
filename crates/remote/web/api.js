@@ -239,12 +239,26 @@ $('remove-dialog').addEventListener('close', async () => {
 });
 
 /* ---------- additions (real async torrent admission) ---------- */
+function additionText(job) {
+  if (job.state === 'pending') {
+    return owner ? T('Checking torrent metadata and destination. It has not been added yet.')
+      : T('Torrent submitted. Sign in as the owner to check whether it was added.');
+  }
+  if (job.state === 'confirmation') return T('Existing files found. Review them before adding this torrent.');
+  if (job.state === 'cancelled') return T('Torrent not added. Existing files were left unchanged.');
+  if (job.state === 'added') {
+    if (job.duplicate) return T('This torrent is already in the download list.');
+    if (job.reused) return T('Torrent added. Existing pieces are verified when the transfer starts.');
+    return T('Torrent added to the download list.');
+  }
+  return message({ code: job.code });
+}
 function renderAdditionResults() {
   const host = $('addition-status'), list = $('addition-results');
   if (!host || !list) return;
   host.hidden = pendingAdditions.size === 0;
   list.replaceChildren(...[...pendingAdditions].map(([id, job]) => {
-    const text = job.state === 'pending' ? T(owner ? 'Checking torrent metadata and destination. It has not been added yet.' : 'Torrent submitted. Sign in as the owner to check whether it was added.') : job.state === 'confirmation' ? T('Existing files found. Review them before adding this torrent.') : job.state === 'cancelled' ? T('Torrent not added. Existing files were left unchanged.') : job.state === 'added' ? T(job.duplicate ? 'This torrent is already in the download list.' : job.reused ? 'Torrent added. Existing pieces are verified when the transfer starts.' : 'Torrent added to the download list.') : message({ code: job.code });
+    const text = additionText(job);
     const row = element('li', `${job.name}: ${text}`, job.state === 'error' ? 'error' : '');
     if (job.state === 'confirmation' && owner) row.append(actionButton(T('Review existing files'), () => openReuseDialog(id)));
     if (job.state === 'added' && Number.isSafeInteger(job.id)) {

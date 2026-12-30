@@ -527,6 +527,8 @@
 #. text in phoneoptions.rs
 #. the phone's Settings → Link grabber: under "Accept Click'n'Load in MDM's browser"; Click'n'Load is a button on link sites that sends their links to a download manager
 	A link site's Click'n'Load button opens its links in Link grabber. MDM asks once for each site.	A link site's Click'n'Load button opens its links in Link grabber. MDM asks once for each site.
+#. web interface text in remote/web/add.js
+	A magnet link gets its file list from peers after it is added; choose the files to download in the download window.	A magnet link gets its file list from peers after it is added; choose the files to download in the download window.
 #. message or event log entry in the main window
 #. Link grabber added a magnet link whose torrent could not be found; {error} says why
 #. {error} = an error message (keep the braces as they are)
@@ -862,7 +864,7 @@
 #. message or event log entry in the main window
 #. {source} = how the download was added, e.g. "from the browser" (keep the braces as they are)
 	Added {source}	Added {source}
-#. text in remote.rs
+#. text in remote.rs; web interface text in remote/web/add.js
 #. remote control page (on a phone): a download was added
 	Added.	Added.
 #. text in remote.rs
@@ -1432,6 +1434,8 @@
 #. text in setup.rs
 #. a step of the first start's setup window: the extension that hands the browser's downloads to MDM
 	Browser extension	Browser extension
+#. web interface text in remote/web/settings.js
+	Browser extensions and devices paired with this server.	Browser extensions and devices paired with this server.
 #. text in extension.rs
 	Browser integration isn't set up on this computer, so no browser can reach Mister Download Manager yet.	Browser integration isn't set up on this computer, so no browser can reach Mister Download Manager yet.
 #. text in settingsnames.rs
@@ -1708,6 +1712,8 @@
 #. Video helpers: a program just chosen is being checked
 #. the trailing ... means it is still going on: keep it
 	Checking the program...	Checking the program...
+#. web interface text in remote/web/api.js
+	Checking torrent metadata and destination. It has not been added yet.	Checking torrent metadata and destination. It has not been added yet.
 #. text in the download list (sizes, speeds, status)
 #. the list's Status column while a torrent's files or a finished file are checked (against the torrent's hashes or a checksum); {percent} how much is checked, e.g. "42%". One short word: the column is narrow
 	Checking {percent}	Checking {percent}
@@ -2696,6 +2702,8 @@
 	Duplicate URL policy	Duplicate URL policy
 #. web settings label in web.rs
 	Duplicate URL policy (0: numbered copy, 1: numbered copy, 2: overwrite, 3: reuse)	Duplicate URL policy (0: numbered copy, 1: numbered copy, 2: overwrite, 3: reuse)
+#. web interface text in remote/web/settings.js
+	Each category sorts files by extension into its own folder.	Each category sorts files by extension into its own folder.
 #. text in the Options window
 #. Options → Network adapter: what "Any" means
 	Each connection takes the system's route.	Each connection takes the system's route.
@@ -3081,7 +3089,7 @@
 #. text in preview.rs
 #. label in the preview pane: whether the downloaded file is still where it was saved
 	File:	File:
-#. text in batchphone.rs; text in filetreeview.rs; text in phonefiletree.rs; text in phonetorrent.rs; text in a download's progress window; text in stats.rs; text in torrentphone.rs; web interface text in remote/web/core.js; web interface text in remote/web/window.js
+#. text in batchphone.rs; text in filetreeview.rs; text in phonefiletree.rs; text in phonetorrent.rs; text in a download's progress window; text in stats.rs; text in torrentphone.rs; web interface text in remote/web/add.js; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 #. the phone's Batch download: the heading over the files the pattern makes
 #. tab title: the torrent's files
 #. Statistics window: a kind of download: an ordinary file from a web address
@@ -6215,7 +6223,7 @@
 #. text in remote.rs; web interface text in remote/web/core.js
 #. remote control page (on a phone): a download's state: added, waiting to start
 	Queued	Queued
-#. item in the Categories tree in the main window; text in phone.rs; text in the Scheduler window; web interface text in remote/web/core.js
+#. item in the Categories tree in the main window; text in phone.rs; text in the Scheduler window; web interface text in remote/web/core.js; web interface text in remote/web/settings.js
 #. plural noun: the download queues
 	Queues	Queues
 #. web interface text in remote/web/settings.js
@@ -6252,7 +6260,7 @@
 #. Statistics window: while the record is being read
 #. the trailing ... means it is still going on: keep it
 	Reading the statistics...	Reading the statistics...
-#. text in the Add torrent window; text in torrentphone.rs
+#. text in the Add torrent window; text in torrentphone.rs; web interface text in remote/web/add.js
 #. the trailing ... means it is still going on: keep it
 	Reading the torrent...	Reading the torrent...
 #. text in zipphone.rs; text in zippreview.rs
@@ -6766,7 +6774,7 @@
 #. text in preview.rs
 #. the preview pane when no download is selected, under its title
 	Select a download to see its picture and details here.	Select a download to see its picture and details here.
-#. text in grabberphone.rs; button in the Options window; text in phone.rs; text in phonefiletree.rs; text in phonesel.rs; text in phonesettings.rs; button in playlistdlg.rs; text in playlistphone.rs; text in zipphone.rs; text in zippreview.rs
+#. text in grabberphone.rs; button in the Options window; text in phone.rs; text in phonefiletree.rs; text in phonesel.rs; text in phonesettings.rs; button in playlistdlg.rs; text in playlistphone.rs; text in zipphone.rs; text in zippreview.rs; web interface text in remote/web/add.js
 #. button in Download video for a playlist: tick every video
 	Select all	Select all
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -6777,7 +6785,7 @@
 	Select at least one torrent file. Each file must be selected only once.	Select at least one torrent file. Each file must be selected only once.
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Select every download up to this one	Select every download up to this one
-#. button in the Options window; text in phonefiletree.rs; button in playlistdlg.rs
+#. button in the Options window; text in phonefiletree.rs; button in playlistdlg.rs; web interface text in remote/web/add.js
 #. button in Download video for a playlist: untick every video
 	Select none	Select none
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -8745,10 +8753,14 @@
 #. text in errors.rs
 #. {name} = a file name (keep the braces as they are)
 	this torrent has a file name that isn't safe to write, so it wasn't added: {name}	this torrent has a file name that isn't safe to write, so it wasn't added: {name}
+#. web interface text in remote/web/add.js
+	This torrent has too many files to choose here; it will be added with its default file selection.	This torrent has too many files to choose here; it will be added with its default file selection.
 #. web interface text in remote/web/window.js
 	This torrent has too many files to edit here. File selection is read-only.	This torrent has too many files to edit here. File selection is read-only.
 #. text in the Add torrent window
 	This torrent is already in the download list	This torrent is already in the download list
+#. web interface text in remote/web/api.js
+	This torrent is already in the download list.	This torrent is already in the download list.
 #. text in the Add torrent window
 #. Add torrent, a question: the torrent added is already in the download list, and the new .torrent or magnet link has {n} trackers the list's copy doesn't; answered with the Add trackers button
 #. {n} = a number (keep the braces as they are)
@@ -8925,6 +8937,10 @@
 #. where a download comes from: Web (web or FTP server), Torrent (BitTorrent) or Magnet (a torrent added from a magnet link)
 #. noun: label before the torrent file or magnet link
 	Torrent	Torrent
+#. web interface text in remote/web/api.js
+	Torrent added to the download list.	Torrent added to the download list.
+#. web interface text in remote/web/api.js
+	Torrent added. Existing pieces are verified when the transfer starts.	Torrent added. Existing pieces are verified when the transfer starts.
 #. web interface text in remote/web/index.html
 	Torrent additions	Torrent additions
 #. text in settingsnames.rs
@@ -8971,6 +8987,12 @@
 #. text in torrent downloads
 #. an error: Torrent settings ask for the proxy, and Options → Proxy / Socks has no SOCKS5 one
 	Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy	Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy
+#. web interface text in remote/web/add.js
+	Torrent submitted for validation. Check Torrent additions for the result.	Torrent submitted for validation. Check Torrent additions for the result.
+#. web interface text in remote/web/add.js
+	Torrent submitted, but this server cannot report its admission result. Check the download list and server logs before retrying.	Torrent submitted, but this server cannot report its admission result. Check the download list and server logs before retrying.
+#. web interface text in remote/web/add.js; web interface text in remote/web/api.js
+	Torrent submitted. Sign in as the owner to check whether it was added.	Torrent submitted. Sign in as the owner to check whether it was added.
 #. web settings label in web.rs
 	Torrent upload limit (KB/sec)	Torrent upload limit (KB/sec)
 #. text in the download list (sizes, speeds, status); text in phonesettings.rs; text in stats.rs; web settings label in web.rs; web interface text in remote/web/index.html; web interface text in remote/web/core.js
@@ -9429,6 +9451,8 @@
 	UserName	UserName
 #. web interface text in remote/web/index.html; web interface text in remote/web/settings.js
 	Username	Username
+#. web interface text in remote/web/add.js
+	Using the existing download.	Using the existing download.
 #. tooltip (why a control is greyed) in the Add torrent window
 #. why "Connect over uTP too" is greyed in Torrent settings: incoming connections are off
 	uTP uses the port for incoming connections: turn on Accept incoming connections	uTP uses the port for incoming connections: turn on Accept incoming connections
@@ -9746,6 +9770,8 @@
 #. text in settingsio.rs
 #. Import settings: what a changed setting does (Click'n'Load and the sites allowed to use it)
 	Which sites may send links to MDM	Which sites may send links to MDM
+#. web interface text in remote/web/settings.js
+	Who can use this web interface.	Who can use this web interface.
 #. text in phonesystem.rs
 #. the phone's Help page: a question
 	Why did a download stop?	Why did a download stop?
@@ -10432,6 +10458,9 @@
 #. text in helpers.rs
 #. Video helpers: the computer's own JavaScript runtime, used as it is (MDM needn't download one); {runtime} = its name and version ("Node.js 24.11.0", "Deno 2.5.6"), {path} = where it is
 	{runtime}, your system's, nothing to download: {path}	{runtime}, your system's, nothing to download: {path}
+#. web interface text in remote/web/add.js
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+	{selected} of {total} files selected · {size}	{selected} of {total} files selected · {size}
 #. text in errors.rs
 #. a debrid service's error: too many requests; MDM waits and retries
 	{service} asks to slow down; MDM will try again in a minute	{service} asks to slow down; MDM will try again in a minute

@@ -255,7 +255,12 @@ function buildAdd() {
           syncedClean = true;
         }
         if (generation === addGeneration && dlg.open) closeAdd();
-        W.toast(result.pending ? T(!owner ? 'Torrent submitted. Sign in as the owner to check whether it was added.' : result.request_id ? 'Torrent submitted for validation. Check Torrent additions for the result.' : 'Torrent submitted, but this server cannot report its admission result. Check the download list and server logs before retrying.') : T(result.duplicate ? 'Using the existing download.' : 'Added.'));
+        var notice;
+        if (!result.pending) notice = result.duplicate ? T('Using the existing download.') : T('Added.');
+        else if (!owner) notice = T('Torrent submitted. Sign in as the owner to check whether it was added.');
+        else if (result.request_id) notice = T('Torrent submitted for validation. Check Torrent additions for the result.');
+        else notice = T('Torrent submitted, but this server cannot report its admission result. Check the download list and server logs before retrying.');
+        W.toast(notice);
         await refresh();
         if (result.duplicate && Number.isSafeInteger(result.id) && authenticated && !document.querySelector('dialog[open]')) W.openWindow(result.id);
       } finally {

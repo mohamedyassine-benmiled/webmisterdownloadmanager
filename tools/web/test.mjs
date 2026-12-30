@@ -1004,6 +1004,136 @@ try {
   assert.match(await page.locator('#offline-text').textContent(), /^Can't reach the server\. Showing the list from \d\d:\d\d\.$/);
   assert.equal(await page.locator('#tbody tr').count(), 5);
   check('B9 a loaded list stays visible under the offline strip when later requests fail');
+  await page.unroute('**/api/v1/downloads');
+
+  const visibleTexts = () => page.evaluate(() => {
+    const out = new Set();
+    const seen = (el) => {
+      if (!el || !el.isConnected || el.closest('script, style, svg, [hidden], .sr-only')) return false;
+      if (el.getAttribute('aria-hidden') === 'true') return false;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    };
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = walker.nextNode())) {
+      const text = n.nodeValue.replace(/\s+/g, ' ').trim();
+      if (!text || !seen(n.parentElement)) continue;
+      out.add(text);
+    }
+    for (const sel of document.querySelectorAll('select')) {
+      if (!seen(sel)) continue;
+      for (const o of sel.options) { const t = o.textContent.replace(/\s+/g, ' ').trim(); if (t) out.add(t); }
+    }
+    for (const inp of document.querySelectorAll('input[placeholder], textarea[placeholder]')) {
+      if (seen(inp) && inp.placeholder.trim()) out.add(inp.placeholder.trim());
+    }
+    return [...out];
+  });
+  const visibleForLanguage = async (lang) => {
+    const all = new Set();
+    const grab = async () => { for (const t of await visibleTexts()) all.add(t); };
+    const base = `${preview.url}?lang=${lang}`;
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    // List, its menus and the plain-file download window.
+    await page.goto(base + '&mode=workspace'); await loaded(); await grab();
+    for (const [open, close] of [
+      [() => page.locator('#btn-account').click(), () => page.keyboard.press('Escape')],
+      [() => page.locator('#btn-list').click(), () => page.keyboard.press('Escape')],
+      [() => page.locator('#btn-columns').click(), () => page.keyboard.press('Escape')],
+      [() => rowFor('sample-debian').click({ button: 'right' }), () => page.keyboard.press('Escape')],
+    ]) {
+      await open(); await page.locator('dialog.menu').waitFor({ state: 'visible' }); await grab();
+      await close(); await page.locator('dialog.menu').waitFor({ state: 'hidden' });
+    }
+    await rowFor('sample-documentation').locator('.filename').click();
+    await page.locator('#details').waitFor({ state: 'visible' }); await page.waitForTimeout(250);
+    for (const tab of ['status', 'speed', 'properties', 'files', 'connections', 'activity']) {
+      const b = page.locator('#detail-tab-' + tab);
+      if (await b.count() && await b.isVisible()) { await b.click(); await page.waitForTimeout(60); await grab(); }
+    }
+    await page.locator('#detail-tab-files').click(); await page.locator('#file-tools').waitFor({ state: 'visible' });
+    for (const label of ['Move or rename', 'Verify checksum', 'Replace link']) {
+      const b = page.locator('#file-tools .tool-buttons button').filter({ hasText: label });
+      if (!await b.count()) continue;
+      await b.click(); await page.waitForTimeout(60); await grab();
+      const back = page.locator('#file-tools .tool-view button').filter({ hasText: 'Back' });
+      if (await back.count()) await back.click();
+    }
+    await page.locator('#close-details').click(); await page.locator('#details').waitFor({ state: 'hidden' });
+    // Torrent window, every tab.
+    await page.goto(base + '&mode=torrent'); await loaded();
+    await rowFor('sample-open-data').locator('.filename').click();
+    await page.locator('#details').waitFor({ state: 'visible' }); await page.waitForTimeout(250);
+    for (const tab of ['status', 'speed', 'properties', 'torrent', 'peers', 'trackers', 'general', 'activity']) {
+      const b = page.locator('#detail-tab-' + tab);
+      if (await b.count() && await b.isVisible()) { await b.click(); await page.waitForTimeout(60); await grab(); }
+    }
+    await page.locator('#close-details').click(); await page.locator('#details').waitFor({ state: 'hidden' });
+    // Add dialog: empty, invalid, magnet sentence, torrent checklist, and the reuse confirmation.
+    await page.goto(base); await loaded();
+    await page.locator('#btn-add').click(); await page.locator('#add-panel').waitFor({ state: 'visible' }); await grab();
+    await page.locator('#add-text').fill('not an address'); await page.waitForTimeout(40); await grab();
+    await page.locator('#add-text').fill('magnet:?xt=urn:btih:0123456789012345678901234567890123456789'); await page.waitForTimeout(40); await grab();
+    await page.locator('#add-text').fill('');
+    await page.locator('#torrent-file').setInputFiles({ name: 'fixture.torrent', mimeType: 'application/x-bittorrent', buffer: Buffer.from('de') });
+    await page.locator('#add-torrent-files').waitFor({ state: 'visible' }); await grab();
+    await page.keyboard.press('Escape'); await page.locator('#add-panel').waitFor({ state: 'hidden' });
+    await page.goto(base + '&mode=torrent-add-conflict'); await loaded();
+    await page.locator('#btn-add').click();
+    await page.locator('#torrent-file').setInputFiles({ name: 'reuse.torrent', mimeType: 'application/x-bittorrent', buffer: Buffer.from('de') });
+    await page.locator('#add-form [type="submit"]').click();
+    await page.locator('#reuse-dialog').waitFor({ state: 'visible' }); await page.waitForTimeout(100); await grab();
+    // Settings: every section, with the category and queue editors open.
+    await page.goto(base); await loaded();
+    await page.locator('#btn-settings').click(); await page.locator('#settings-form').waitFor({ state: 'visible' });
+    const sections = await page.locator('#sidebar [data-section]').evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-section')));
+    for (const sec of sections) {
+      await page.locator(`#sidebar [data-section="${sec}"]`).click();
+      await eventually(async () => !(await page.locator('#set-wrap').textContent()).includes('Loading settings'));
+      await page.waitForTimeout(60); await grab();
+      if (sec === 'categories' && await page.locator('#new-category').count()) { await page.locator('#new-category').click(); await page.waitForTimeout(40); await grab(); }
+      if (sec === 'queues' && await page.locator('#new-queue').count()) { await page.locator('#new-queue').click(); await page.waitForTimeout(40); await grab(); }
+    }
+    return all;
+  };
+  const englishVisible = await visibleForLanguage('en');
+  const sameInEnglish = (langTexts) => [...langTexts].filter((t) => englishVisible.has(t) && /[A-Za-z]/.test(t)
+    && ![
+      'MDM', 'Webmister', 'Webmister Download Manager', 'Mister Download Manager', 'Webmister/1.0',
+      'DNS', 'DNS-over-HTTPS', 'HTTPS', 'HTTP', 'FTP', 'FTPS', 'TLS', 'PAC', 'SOCKS5', 'UPnP', 'KB', 'MB', 'GB', 'KB/s', 'MB/s', 'B', 'N',
+      'Downloads', 'Info', 'Name', 'Peers', 'Proxy', 'Server', 'Status', 'System', 'Torrent', 'Torrents', 'Web',
+      'ZIP 7Z ISO',
+    ].includes(t)
+    && !/^(sample-|fixture|reuse|open-data|long-filename|a-long-filename-|overflow|-amd64\.iso|tation\.pdf|kspace\.tar\.gz|readme\.txt|assets\.zip|Main download queue|Synchronization queue|Night downloads|General|Compressed|owner|192\.0\.2\.\d+:\d+|Synthetic |Synthetic peer|Synthetic Firefox extension|downloads\.example\.test|https?:\/\/|magnet:|readme\/|\/downloads\/|\d|[.\-: ]+$)/.test(t)).sort();
+  const untranslated = {};
+  for (const lang of ['ar', 'de']) untranslated[lang] = sameInEnglish(await visibleForLanguage(lang));
+  assert.deepEqual(untranslated, { ar: [], de: [] }, 'visible English text in ar/de: ' + JSON.stringify(untranslated, null, 1));
+  check('ar and de translate every visible web text across the list, windows, Add, settings and menus');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(preview.url + '?lang=ar&mode=workspace'); await loaded();
+  const fits = async () => page.evaluate(() => {
+    const bad = [];
+    for (const col of ['size', 'speed', 'eta']) {
+      const span = document.querySelector(`#thead th.c-${col} .th-sort span`);
+      if (!span || span.scrollWidth > span.clientWidth + 1) bad.push('header ' + col);
+      for (const td of document.querySelectorAll(`#tbody td.c-${col}`)) if (td.scrollWidth > td.clientWidth + 1) { bad.push(col + ': ' + td.textContent); break; }
+    }
+    const fig = document.querySelector('#speed-down');
+    const icon = document.querySelector('#btn-speed .ic');
+    const a = fig.getBoundingClientRect(), b = icon.getBoundingClientRect();
+    if (fig.scrollWidth > fig.clientWidth + 1) bad.push('speed text');
+    if (a.left < b.right && b.left < a.right) bad.push('speed text overlaps icon');
+    const btn = document.querySelector('#btn-speed');
+    if (btn.scrollWidth > btn.clientWidth + 1) bad.push('speed button');
+    return bad;
+  });
+  assert.deepEqual(await fits(), [], 'RTL columns and speed fit');
+  await page.locator('.th-sort[data-col="speed"]').click(); assert.deepEqual(await fits(), []);
+  await page.locator('.th-sort[data-col="eta"]').click(); assert.deepEqual(await fits(), []);
+  check('RTL size, speed and time columns and the header speed fit without truncation or overlap');
 
   assert.deepEqual(errors, [], 'no uncaught browser errors');
   console.log(`web: ${checks} checks passed; screenshots in target/web-shots`);

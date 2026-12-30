@@ -13740,3 +13740,585 @@ unit	{n} MB/s	{n} ميغابايت/ثانية
 	I understand that a /0 rule trusts every address in that family	أفهم أن قاعدة /0 تثق بكل عنوان في تلك العائلة
 	No active connections	لا توجد اتصالات نشطة
 	Replace	استبدال
+#, machine
+	A /0 subnet trusts everyone. Confirm the warning before saving it.	شبكة فرعية /0 تثق بالجميع. أكّد التحذير قبل الحفظ.
+#, machine
+	A file operation is already running. Wait for it to finish.	عملية ملف قيد التشغيل بالفعل. انتظر حتى تنتهي.
+#, machine
+	A file or download already uses that destination. Choose another name.	ملف أو تنزيل يستخدم هذه الوجهة بالفعل. اختر اسمًا آخر.
+#, machine
+	A link site's Click'n'Load button opens its links in Link grabber. MDM asks once for each site.	زر Click'n'Load في موقع الروابط يفتح روابطه في جامع الروابط. يسأل MDM مرة واحدة لكل موقع.
+#, machine
+	A magnet link gets its file list from peers after it is added; choose the files to download in the download window.	يحصل الرابط المغناطيسي على قائمة ملفاته من الأقران بعد إضافته؛ اختر الملفات المراد تنزيلها في نافذة التنزيل.
+#, machine
+	A torrent already in the list counts as added. A .torrent file you don't add stays as it is.	التورنت الموجود في القائمة بالفعل يُحتسب كمضاف. ملف .torrent الذي لا تضيفه يبقى كما هو.
+#, machine
+	A torrent operation is running. Wait for its result in Activity.	عملية تورنت قيد التشغيل. انتظر نتيجتها في النشاط.
+#, machine
+	Accept Click'n'Load in MDM's browser	قبول Click'n'Load في متصفح MDM
+#, machine
+	Actions	الإجراءات
+#, machine
+	Activity	النشاط
+#, machine
+	Add download	إضافة تنزيل
+#, machine
+	Add numbered copy	إضافة نسخة مرقمة
+#, machine
+	Add tracker addresses (one per line)	إضافة عناوين المتتبعين (واحد في كل سطر)
+#, machine
+	Address replaced. Start the download to resume.	استُبدل العنوان. ابدأ التنزيل للمتابعة.
+#, machine
+	All downloads	كل التنزيلات
+#, machine
+	Allow fallback to system DNS	السماح بالرجوع إلى DNS النظام
+#, machine
+	Allow incoming torrent connections	السماح باتصالات التورنت الواردة
+#, machine
+	Another download in the list uses these files. Open that download instead, or choose another category folder.	تنزيل آخر في القائمة يستخدم هذه الملفات. افتح ذلك التنزيل بدلاً من ذلك، أو اختر مجلد فئة آخر.
+#, machine
+	Authentication storage is unavailable. Check server logs and directory permissions.	تخزين المصادقة غير متاح. تحقق من سجلات الخادم وأذونات الدليل.
+#, machine
+	Available buttons	الأزرار المتاحة
+#, machine
+	Beside the icons	بجانب الرموز
+#, machine
+	Bind to network adapter	الربط بمحول الشبكة
+#, machine
+	Browser capture	التقاط المتصفح
+#, machine
+	Button text	نص الزر
+#, machine
+	Buttons	الأزرار
+#, machine
+	Buttons on the toolbar	أزرار شريط الأدوات
+#, machine
+	Capture types normally opened in the browser	التقاط الأنواع التي تُفتح عادةً في المتصفح
+#, machine
+	Captured file extensions	امتدادات الملفات الملتقطة
+#, machine
+	Change username or password	تغيير اسم المستخدم أو كلمة المرور
+#, machine
+	Changes saved.	حُفظت التغييرات.
+#, machine
+	Checksum saved.	حُفظ المجموع الاختباري.
+#, machine
+	Choose a folder inside the downloads directory.	اختر مجلدًا داخل دليل التنزيلات.
+#, machine
+	Clear finished results	مسح النتائج المنتهية
+#, machine
+	Closing the window keeps MDM running, without an icon. Start MDM again to bring the window back, or choose Tasks → Exit to quit.	إغلاق النافذة يُبقي MDM يعمل دون رمز. أعد تشغيل MDM لإعادة النافذة، أو اختر المهام ← خروج للإنهاء.
+#, machine
+	Completed files are checked now. Pause unfinished downloads to set the checksum for their next run. Leave blank to clear it.	تُفحص الملفات المكتملة الآن. أوقف التنزيلات غير المكتملة مؤقتًا لتعيين المجموع الاختباري لتشغيلها التالي. اتركه فارغًا لمسحه.
+#, machine
+	Completed files will stay on disk.	ستبقى الملفات المكتملة على القرص.
+#, machine
+	Completed moves appear above. Failures are recorded in Activity.	تظهر عمليات النقل المكتملة أعلاه. تُسجّل الإخفاقات في النشاط.
+#, machine
+	Completed: {done}. Skipped: {skipped}.	اكتمل: {done}. تم التخطي: {skipped}.
+#, machine
+	Confirm device revocation	تأكيد إلغاء الجهاز
+#, machine
+	Confirm new password	تأكيد كلمة المرور الجديدة
+#, machine
+	Confirm that existing torrent files may be reused before continuing.	أكّد أنه يجوز إعادة استخدام ملفات التورنت الموجودة قبل المتابعة.
+#, machine
+	Connected through an authentication bypass rule.	متصل عبر قاعدة تجاوز مصادقة.
+#, machine
+	Connection lost. Showing the last snapshot; changes may not have reached the server.	انقطع الاتصال. تُعرض آخر لقطة؛ قد لا تكون التغييرات قد وصلت إلى الخادم.
+#, machine
+	Country	الدولة
+#, machine
+	Create account	إنشاء حساب
+#, machine
+	Create an owner account using the code from the server logs or the local pair command. Your password must contain at least 12 characters.	أنشئ حساب مالك باستخدام الرمز من سجلات الخادم أو أمر الاقتران المحلي. يجب أن تحتوي كلمة المرور على 12 حرفًا على الأقل.
+#, machine
+	Create extension pairing code	إنشاء رمز اقتران الإضافة
+#, machine
+	Create your owner account	أنشئ حساب المالك
+#, machine
+	Credentials changed. Sign in again.	تغيّرت بيانات الاعتماد. سجّل الدخول مرة أخرى.
+#, machine
+	Current password	كلمة المرور الحالية
+#, machine
+	Custom DNS server addresses	عناوين خوادم DNS المخصصة
+#, machine
+	Customize toolbar	تخصيص شريط الأدوات
+#, machine
+	Days	الأيام
+#, machine
+	Delete completed	حذف المنتهية
+#, machine
+	Delete the files from disk too	حذف الملفات من القرص أيضًا
+#, machine
+	Delete this category? Its files will be kept.	حذف هذه الفئة؟ ستُحفظ ملفاتها.
+#, machine
+	Delete this queue? Its downloads and files will be kept.	حذف قائمة الانتظار هذه؟ ستبقى تنزيلاتها وملفاتها.
+#, machine
+	Destination	الوجهة
+#, machine
+	Discard unsaved changes?	تجاهل التغييرات غير المحفوظة؟
+#, machine
+	DNS mode (0: system, 1: plain, 2: TLS, 3: HTTPS)	وضع DNS (0: النظام، 1: عادي، 2: TLS، 3: HTTPS)
+#, machine
+	DNS provider ID	معرّف مزوّد DNS
+#, machine
+	DNS TLS server name	اسم خادم DNS TLS
+#, machine
+	DNS-over-HTTPS URL	عنوان DNS-over-HTTPS
+#, machine
+	Do not add	عدم الإضافة
+#, machine
+	Download windows: side by side in a corner	نوافذ التنزيل: جنبًا إلى جنب في زاوية
+#, machine
+	Downloads in this queue	التنزيلات في قائمة الانتظار هذه
+#, machine
+	Duplicate URL policy (0: numbered copy, 1: numbered copy, 2: overwrite, 3: reuse)	سياسة الروابط المكررة (0: نسخة مرقمة، 1: نسخة مرقمة، 2: استبدال، 3: إعادة استخدام)
+#, machine
+	Edit category	تعديل الفئة
+#, machine
+	Edit queue	تعديل قائمة الانتظار
+#, machine
+	Enable DHT	تفعيل DHT
+#, machine
+	Enable global speed limit	تفعيل حد السرعة العام
+#, machine
+	Enable global torrent upload limit	تفعيل حد رفع التورنت العام
+#, machine
+	Enable local peer discovery	تفعيل اكتشاف الأقران المحلي
+#, machine
+	Enable per-download speed limit	تفعيل حد السرعة لكل تنزيل
+#, machine
+	Enable speed limiter on startup	تفعيل محدد السرعة عند البدء
+#, machine
+	Enable transfer quota	تفعيل حصة النقل
+#, machine
+	encrypted	مشفّر
+#, machine
+	Enter a valid MD5, SHA-1, SHA-256, SHA-512 or CRC32 checksum.	أدخل مجموعًا اختباريًا صالحًا بصيغة MD5 أو SHA-1 أو SHA-256 أو SHA-512 أو CRC32.
+#, machine
+	Enter an HTTP, HTTPS, FTP or FTPS address without embedded credentials.	أدخل عنوان HTTP أو HTTPS أو FTP أو FTPS دون بيانات اعتماد مضمّنة.
+#, machine
+	Enter up to 100 HTTP, HTTPS or UDP tracker addresses, one per line.	أدخل حتى 100 عنوان متتبع HTTP أو HTTPS أو UDP، واحدًا في كل سطر.
+#, machine
+	Enter valid IPv4/IPv6 addresses or CIDRs, one per line.	أدخل عناوين IPv4/IPv6 أو CIDRs صالحة، واحدًا في كل سطر.
+#, machine
+	Existing files found. Review them before adding this torrent.	وُجدت ملفات موجودة. راجعها قبل إضافة هذا التورنت.
+#, machine
+	Expected checksum saved; checked when the download finishes.	حُفظ المجموع الاختباري المتوقع؛ سيُفحص عند اكتمال التنزيل.
+#, machine
+	Extract completed archives automatically	استخراج الأرشيفات المكتملة تلقائيًا
+#, machine
+	Extraction subfolder (0: smart, 1: always, 2: never)	المجلد الفرعي للاستخراج (0: ذكي، 1: دائمًا، 2: أبدًا)
+#, machine
+	File extensions	امتدادات الملفات
+#, machine
+	File tools	أدوات الملفات
+#, machine
+	First and last pieces first	الأجزاء الأولى والأخيرة أولاً
+#, machine
+	Folder managed by the desktop configuration	المجلد تديره إعدادات سطح المكتب
+#, machine
+	Folder relative to downloads directory	مجلد نسبةً إلى دليل التنزيلات
+#, machine
+	Global speed limit (KB/sec)	حد السرعة العام (كيلوبايت/ثانية)
+#, machine
+	Goes to the Recycle Bin	يُنتقل إلى سلة المحذوفات
+#, machine
+	Goes to the Trash	يُنتقل إلى المهملات
+#, machine
+	Hide details	إخفاء التفاصيل
+#, machine
+	I understand that nonmatching data at these paths may be replaced.	أفهم أنه قد تُستبدل البيانات غير المطابقة في هذه المسارات.
+#, machine
+	Icons:	الرموز:
+#, machine
+	Ignore modification time when resuming	تجاهل وقت التعديل عند المتابعة
+#, machine
+	incoming	وارد
+#, machine
+	Is renamed to end in .torrent.added	يُعاد تسميته لينتهي بـ .torrent.added
+#, machine
+	Keep seeding completed torrents	استمرار توزيع التورنتات المكتملة
+#, machine
+	Large	كبير
+#, machine
+	Last seen: {time}	آخر ظهور: {time}
+#, machine
+	Layout direction	اتجاه التخطيط
+#, machine
+	Left to right	من اليسار إلى اليمين
+#, machine
+	Loading settings...	جارٍ تحميل الإعدادات...
+#, machine
+	Local recovery: misterdownloadmanager-cli web-auth unban. Reset access with web-auth reset-owner, then request a new pair code.	الاستعادة المحلية: misterdownloadmanager-cli web-auth unban. أعد تعيين الوصول عبر web-auth reset-owner، ثم اطلب رمز اقتران جديدًا.
+#, machine
+	Look at the selected finished download (Quick Look)	عرض التنزيل المكتمل المحدد (Quick Look)
+#, machine
+	Magnet	مغناطيسي
+#, machine
+	Map torrent port with UPnP	تعيين منفذ التورنت عبر UPnP
+#, machine
+	Maximum connections per download	أقصى عدد اتصالات لكل تنزيل
+#, machine
+	MDM can't read the links this page sent.	لا يستطيع MDM قراءة الروابط التي أرسلتها هذه الصفحة.
+#, machine
+	MDM no longer shows an icon in the notification area. If its window is hidden, start MDM again to bring it back.	لم يعد MDM يعرض رمزًا في منطقة الإشعارات. إذا كانت نافذته مخفية، أعد تشغيل MDM لإعادتها.
+#, machine
+	MDM was closed first, and the file may have changed since, so it was kept	أُغلق MDM أولاً، وقد يكون الملف تغيّر منذ ذلك الحين، لذلك أُبقي عليه
+#, machine
+	MDM will verify the pieces already on disk, keep matching data and download missing or damaged pieces. Nonmatching data at these torrent file paths may be replaced. Unrelated files outside these paths are not part of this operation.	سيتحقق MDM من الأجزاء الموجودة بالفعل على القرص، ويحتفظ بالبيانات المطابقة وينزّل الأجزاء الناقصة أو التالفة. قد تُستبدل البيانات غير المطابقة في مسارات ملفات التورنت هذه. الملفات الأخرى غير ذات الصلة خارج هذه المسارات ليست جزءًا من هذه العملية.
+#, machine
+	MDM's ffmpeg can't start, and MDM couldn't install it again: {error}. Resume tries once more	لا يستطيع ffmpeg الخاص بـ MDM البدء، ولم يتمكن MDM من تثبيته مجددًا: {error}. ستحاول المتابعة مرة أخرى
+#, machine
+	MDM's ffmpeg can't start, even installed again: a security program may be removing or blocking it. Allow this folder there, then press Resume after 10 minutes: {folder}	لا يستطيع ffmpeg الخاص بـ MDM البدء حتى بعد إعادة تثبيته: قد يكون برنامج أمان يزيله أو يحجبه. اسمح بهذا المجلد هناك، ثم اضغط متابعة بعد 10 دقائق: {folder}
+#, machine
+	Minimum captured file size (KB)	الحد الأدنى لحجم الملف الملتقط (كيلوبايت)
+#, machine
+	More buttons	مزيد من الأزرار
+#, machine
+	Move a completed file or change a destination before downloading starts. Existing files are never replaced.	انقل ملفًا مكتملًا أو غيّر الوجهة قبل بدء التنزيل. لا تُستبدل الملفات الموجودة أبدًا.
+#, machine
+	Move requested. The destination updates when the file operation finishes.	طُلب النقل. ستُحدَّث الوجهة عند انتهاء عملية الملف.
+#, machine
+	N	ن
+#, machine
+	New category	فئة جديدة
+#, machine
+	New download address	عنوان تنزيل جديد
+#, machine
+	New password	كلمة مرور جديدة
+#, machine
+	No active connection details.	لا توجد تفاصيل اتصال نشطة.
+#, machine
+	No active login bans.	لا توجد عمليات حظر تسجيل دخول نشطة.
+#, machine
+	No connected peers.	لا يوجد أقران متصلون.
+#, machine
+	No icon in the notification area	بلا رمز في منطقة الإشعارات
+#, machine
+	No paired extension devices.	لا توجد أجهزة إضافات مقترنة.
+#, machine
+	No text	بلا نص
+#, machine
+	No trackers listed.	لم تُدرج أي متتبعات.
+#, machine
+	On macOS, they always open over each other.	على macOS، تُفتح دائمًا فوق بعضها.
+#, machine
+	On Wayland, your desktop decides where windows open.	على Wayland، يقرر سطح المكتب مكان فتح النوافذ.
+#, machine
+	Once added, the .torrent file:	بعد الإضافة، ملف .torrent:
+#, machine
+	Only completed files or downloads with no received data can be moved. Pause the download first.	لا يمكن نقل إلا الملفات المكتملة أو التنزيلات التي لم تستلم بيانات. أوقف التنزيل مؤقتًا أولاً.
+#, machine
+	Only the first 20 existing files are shown. Confirmation applies to all file paths in this torrent.	تُعرض أول 20 ملفًا موجودًا فقط. ينطبق التأكيد على جميع مسارات الملفات في هذا التورنت.
+#, machine
+	Open download	فتح التنزيل
+#, machine
+	Open existing download	فتح التنزيل الموجود
+#, machine
+	Open the existing download to inspect or resume it, or add a separate copy with a numbered name. Existing files will not be replaced.	افتح التنزيل الموجود لفحصه أو متابعته، أو أضف نسخة منفصلة باسم مرقم. لن تُستبدل الملفات الموجودة.
+#, machine
+	Owner login required	يلزم تسجيل دخول المالك
+#, machine
+	Pairing code created. It is single-use and expires in 10 minutes.	أُنشئ رمز الاقتران. يُستخدم مرة واحدة وينتهي خلال 10 دقائق.
+#, machine
+	Passwords do not match.	كلمتا المرور غير متطابقتين.
+#, machine
+	Pause an unfinished download before changing its source or checksum.	أوقف التنزيل غير المكتمل مؤقتًا قبل تغيير مصدره أو مجموعه الاختباري.
+#, machine
+	Pause an unfinished download first. Existing data is kept and checked when it resumes. Stored request credentials are cleared.	أوقف التنزيل غير المكتمل مؤقتًا أولاً. تُحفظ البيانات الموجودة وتُفحص عند المتابعة. تُمسح بيانات اعتماد الطلب المخزنة.
+#, machine
+	Peer and piece information appears while the torrent session is available.	تظهر معلومات الأقران والأجزاء أثناء توفر جلسة التورنت.
+#, machine
+	Per-download speed limit (KB/sec)	حد السرعة لكل تنزيل (كيلوبايت/ثانية)
+#, machine
+	Preserve the server file date	الحفاظ على تاريخ ملف الخادم
+#, machine
+	Progress	التقدم
+#, machine
+	Progress for {name}	التقدم لـ {name}
+#, machine
+	Proxy and DNS	الوكيل و DNS
+#, machine
+	Proxy host	مضيف الوكيل
+#, machine
+	Proxy mode (0: none, 1: system, 2: PAC, 3: manual)	وضع الوكيل (0: بلا، 1: النظام، 2: PAC، 3: يدوي)
+#, machine
+	Proxy username	اسم مستخدم الوكيل
+#, machine
+	Queue	قائمة الانتظار
+#, machine
+	Queues and scheduler	قوائم الانتظار والجدولة
+#, machine
+	Quota interval (hours)	فترة الحصة (ساعات)
+#, machine
+	Reannounce	إعادة الإعلان
+#, machine
+	Received {received} · uploaded {uploaded}	استُلم {received} · رُفع {uploaded}
+#, machine
+	Recheck	إعادة الفحص
+#, machine
+	Remove downloads	إزالة التنزيلات
+#, machine
+	Remove {n} downloads from the list?	إزالة {n} تنزيلًا من القائمة؟
+#, machine
+	Replace address	استبدال العنوان
+#, machine
+	Resume data could not be updated. Check server storage before trying again.	تعذّر تحديث بيانات المتابعة. تحقق من تخزين الخادم قبل المحاولة مرة أخرى.
+#, machine
+	Retry limit (blank: unlimited)	حد المحاولات (فارغ: بلا حد)
+#, machine
+	Review existing files	مراجعة الملفات الموجودة
+#, machine
+	Revoke device	إلغاء الجهاز
+#, machine
+	Right to left	من اليمين إلى اليسار
+#, machine
+	Save and verify	حفظ وتحقق
+#, machine
+	Save changes	حفظ التغييرات
+#, machine
+	Save torrent changes	حفظ تغييرات التورنت
+#, machine
+	Saving signs out all browser sessions. Extension tokens are managed separately.	الحفظ يسجّل خروج كل جلسات المتصفح. تُدار رموز الإضافات بشكل منفصل.
+#, machine
+	Seeding ratio limit (hundredths)	حد نسبة التوزيع (أجزاء من المئة)
+#, machine
+	Seeding time limit (minutes)	حد وقت التوزيع (دقائق)
+#, machine
+	Select at least one torrent file. Each file must be selected only once.	اختر ملف تورنت واحدًا على الأقل. يجب تحديد كل ملف مرة واحدة فقط.
+#, machine
+	Server URL	عنوان URL للخادم
+#, machine
+	Setup code	رمز الإعداد
+#, machine
+	Show the icon in the notification area	إظهار الرمز في منطقة الإشعارات
+#, machine
+	Shown	معروض
+#, machine
+	Sign in to manage settings	سجّل الدخول لإدارة الإعدادات
+#, machine
+	Sign in to your server	سجّل الدخول إلى خادمك
+#, machine
+	Sign in with the owner password to manage these settings.	سجّل الدخول بكلمة مرور المالك لإدارة هذه الإعدادات.
+#, machine
+	Sign out	تسجيل الخروج
+#, machine
+	Sites excluded from capture	المواقع المستبعدة من الالتقاط
+#, machine
+	Skip to content	الانتقال إلى المحتوى
+#, machine
+	Small	صغير
+#, machine
+	Small icons	رموز صغيرة
+#, machine
+	Speed	السرعة
+#, machine
+	Speed limit (KB/sec, 0: unlimited)	حد السرعة (كيلوبايت/ثانية، 0: بلا حد)
+#, machine
+	Start queue	بدء قائمة الانتظار
+#, machine
+	Start with the server	البدء مع الخادم
+#, machine
+	Started with the computer, its window stays hidden. Start MDM again to show it	يُبدأ مع الكمبيوتر، وتبقى نافذته مخفية. أعد تشغيل MDM لإظهاره
+#, machine
+	Stays where it is	يبقى في مكانه
+#, machine
+	Stop queue	إيقاف قائمة الانتظار
+#, machine
+	Stop seeding after time limit	إيقاف التوزيع بعد الحد الزمني
+#, machine
+	Stop seeding at ratio limit	إيقاف التوزيع عند حد النسبة
+#, machine
+	Stop the torrent engine when idle	إيقاف محرك التورنت عند الخمول
+#, machine
+	Temporary login bans	حظر تسجيل الدخول المؤقت
+#, machine
+	Text:	النص:
+#, machine
+	The block lists couldn't be downloaded.	تعذّر تنزيل قوائم الحظر.
+#, machine
+	The category folder or queue changed while confirmation was open. Add the torrent again to review the new destination.	تغيّر مجلد الفئة أو قائمة الانتظار أثناء فتح التأكيد. أضف التورنت مرة أخرى لمراجعة الوجهة الجديدة.
+#, machine
+	The configuration changed or a value is invalid. Reload this page section and check the values.	تغيّرت الإعدادات أو إحدى القيم غير صالحة. أعد تحميل قسم الصفحة هذا وتحقق من القيم.
+#, machine
+	The existing download was removed while the dialog was open. Review the list before adding it again.	أُزيل التنزيل الموجود أثناء فتح مربع الحوار. راجع القائمة قبل إضافته مرة أخرى.
+#, machine
+	The file could not be read. Check its location and server permissions.	تعذّرت قراءة الملف. تحقق من موقعه وأذونات الخادم.
+#, machine
+	The file does NOT match the expected checksum.	الملف لا يطابق المجموع الاختباري المتوقع.
+#, machine
+	the file it saved has no picture, though the quality chosen ({quality}) is a video. The file stays in the folder ({files}); deleting the download with "Also delete the file from disk" removes it	الملف الذي حُفظ بلا صورة، مع أن الجودة المختارة ({quality}) فيديو. يبقى الملف في المجلد ({files})؛ حذف التنزيل مع «حذف الملف من القرص أيضًا» يزيله
+#, machine
+	The file matches the expected checksum.	الملف يطابق المجموع الاختباري المتوقع.
+#, machine
+	The folder isn't there now. MDM looks for it again by itself.	المجلد ليس موجودًا الآن. يبحث MDM عنه مرة أخرى تلقائيًا.
+#, machine
+	The proxy client address could not be verified. Check trusted proxy configuration.	تعذّر التحقق من عنوان عميل الوكيل. تحقق من إعدادات الوكيل الموثوق.
+#, machine
+	The server did not answer. Check the connection and try again.	لم يجب الخادم. تحقق من الاتصال وحاول مرة أخرى.
+#, machine
+	The server is busy. Wait a moment and try again.	الخادم مشغول. انتظر لحظة وحاول مرة أخرى.
+#, machine
+	The server refused the operation: {reason}	رفض الخادم العملية: {reason}
+#, machine
+	The torrent result is no longer available, possibly because the server restarted. Check the download list and logs before retrying.	نتيجة التورنت لم تعد متاحة، ربما لأن الخادم أُعيد تشغيله. تحقق من قائمة التنزيلات والسجلات قبل المحاولة مرة أخرى.
+#, machine
+	The username, password or setup code is incorrect.	اسم المستخدم أو كلمة المرور أو رمز الإعداد غير صحيح.
+#, machine
+	The yt-dlp you picked may be out of date; MDM updates its own copy.	قد يكون yt-dlp الذي اخترته قديمًا؛ يحدّث MDM نسخته الخاصة.
+#, machine
+	This folder has no Recycle Bin, so its .torrent files stay.	هذا المجلد ليس له سلة محذوفات، لذلك تبقى ملفات .torrent فيه.
+#, machine
+	This folder has no Trash, so its .torrent files stay.	هذا المجلد ليس له مهملات، لذلك تبقى ملفات .torrent فيه.
+#, machine
+	This operation is available for regular file downloads only.	هذه العملية متاحة لتنزيلات الملفات العادية فقط.
+#, machine
+	This page sent too many links. MDM takes {n} at a time.	أرسلت هذه الصفحة روابط كثيرة جدًا. يأخذ MDM {n} في المرة.
+#, machine
+	This page's links wait in Link grabber.	روابط هذه الصفحة تنتظر في جامع الروابط.
+#, machine
+	This torrent has too many files to choose here; it will be added with its default file selection.	هذا التورنت يحتوي ملفات كثيرة جدًا لاختيارها هنا؛ ستُضاف باختيار الملفات الافتراضي.
+#, machine
+	This torrent has too many files to edit here. File selection is read-only.	هذا التورنت يحتوي ملفات كثيرة جدًا لتعديلها هنا. اختيار الملفات للقراءة فقط.
+#, machine
+	Too many failed logins. Try again in {seconds} seconds, or use local recovery.	محاولات دخول فاشلة كثيرة جدًا. حاول مرة أخرى خلال {seconds} ثانية، أو استخدم الاستعادة المحلية.
+#, machine
+	Too many torrents are being checked. Wait for them to finish before adding another.	يجري فحص تورنتات كثيرة جدًا. انتظر انتهاءها قبل إضافة آخر.
+#, machine
+	Toolbar	شريط الأدوات
+#, machine
+	Torrent additions	إضافات التورنت
+#, machine
+	Torrent changes requested. Results appear in Activity.	طُلبت تغييرات التورنت. تظهر النتائج في النشاط.
+#, machine
+	Torrent info hash	تجزئة معلومات التورنت
+#, machine
+	Torrent listening port (0: automatic)	منفذ استماع التورنت (0: تلقائي)
+#, machine
+	Torrent metadata is unavailable. Wait for discovery or restore the saved torrent file.	بيانات التورنت الوصفية غير متاحة. انتظر الاكتشاف أو استعد ملف التورنت المحفوظ.
+#, machine
+	Torrent not added. Existing files were left unchanged.	لم يُضف التورنت. تُركت الملفات الموجودة دون تغيير.
+#, machine
+	Torrent not added: files already exist in the destination folder. Existing files were not changed. Choose another category folder or inspect the existing files before retrying.	لم يُضف التورنت: الملفات موجودة بالفعل في مجلد الوجهة. لم تُغيَّر الملفات الموجودة. اختر مجلد فئة آخر أو افحص الملفات الموجودة قبل المحاولة مرة أخرى.
+#, machine
+	Torrent not added: its metadata could not be saved. Check server storage permissions and the server logs.	لم يُضف التورنت: تعذّر حفظ بياناته الوصفية. تحقق من أذونات تخزين الخادم وسجلات الخادم.
+#, machine
+	Torrent not added: metadata could not be read. Check the magnet link, peers or torrent file and the server logs.	لم يُضف التورنت: تعذّرت قراءة البيانات الوصفية. تحقق من الرابط المغناطيسي أو الأقران أو ملف التورنت وسجلات الخادم.
+#, machine
+	Torrent operation requested. Results appear in Activity.	طُلبت عملية تورنت. تظهر النتائج في النشاط.
+#, machine
+	Torrent upload limit (KB/sec)	حد رفع التورنت (كيلوبايت/ثانية)
+#, machine
+	Tracker update requested. Results appear in Activity.	طُلبت تهيئة المتتبعين. تظهر النتائج في النشاط.
+#, machine
+	Transfer quota (MB)	حصة النقل (ميغابايت)
+#, machine
+	Trash archives after extraction	نقل الأرشيفات إلى سلة المحذوفات بعد الاستخراج
+#, machine
+	Tray icon off	رمز منطقة الإشعارات متوقف
+#, machine
+	Unchecked, MDM runs without an icon: start MDM again to bring back a closed window	عند إلغاء التحديد، يعمل MDM بلا رمز: أعد تشغيل MDM لإعادة النافذة المغلقة
+#, machine
+	Under the icons	أسفل الرموز
+#, machine
+	Update credentials and sign out	تحديث بيانات الاعتماد وتسجيل الخروج
+#, machine
+	Upload limit (KB/sec, 0: unlimited)	حد الرفع (كيلوبايت/ثانية، 0: بلا حد)
+#, machine
+	Use a valid file name without folder separators.	استخدم اسم ملف صالحًا دون فواصل مجلدات.
+#, machine
+	Use passive FTP	استخدام FTP السلبي
+#, machine
+	Use proxy for FTP	استخدام الوكيل لـ FTP
+#, machine
+	Use proxy for HTTP	استخدام الوكيل لـ HTTP
+#, machine
+	Use proxy for HTTPS	استخدام الوكيل لـ HTTPS
+#, machine
+	Use SOCKS5 proxy for torrents	استخدام وكيل SOCKS5 للتورنت
+#, machine
+	Username	اسم المستخدم
+#, machine
+	Verify and use existing files	التحقق من الملفات الموجودة واستخدامها
+#, machine
+	Waiting for the server. Retrying automatically...	بانتظار الخادم. إعادة المحاولة تلقائيًا...
+#, machine
+	Watched folder...	المجلد المراقب...
+#, machine
+	Watched folder: add without starting	المجلد المراقب: الإضافة دون بدء
+#, machine
+	Watched folder: Save to	المجلد المراقب: الحفظ في
+#, machine
+	Whether MDM renames or bins your files	هل يعيد MDM تسمية ملفاتك أم ينقلها إلى المهملات
+#, machine
+	Windows hasn't accepted Mister Download Manager's icon for the notification area, so closing or minimizing the window leaves it on the taskbar. Mister Download Manager keeps trying. If the icon doesn't come, restart Windows Explorer in Task Manager, or sign out of Windows and in again.	لم يقبل Windows رمز Mister Download Manager لمنطقة الإشعارات، لذا إغلاق النافذة أو تصغيرها يُبقيها على شريط المهام. يواصل Mister Download Manager المحاولة. إذا لم يظهر الرمز، أعد تشغيل مستكشف Windows من مدير المهام، أو سجّل الخروج من Windows ثم الدخول مرة أخرى.
+#, machine
+	YouTube didn't give this video. yt-dlp may be out of date (Helpers... → Check for updates), or a VPN or a network many people share may be why: look it up again without it, or choose your browser in Options → Sites Logins → Cookies for video sites. ({error})	لم يقدّم YouTube هذا الفيديو. قد يكون yt-dlp قديمًا (المساعدون... ← البحث عن تحديثات)، أو قد يكون السبب VPN أو شبكة يتشاركها كثير من الأشخاص: ابحث عنه مجددًا دونها، أو اختر متصفحك في الخيارات ← تسجيلات المواقع ← ملفات تعريف الارتباط لمواقع الفيديو. ({error})
+#, machine
+	YouTube didn't give this video. yt-dlp may be out of date (Helpers... → Check for updates), or a VPN or a network many people share may be why: look it up again without it, or later. ({error})	لم يقدّم YouTube هذا الفيديو. قد يكون yt-dlp قديمًا (المساعدون... ← البحث عن تحديثات)، أو قد يكون السبب VPN أو شبكة يتشاركها كثير من الأشخاص: ابحث عنه مجددًا دونها، أو لاحقًا. ({error})
+#, machine
+	{complete} of {total} pieces verified	تم التحقق من {complete} من أصل {total} أجزاء
+#, machine
+	{file} was added, but the file stays as it is: {error}	أُضيف {file}، لكن الملف بقي كما هو: {error}
+#, machine
+	{live} connected (seeds: {seeds}, others: {others}), {known} known	{live} متصل (بذور: {seeds}، آخرون: {others})، {known} معروف
+#, machine
+	{name} — existing files at this destination: {n}.	{name} — الملفات الموجودة في هذه الوجهة: {n}.
+#, machine
+	{selected} of {total} files selected · {size}	تم تحديد {selected} من {total} ملفات · {size}
+#, machine
+	{total} in all, {now} since it last started	{total} إجمالاً، {now} منذ آخر بدء
+#, machine
+column	No.	الرقم
+#, machine
+column	Seeds	البذور
+#, machine
+key	Space	مسافة
+#, machine
+menu	&Customize...	ت&خصيص...
+#, machine
+menu	&Large icons	&أيقونات كبيرة
+#, machine
+menu	&Left to right	من &اليسار إلى اليمين
+#, machine
+menu	&No text	ب&لا نص
+#, machine
+menu	&Right to left	من &اليمين إلى اليسار
+#, machine
+menu	&Show toolbar	&إظهار شريط الأدوات
+#, machine
+menu	Layout &direction	اتجاه &التخطيط
+#, machine
+menu	MDM crashed inside the graphics driver with it	انهار MDM داخلها مع برنامج تشغيل الرسومات
+#, machine
+menu	S&mall icons	أ&يقونات صغيرة
+#, machine
+menu	Sort	&ترتيب
+#, machine
+menu	Text &beside the icons	النص &بجانب الرموز
+#, machine
+menu	Text &under the icons	النص &أسفل الرموز
+#, machine
+	Browser extensions and devices paired with this server.	إضافات المتصفح والأجهزة المقترنة بهذا الخادم.
+#, machine
+	Checking torrent metadata and destination. It has not been added yet.	جارٍ فحص بيانات التورنت الوصفية والوجهة. لم يُضف بعد.
+#, machine
+	Each category sorts files by extension into its own folder.	ترتّب كل فئة الملفات حسب امتدادها في مجلد خاص بها.
+#, machine
+	This torrent is already in the download list.	هذا التورنت موجود بالفعل في قائمة التنزيلات.
+#, machine
+	Torrent added to the download list.	أُضيف التورنت إلى قائمة التنزيلات.
+#, machine
+	Torrent added. Existing pieces are verified when the transfer starts.	أُضيف التورنت. تُفحص الأجزاء الموجودة عند بدء النقل.
+#, machine
+	Torrent submitted for validation. Check Torrent additions for the result.	أُرسل التورنت للتحقق. راجع إضافات التورنت للنتيجة.
+#, machine
+	Torrent submitted, but this server cannot report its admission result. Check the download list and server logs before retrying.	أُرسل التورنت، لكن هذا الخادم لا يستطيع الإبلاغ عن نتيجة قبوله. تحقق من قائمة التنزيلات وسجلات الخادم قبل المحاولة مرة أخرى.
+#, machine
+	Torrent submitted. Sign in as the owner to check whether it was added.	أُرسل التورنت. سجّل الدخول كمالك للتحقق مما إذا كان قد أُضيف.
+#, machine
+	Using the existing download.	يُستخدم التنزيل الموجود.
+#, machine
+	Who can use this web interface.	من يمكنه استخدام واجهة الويب هذه.

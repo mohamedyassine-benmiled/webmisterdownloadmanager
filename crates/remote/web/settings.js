@@ -106,12 +106,12 @@ function buildSections() {
   }
   addConfig('Downloads');
   addConfig('Connection');
-  out.push({ id: 'categories', kind: 'categories', area: 'Downloading', name: 'Categories', intro: 'Each category sorts files by extension into its own folder.' });
+  out.push({ id: 'categories', kind: 'categories', area: 'Downloading', name: 'Categories', intro: T('Each category sorts files by extension into its own folder.') });
   out.push({ id: 'queues', kind: 'queues', area: 'Downloading', name: 'Queues and scheduler', intro: '' });
   addConfig('Torrents');
   for (const raw of rawNames) if (['Downloads', 'Connection', 'Torrents'].indexOf(raw) < 0) addConfig(raw);
-  out.push({ id: 'security', kind: 'security', area: 'Server', name: 'Security', intro: 'Who can use this web interface.' });
-  out.push({ id: 'devices', kind: 'devices', area: 'Server', name: 'Devices', intro: 'Browser extensions and devices paired with this server.' });
+  out.push({ id: 'security', kind: 'security', area: 'Server', name: 'Security', intro: T('Who can use this web interface.') });
+  out.push({ id: 'devices', kind: 'devices', area: 'Server', name: 'Devices', intro: T('Browser extensions and devices paired with this server.') });
   SECTIONS = out;
 }
 buildSections();
@@ -718,7 +718,7 @@ function renderSettingsBody() {
   wrap.appendChild(W.el('p', { class: 'set-intro', text: sectionIntro(sec) }));
   if (sec.kind === 'config') renderConfigSection(wrap, sec);
   else if (sec.kind === 'queues' || sec.kind === 'categories') {
-    var group = W.el('div', { class: 'set-group' }, W.el('h3', { text: T(sec.kind === 'queues' ? 'Queues' : 'Categories') }));
+    var group = W.el('div', { class: 'set-group' }, W.el('h3', { text: sec.kind === 'queues' ? T('Queues') : T('Categories') }));
     var row = W.el('div', { class: 'set-row stack' });
     if (sec.kind === 'queues') renderQueues(row); else renderCategories(row);
     group.appendChild(row); wrap.appendChild(group);

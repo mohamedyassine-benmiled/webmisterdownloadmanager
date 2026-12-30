@@ -15280,3 +15280,585 @@ unit	{n} MB/s	{n} MB/s
 	I understand that a /0 rule trusts every address in that family	Mir ist klar, dass eine /0-Regel jede Adresse in dieser Adressfamilie zulässt.
 	No active connections	Keine aktiven Verbindungen
 	Replace	Ersetzen
+#, machine
+	A /0 subnet trusts everyone. Confirm the warning before saving it.	Ein /0-Subnetz vertraut allen. Bestätigen Sie die Warnung, bevor Sie speichern.
+#, machine
+	A file operation is already running. Wait for it to finish.	Ein Dateivorgang läuft bereits. Warten Sie, bis er abgeschlossen ist.
+#, machine
+	A file or download already uses that destination. Choose another name.	Eine Datei oder ein Download verwendet dieses Ziel bereits. Wählen Sie einen anderen Namen.
+#, machine
+	A link site's Click'n'Load button opens its links in Link grabber. MDM asks once for each site.	Die Schaltfläche „Click'n'Load“ einer Linkseite öffnet ihre Links im Link-Sammler. MDM fragt einmal pro Seite nach.
+#, machine
+	A magnet link gets its file list from peers after it is added; choose the files to download in the download window.	Ein Magnet-Link erhält seine Dateiliste von Peers, nachdem er hinzugefügt wurde; wählen Sie die herunterzuladenden Dateien im Downloadfenster aus.
+#, machine
+	A torrent already in the list counts as added. A .torrent file you don't add stays as it is.	Ein Torrent, der bereits in der Liste steht, gilt als hinzugefügt. Eine .torrent-Datei, die Sie nicht hinzufügen, bleibt unverändert.
+#, machine
+	A torrent operation is running. Wait for its result in Activity.	Ein Torrent-Vorgang läuft. Warten Sie auf das Ergebnis unter Aktivität.
+#, machine
+	Accept Click'n'Load in MDM's browser	Click'n'Load im MDM-Browser annehmen
+#, machine
+	Actions	Aktionen
+#, machine
+	Activity	Aktivität
+#, machine
+	Add download	Download hinzufügen
+#, machine
+	Add numbered copy	Nummerierte Kopie hinzufügen
+#, machine
+	Add tracker addresses (one per line)	Tracker-Adressen hinzufügen (eine pro Zeile)
+#, machine
+	Address replaced. Start the download to resume.	Adresse ersetzt. Starten Sie den Download, um fortzufahren.
+#, machine
+	All downloads	Alle Downloads
+#, machine
+	Allow fallback to system DNS	Rückfall auf System-DNS erlauben
+#, machine
+	Allow incoming torrent connections	Eingehende Torrent-Verbindungen erlauben
+#, machine
+	Another download in the list uses these files. Open that download instead, or choose another category folder.	Ein anderer Download in der Liste verwendet diese Dateien. Öffnen Sie stattdessen diesen Download oder wählen Sie einen anderen Kategorieordner.
+#, machine
+	Authentication storage is unavailable. Check server logs and directory permissions.	Der Authentifizierungsspeicher ist nicht verfügbar. Prüfen Sie Serverprotokolle und Verzeichnisberechtigungen.
+#, machine
+	Available buttons	Verfügbare Schaltflächen
+#, machine
+	Beside the icons	Neben den Symbolen
+#, machine
+	Bind to network adapter	An Netzwerkadapter binden
+#, machine
+	Browser capture	Browser-Erfassung
+#, machine
+	Button text	Schaltflächentext
+#, machine
+	Buttons	Schaltflächen
+#, machine
+	Buttons on the toolbar	Schaltflächen in der Symbolleiste
+#, machine
+	Capture types normally opened in the browser	Typen erfassen, die normalerweise im Browser geöffnet werden
+#, machine
+	Captured file extensions	Erfasste Dateiendungen
+#, machine
+	Change username or password	Benutzername oder Passwort ändern
+#, machine
+	Changes saved.	Änderungen gespeichert.
+#, machine
+	Checksum saved.	Prüfsumme gespeichert.
+#, machine
+	Choose a folder inside the downloads directory.	Wählen Sie einen Ordner innerhalb des Downloadverzeichnisses.
+#, machine
+	Clear finished results	Abgeschlossene Ergebnisse löschen
+#, machine
+	Closing the window keeps MDM running, without an icon. Start MDM again to bring the window back, or choose Tasks → Exit to quit.	Beim Schließen des Fensters läuft MDM ohne Symbol weiter. Starten Sie MDM erneut, um das Fenster zurückzuholen, oder wählen Sie Aufgaben → Beenden, um zu beenden.
+#, machine
+	Completed files are checked now. Pause unfinished downloads to set the checksum for their next run. Leave blank to clear it.	Abgeschlossene Dateien werden jetzt geprüft. Pausieren Sie unfertige Downloads, um die Prüfsumme für ihren nächsten Lauf festzulegen. Leer lassen, um sie zu löschen.
+#, machine
+	Completed files will stay on disk.	Abgeschlossene Dateien bleiben auf der Festplatte.
+#, machine
+	Completed moves appear above. Failures are recorded in Activity.	Abgeschlossene Verschiebungen erscheinen oben. Fehler werden unter Aktivität festgehalten.
+#, machine
+	Completed: {done}. Skipped: {skipped}.	Abgeschlossen: {done}. Übersprungen: {skipped}.
+#, machine
+	Confirm device revocation	Gerätewiderruf bestätigen
+#, machine
+	Confirm new password	Neues Passwort bestätigen
+#, machine
+	Confirm that existing torrent files may be reused before continuing.	Bestätigen Sie, dass vorhandene Torrent-Dateien wiederverwendet werden dürfen, bevor Sie fortfahren.
+#, machine
+	Connected through an authentication bypass rule.	Über eine Authentifizierungsumgehungsregel verbunden.
+#, machine
+	Connection lost. Showing the last snapshot; changes may not have reached the server.	Verbindung verloren. Der letzte Stand wird angezeigt; Änderungen haben den Server möglicherweise nicht erreicht.
+#, machine
+	Country	Land
+#, machine
+	Create account	Konto erstellen
+#, machine
+	Create an owner account using the code from the server logs or the local pair command. Your password must contain at least 12 characters.	Erstellen Sie ein Besitzerkonto mit dem Code aus den Serverprotokollen oder dem lokalen Pair-Befehl. Ihr Passwort muss mindestens 12 Zeichen lang sein.
+#, machine
+	Create extension pairing code	Erweiterungs-Kopplungscode erstellen
+#, machine
+	Create your owner account	Ihr Besitzerkonto erstellen
+#, machine
+	Credentials changed. Sign in again.	Zugangsdaten geändert. Melden Sie sich erneut an.
+#, machine
+	Current password	Aktuelles Passwort
+#, machine
+	Custom DNS server addresses	Benutzerdefinierte DNS-Serveradressen
+#, machine
+	Customize toolbar	Symbolleiste anpassen
+#, machine
+	Days	Tage
+#, machine
+	Delete completed	Abgeschlossene löschen
+#, machine
+	Delete the files from disk too	Die Dateien auch von der Festplatte löschen
+#, machine
+	Delete this category? Its files will be kept.	Diese Kategorie löschen? Ihre Dateien bleiben erhalten.
+#, machine
+	Delete this queue? Its downloads and files will be kept.	Diese Warteschlange löschen? Ihre Downloads und Dateien bleiben erhalten.
+#, machine
+	Destination	Ziel
+#, machine
+	Discard unsaved changes?	Ungespeicherte Änderungen verwerfen?
+#, machine
+	DNS mode (0: system, 1: plain, 2: TLS, 3: HTTPS)	DNS-Modus (0: System, 1: Klartext, 2: TLS, 3: HTTPS)
+#, machine
+	DNS provider ID	DNS-Anbieter-ID
+#, machine
+	DNS TLS server name	DNS-TLS-Servername
+#, machine
+	DNS-over-HTTPS URL	DNS-over-HTTPS-URL
+#, machine
+	Do not add	Nicht hinzufügen
+#, machine
+	Download windows: side by side in a corner	Downloadfenster: nebeneinander in einer Ecke
+#, machine
+	Downloads in this queue	Downloads in dieser Warteschlange
+#, machine
+	Duplicate URL policy (0: numbered copy, 1: numbered copy, 2: overwrite, 3: reuse)	Richtlinie für doppelte URLs (0: nummerierte Kopie, 1: nummerierte Kopie, 2: überschreiben, 3: wiederverwenden)
+#, machine
+	Edit category	Kategorie bearbeiten
+#, machine
+	Edit queue	Warteschlange bearbeiten
+#, machine
+	Enable DHT	DHT aktivieren
+#, machine
+	Enable global speed limit	Globale Geschwindigkeitsbegrenzung aktivieren
+#, machine
+	Enable global torrent upload limit	Globale Torrent-Upload-Begrenzung aktivieren
+#, machine
+	Enable local peer discovery	Lokale Peer-Erkennung aktivieren
+#, machine
+	Enable per-download speed limit	Geschwindigkeitsbegrenzung pro Download aktivieren
+#, machine
+	Enable speed limiter on startup	Geschwindigkeitsbegrenzung beim Start aktivieren
+#, machine
+	Enable transfer quota	Übertragungskontingent aktivieren
+#, machine
+	encrypted	verschlüsselt
+#, machine
+	Enter a valid MD5, SHA-1, SHA-256, SHA-512 or CRC32 checksum.	Geben Sie eine gültige MD5-, SHA-1-, SHA-256-, SHA-512- oder CRC32-Prüfsumme ein.
+#, machine
+	Enter an HTTP, HTTPS, FTP or FTPS address without embedded credentials.	Geben Sie eine HTTP-, HTTPS-, FTP- oder FTPS-Adresse ohne eingebettete Zugangsdaten ein.
+#, machine
+	Enter up to 100 HTTP, HTTPS or UDP tracker addresses, one per line.	Geben Sie bis zu 100 HTTP-, HTTPS- oder UDP-Tracker-Adressen ein, eine pro Zeile.
+#, machine
+	Enter valid IPv4/IPv6 addresses or CIDRs, one per line.	Geben Sie gültige IPv4/IPv6-Adressen oder CIDRs ein, eine pro Zeile.
+#, machine
+	Existing files found. Review them before adding this torrent.	Vorhandene Dateien gefunden. Prüfen Sie sie, bevor Sie diesen Torrent hinzufügen.
+#, machine
+	Expected checksum saved; checked when the download finishes.	Erwartete Prüfsumme gespeichert; wird geprüft, wenn der Download abgeschlossen ist.
+#, machine
+	Extract completed archives automatically	Abgeschlossene Archive automatisch entpacken
+#, machine
+	Extraction subfolder (0: smart, 1: always, 2: never)	Entpackungsunterordner (0: intelligent, 1: immer, 2: nie)
+#, machine
+	File extensions	Dateiendungen
+#, machine
+	File tools	Dateiwerkzeuge
+#, machine
+	First and last pieces first	Erste und letzte Teile zuerst
+#, machine
+	Folder managed by the desktop configuration	Ordner von der Desktop-Konfiguration verwaltet
+#, machine
+	Folder relative to downloads directory	Ordner relativ zum Downloadverzeichnis
+#, machine
+	Global speed limit (KB/sec)	Globale Geschwindigkeitsbegrenzung (KB/s)
+#, machine
+	Goes to the Recycle Bin	Wird in den Papierkorb verschoben
+#, machine
+	Goes to the Trash	Wird in den Papierkorb verschoben
+#, machine
+	Hide details	Details ausblenden
+#, machine
+	I understand that nonmatching data at these paths may be replaced.	Mir ist klar, dass nicht übereinstimmende Daten an diesen Pfaden ersetzt werden können.
+#, machine
+	Icons:	Symbole:
+#, machine
+	Ignore modification time when resuming	Änderungszeit beim Fortsetzen ignorieren
+#, machine
+	incoming	eingehend
+#, machine
+	Is renamed to end in .torrent.added	Wird in .torrent.added umbenannt
+#, machine
+	Keep seeding completed torrents	Abgeschlossene Torrents weiter seeden
+#, machine
+	Large	Groß
+#, machine
+	Last seen: {time}	Zuletzt gesehen: {time}
+#, machine
+	Layout direction	Layoutrichtung
+#, machine
+	Left to right	Links nach rechts
+#, machine
+	Loading settings...	Einstellungen werden geladen...
+#, machine
+	Local recovery: misterdownloadmanager-cli web-auth unban. Reset access with web-auth reset-owner, then request a new pair code.	Lokale Wiederherstellung: misterdownloadmanager-cli web-auth unban. Zugriff mit web-auth reset-owner zurücksetzen, dann neuen Kopplungscode anfordern.
+#, machine
+	Look at the selected finished download (Quick Look)	Ausgewählten abgeschlossenen Download ansehen (Quick Look)
+#, machine
+	Magnet	Magnet
+#, machine
+	Map torrent port with UPnP	Torrent-Port mit UPnP zuordnen
+#, machine
+	Maximum connections per download	Maximale Verbindungen pro Download
+#, machine
+	MDM can't read the links this page sent.	MDM kann die Links dieser Seite nicht lesen.
+#, machine
+	MDM no longer shows an icon in the notification area. If its window is hidden, start MDM again to bring it back.	MDM zeigt kein Symbol mehr im Infobereich an. Wenn sein Fenster ausgeblendet ist, starten Sie MDM erneut, um es zurückzuholen.
+#, machine
+	MDM was closed first, and the file may have changed since, so it was kept	MDM wurde zuerst geschlossen und die Datei könnte sich seitdem geändert haben, daher wurde sie behalten
+#, machine
+	MDM will verify the pieces already on disk, keep matching data and download missing or damaged pieces. Nonmatching data at these torrent file paths may be replaced. Unrelated files outside these paths are not part of this operation.	MDM prüft die bereits auf der Festplatte befindlichen Teile, behält übereinstimmende Daten und lädt fehlende oder beschädigte Teile herunter. Nicht übereinstimmende Daten an diesen Torrent-Dateipfaden können ersetzt werden. Unbeteiligte Dateien außerhalb dieser Pfade sind nicht Teil dieses Vorgangs.
+#, machine
+	MDM's ffmpeg can't start, and MDM couldn't install it again: {error}. Resume tries once more	MDMs ffmpeg kann nicht gestartet werden und MDM konnte es nicht erneut installieren: {error}. Fortsetzen versucht es noch einmal
+#, machine
+	MDM's ffmpeg can't start, even installed again: a security program may be removing or blocking it. Allow this folder there, then press Resume after 10 minutes: {folder}	MDMs ffmpeg kann nicht gestartet werden, selbst nach erneuter Installation: Ein Sicherheitsprogramm entfernt oder blockiert es möglicherweise. Erlauben Sie diesen Ordner dort und drücken Sie nach 10 Minuten Fortsetzen: {folder}
+#, machine
+	Minimum captured file size (KB)	Mindestgröße erfasster Dateien (KB)
+#, machine
+	More buttons	Weitere Schaltflächen
+#, machine
+	Move a completed file or change a destination before downloading starts. Existing files are never replaced.	Verschieben Sie eine abgeschlossene Datei oder ändern Sie das Ziel, bevor der Download beginnt. Vorhandene Dateien werden nie ersetzt.
+#, machine
+	Move requested. The destination updates when the file operation finishes.	Verschieben angefordert. Das Ziel wird aktualisiert, wenn der Dateivorgang abgeschlossen ist.
+#, machine
+	N	N
+#, machine
+	New category	Neue Kategorie
+#, machine
+	New download address	Neue Downloadadresse
+#, machine
+	New password	Neues Passwort
+#, machine
+	No active connection details.	Keine aktiven Verbindungsdetails.
+#, machine
+	No active login bans.	Keine aktiven Anmeldesperren.
+#, machine
+	No connected peers.	Keine verbundenen Peers.
+#, machine
+	No icon in the notification area	Kein Symbol im Infobereich
+#, machine
+	No paired extension devices.	Keine gekoppelten Erweiterungsgeräte.
+#, machine
+	No text	Kein Text
+#, machine
+	No trackers listed.	Keine Tracker aufgeführt.
+#, machine
+	On macOS, they always open over each other.	Unter macOS öffnen sie sich immer übereinander.
+#, machine
+	On Wayland, your desktop decides where windows open.	Unter Wayland entscheidet Ihr Desktop, wo Fenster geöffnet werden.
+#, machine
+	Once added, the .torrent file:	Nach dem Hinzufügen wird die .torrent-Datei:
+#, machine
+	Only completed files or downloads with no received data can be moved. Pause the download first.	Nur abgeschlossene Dateien oder Downloads ohne empfangene Daten können verschoben werden. Pausieren Sie den Download zuerst.
+#, machine
+	Only the first 20 existing files are shown. Confirmation applies to all file paths in this torrent.	Nur die ersten 20 vorhandenen Dateien werden angezeigt. Die Bestätigung gilt für alle Dateipfade in diesem Torrent.
+#, machine
+	Open download	Download öffnen
+#, machine
+	Open existing download	Vorhandenen Download öffnen
+#, machine
+	Open the existing download to inspect or resume it, or add a separate copy with a numbered name. Existing files will not be replaced.	Öffnen Sie den vorhandenen Download, um ihn zu prüfen oder fortzusetzen, oder fügen Sie eine separate Kopie mit nummeriertem Namen hinzu. Vorhandene Dateien werden nicht ersetzt.
+#, machine
+	Owner login required	Besitzeranmeldung erforderlich
+#, machine
+	Pairing code created. It is single-use and expires in 10 minutes.	Kopplungscode erstellt. Er ist einmalig verwendbar und läuft in 10 Minuten ab.
+#, machine
+	Passwords do not match.	Passwörter stimmen nicht überein.
+#, machine
+	Pause an unfinished download before changing its source or checksum.	Pausieren Sie einen unfertigen Download, bevor Sie seine Quelle oder Prüfsumme ändern.
+#, machine
+	Pause an unfinished download first. Existing data is kept and checked when it resumes. Stored request credentials are cleared.	Pausieren Sie zuerst einen unfertigen Download. Vorhandene Daten bleiben erhalten und werden beim Fortsetzen geprüft. Gespeicherte Anfrage-Zugangsdaten werden gelöscht.
+#, machine
+	Peer and piece information appears while the torrent session is available.	Peer- und Teilinformationen erscheinen, solange die Torrent-Sitzung verfügbar ist.
+#, machine
+	Per-download speed limit (KB/sec)	Geschwindigkeitsbegrenzung pro Download (KB/s)
+#, machine
+	Preserve the server file date	Serverdateidatum beibehalten
+#, machine
+	Progress	Fortschritt
+#, machine
+	Progress for {name}	Fortschritt für {name}
+#, machine
+	Proxy and DNS	Proxy und DNS
+#, machine
+	Proxy host	Proxy-Host
+#, machine
+	Proxy mode (0: none, 1: system, 2: PAC, 3: manual)	Proxy-Modus (0: keiner, 1: System, 2: PAC, 3: manuell)
+#, machine
+	Proxy username	Proxy-Benutzername
+#, machine
+	Queue	Warteschlange
+#, machine
+	Queues and scheduler	Warteschlangen und Zeitplan
+#, machine
+	Quota interval (hours)	Kontingentintervall (Stunden)
+#, machine
+	Reannounce	Erneut ankündigen
+#, machine
+	Received {received} · uploaded {uploaded}	Empfangen: {received} · hochgeladen: {uploaded}
+#, machine
+	Recheck	Erneut prüfen
+#, machine
+	Remove downloads	Downloads entfernen
+#, machine
+	Remove {n} downloads from the list?	{n} Downloads aus der Liste entfernen?
+#, machine
+	Replace address	Adresse ersetzen
+#, machine
+	Resume data could not be updated. Check server storage before trying again.	Fortsetzungsdaten konnten nicht aktualisiert werden. Prüfen Sie den Serverspeicher, bevor Sie es erneut versuchen.
+#, machine
+	Retry limit (blank: unlimited)	Wiederholungslimit (leer: unbegrenzt)
+#, machine
+	Review existing files	Vorhandene Dateien prüfen
+#, machine
+	Revoke device	Gerät widerrufen
+#, machine
+	Right to left	Rechts nach links
+#, machine
+	Save and verify	Speichern und prüfen
+#, machine
+	Save changes	Änderungen speichern
+#, machine
+	Save torrent changes	Torrent-Änderungen speichern
+#, machine
+	Saving signs out all browser sessions. Extension tokens are managed separately.	Beim Speichern werden alle Browsersitzungen abgemeldet. Erweiterungstoken werden separat verwaltet.
+#, machine
+	Seeding ratio limit (hundredths)	Seeding-Verhältnisgrenze (Hundertstel)
+#, machine
+	Seeding time limit (minutes)	Seeding-Zeitgrenze (Minuten)
+#, machine
+	Select at least one torrent file. Each file must be selected only once.	Wählen Sie mindestens eine Torrent-Datei aus. Jede Datei darf nur einmal ausgewählt werden.
+#, machine
+	Server URL	Server-URL
+#, machine
+	Setup code	Einrichtungscode
+#, machine
+	Show the icon in the notification area	Symbol im Infobereich anzeigen
+#, machine
+	Shown	Angezeigt
+#, machine
+	Sign in to manage settings	Melden Sie sich an, um Einstellungen zu verwalten
+#, machine
+	Sign in to your server	Bei Ihrem Server anmelden
+#, machine
+	Sign in with the owner password to manage these settings.	Melden Sie sich mit dem Besitzerpasswort an, um diese Einstellungen zu verwalten.
+#, machine
+	Sign out	Abmelden
+#, machine
+	Sites excluded from capture	Von der Erfassung ausgeschlossene Websites
+#, machine
+	Skip to content	Zum Inhalt springen
+#, machine
+	Small	Klein
+#, machine
+	Small icons	Kleine Symbole
+#, machine
+	Speed	Geschwindigkeit
+#, machine
+	Speed limit (KB/sec, 0: unlimited)	Geschwindigkeitsbegrenzung (KB/s, 0: unbegrenzt)
+#, machine
+	Start queue	Warteschlange starten
+#, machine
+	Start with the server	Mit dem Server starten
+#, machine
+	Started with the computer, its window stays hidden. Start MDM again to show it	Mit dem Computer gestartet, bleibt sein Fenster verborgen. MDM erneut starten, um es anzuzeigen
+#, machine
+	Stays where it is	Bleibt, wo es ist
+#, machine
+	Stop queue	Warteschlange stoppen
+#, machine
+	Stop seeding after time limit	Seeding nach Zeitgrenze beenden
+#, machine
+	Stop seeding at ratio limit	Seeding bei Verhältnisgrenze beenden
+#, machine
+	Stop the torrent engine when idle	Torrent-Engine bei Leerlauf stoppen
+#, machine
+	Temporary login bans	Temporäre Anmeldesperren
+#, machine
+	Text:	Text:
+#, machine
+	The block lists couldn't be downloaded.	Die Sperrlisten konnten nicht heruntergeladen werden.
+#, machine
+	The category folder or queue changed while confirmation was open. Add the torrent again to review the new destination.	Der Kategorieordner oder die Warteschlange hat sich geändert, während die Bestätigung offen war. Fügen Sie den Torrent erneut hinzu, um das neue Ziel zu prüfen.
+#, machine
+	The configuration changed or a value is invalid. Reload this page section and check the values.	Die Konfiguration hat sich geändert oder ein Wert ist ungültig. Laden Sie diesen Seitenabschnitt neu und prüfen Sie die Werte.
+#, machine
+	The existing download was removed while the dialog was open. Review the list before adding it again.	Der vorhandene Download wurde entfernt, während der Dialog offen war. Prüfen Sie die Liste, bevor Sie ihn erneut hinzufügen.
+#, machine
+	The file could not be read. Check its location and server permissions.	Die Datei konnte nicht gelesen werden. Prüfen Sie ihren Speicherort und die Serverberechtigungen.
+#, machine
+	The file does NOT match the expected checksum.	Die Datei stimmt NICHT mit der erwarteten Prüfsumme überein.
+#, machine
+	the file it saved has no picture, though the quality chosen ({quality}) is a video. The file stays in the folder ({files}); deleting the download with "Also delete the file from disk" removes it	Die gespeicherte Datei enthält kein Bild, obwohl die gewählte Qualität ({quality}) ein Video ist. Die Datei bleibt im Ordner ({files}); das Löschen des Downloads mit „Die Datei auch von der Festplatte löschen“ entfernt sie
+#, machine
+	The file matches the expected checksum.	Die Datei stimmt mit der erwarteten Prüfsumme überein.
+#, machine
+	The folder isn't there now. MDM looks for it again by itself.	Der Ordner ist jetzt nicht dort. MDM sucht von selbst erneut danach.
+#, machine
+	The proxy client address could not be verified. Check trusted proxy configuration.	Die Proxy-Clientadresse konnte nicht verifiziert werden. Prüfen Sie die vertrauenswürdige Proxy-Konfiguration.
+#, machine
+	The server did not answer. Check the connection and try again.	Der Server hat nicht geantwortet. Prüfen Sie die Verbindung und versuchen Sie es erneut.
+#, machine
+	The server is busy. Wait a moment and try again.	Der Server ist beschäftigt. Warten Sie einen Moment und versuchen Sie es erneut.
+#, machine
+	The server refused the operation: {reason}	Der Server hat den Vorgang abgelehnt: {reason}
+#, machine
+	The torrent result is no longer available, possibly because the server restarted. Check the download list and logs before retrying.	Das Torrent-Ergebnis ist nicht mehr verfügbar, möglicherweise weil der Server neu gestartet wurde. Prüfen Sie Downloadliste und Protokolle, bevor Sie es erneut versuchen.
+#, machine
+	The username, password or setup code is incorrect.	Benutzername, Passwort oder Einrichtungscode ist falsch.
+#, machine
+	The yt-dlp you picked may be out of date; MDM updates its own copy.	Das gewählte yt-dlp ist möglicherweise veraltet; MDM aktualisiert seine eigene Kopie.
+#, machine
+	This folder has no Recycle Bin, so its .torrent files stay.	Dieser Ordner hat keinen Papierkorb, daher bleiben seine .torrent-Dateien.
+#, machine
+	This folder has no Trash, so its .torrent files stay.	Dieser Ordner hat keinen Papierkorb, daher bleiben seine .torrent-Dateien.
+#, machine
+	This operation is available for regular file downloads only.	Dieser Vorgang ist nur für reguläre Datei-Downloads verfügbar.
+#, machine
+	This page sent too many links. MDM takes {n} at a time.	Diese Seite hat zu viele Links gesendet. MDM nimmt jeweils {n} an.
+#, machine
+	This page's links wait in Link grabber.	Die Links dieser Seite warten im Link-Sammler.
+#, machine
+	This torrent has too many files to choose here; it will be added with its default file selection.	Dieser Torrent hat zu viele Dateien, um sie hier auszuwählen; er wird mit seiner Standarddateiauswahl hinzugefügt.
+#, machine
+	This torrent has too many files to edit here. File selection is read-only.	Dieser Torrent hat zu viele Dateien, um sie hier zu bearbeiten. Die Dateiauswahl ist schreibgeschützt.
+#, machine
+	Too many failed logins. Try again in {seconds} seconds, or use local recovery.	Zu viele fehlgeschlagene Anmeldungen. Versuchen Sie es in {seconds} Sekunden erneut oder nutzen Sie die lokale Wiederherstellung.
+#, machine
+	Too many torrents are being checked. Wait for them to finish before adding another.	Zu viele Torrents werden geprüft. Warten Sie, bis sie fertig sind, bevor Sie einen weiteren hinzufügen.
+#, machine
+	Toolbar	Symbolleiste
+#, machine
+	Torrent additions	Torrent-Hinzufügungen
+#, machine
+	Torrent changes requested. Results appear in Activity.	Torrent-Änderungen angefordert. Ergebnisse erscheinen unter Aktivität.
+#, machine
+	Torrent info hash	Torrent-Infohash
+#, machine
+	Torrent listening port (0: automatic)	Torrent-Listening-Port (0: automatisch)
+#, machine
+	Torrent metadata is unavailable. Wait for discovery or restore the saved torrent file.	Torrent-Metadaten sind nicht verfügbar. Warten Sie auf die Ermittlung oder stellen Sie die gespeicherte Torrent-Datei wieder her.
+#, machine
+	Torrent not added. Existing files were left unchanged.	Torrent nicht hinzugefügt. Vorhandene Dateien wurden unverändert gelassen.
+#, machine
+	Torrent not added: files already exist in the destination folder. Existing files were not changed. Choose another category folder or inspect the existing files before retrying.	Torrent nicht hinzugefügt: Dateien existieren bereits im Zielordner. Vorhandene Dateien wurden nicht geändert. Wählen Sie einen anderen Kategorieordner oder prüfen Sie die vorhandenen Dateien, bevor Sie es erneut versuchen.
+#, machine
+	Torrent not added: its metadata could not be saved. Check server storage permissions and the server logs.	Torrent nicht hinzugefügt: Seine Metadaten konnten nicht gespeichert werden. Prüfen Sie Server-Speicherberechtigungen und die Serverprotokolle.
+#, machine
+	Torrent not added: metadata could not be read. Check the magnet link, peers or torrent file and the server logs.	Torrent nicht hinzugefügt: Metadaten konnten nicht gelesen werden. Prüfen Sie Magnet-Link, Peers oder Torrent-Datei und die Serverprotokolle.
+#, machine
+	Torrent operation requested. Results appear in Activity.	Torrent-Vorgang angefordert. Ergebnisse erscheinen unter Aktivität.
+#, machine
+	Torrent upload limit (KB/sec)	Torrent-Upload-Begrenzung (KB/s)
+#, machine
+	Tracker update requested. Results appear in Activity.	Tracker-Aktualisierung angefordert. Ergebnisse erscheinen unter Aktivität.
+#, machine
+	Transfer quota (MB)	Übertragungskontingent (MB)
+#, machine
+	Trash archives after extraction	Archive nach dem Entpacken in den Papierkorb verschieben
+#, machine
+	Tray icon off	Infobereich-Symbol aus
+#, machine
+	Unchecked, MDM runs without an icon: start MDM again to bring back a closed window	Ohne Häkchen läuft MDM ohne Symbol: MDM erneut starten, um ein geschlossenes Fenster zurückzuholen
+#, machine
+	Under the icons	Unter den Symbolen
+#, machine
+	Update credentials and sign out	Zugangsdaten aktualisieren und abmelden
+#, machine
+	Upload limit (KB/sec, 0: unlimited)	Upload-Begrenzung (KB/s, 0: unbegrenzt)
+#, machine
+	Use a valid file name without folder separators.	Verwenden Sie einen gültigen Dateinamen ohne Ordnertrennzeichen.
+#, machine
+	Use passive FTP	Passives FTP verwenden
+#, machine
+	Use proxy for FTP	Proxy für FTP verwenden
+#, machine
+	Use proxy for HTTP	Proxy für HTTP verwenden
+#, machine
+	Use proxy for HTTPS	Proxy für HTTPS verwenden
+#, machine
+	Use SOCKS5 proxy for torrents	SOCKS5-Proxy für Torrents verwenden
+#, machine
+	Username	Benutzername
+#, machine
+	Verify and use existing files	Vorhandene Dateien prüfen und verwenden
+#, machine
+	Waiting for the server. Retrying automatically...	Warten auf den Server. Automatische Wiederholung...
+#, machine
+	Watched folder...	Überwachter Ordner...
+#, machine
+	Watched folder: add without starting	Überwachter Ordner: ohne Start hinzufügen
+#, machine
+	Watched folder: Save to	Überwachter Ordner: Speichern unter
+#, machine
+	Whether MDM renames or bins your files	Ob MDM Ihre Dateien umbenennt oder in den Papierkorb verschiebt
+#, machine
+	Windows hasn't accepted Mister Download Manager's icon for the notification area, so closing or minimizing the window leaves it on the taskbar. Mister Download Manager keeps trying. If the icon doesn't come, restart Windows Explorer in Task Manager, or sign out of Windows and in again.	Windows hat das Symbol von Mister Download Manager für den Infobereich nicht akzeptiert, daher bleibt das Fenster beim Schließen oder Minimieren in der Taskleiste. Mister Download Manager versucht es weiter. Wenn das Symbol nicht erscheint, starten Sie den Windows-Explorer im Task-Manager neu oder melden Sie sich in Windows ab und wieder an.
+#, machine
+	YouTube didn't give this video. yt-dlp may be out of date (Helpers... → Check for updates), or a VPN or a network many people share may be why: look it up again without it, or choose your browser in Options → Sites Logins → Cookies for video sites. ({error})	YouTube hat dieses Video nicht geliefert. yt-dlp ist möglicherweise veraltet (Helfer... → Nach Updates suchen), oder ein VPN oder ein Netzwerk, das sich viele Personen teilen, könnte der Grund sein: Suchen Sie es ohne dieses erneut, oder wählen Sie Ihren Browser unter Optionen → Website-Anmeldungen → Cookies für Videowebsites. ({error})
+#, machine
+	YouTube didn't give this video. yt-dlp may be out of date (Helpers... → Check for updates), or a VPN or a network many people share may be why: look it up again without it, or later. ({error})	YouTube hat dieses Video nicht geliefert. yt-dlp ist möglicherweise veraltet (Helfer... → Nach Updates suchen), oder ein VPN oder ein Netzwerk, das sich viele Personen teilen, könnte der Grund sein: Suchen Sie es erneut oder später. ({error})
+#, machine
+	{complete} of {total} pieces verified	{complete} von {total} Teilen geprüft
+#, machine
+	{file} was added, but the file stays as it is: {error}	{file} wurde hinzugefügt, aber die Datei bleibt unverändert: {error}
+#, machine
+	{live} connected (seeds: {seeds}, others: {others}), {known} known	{live} verbunden (Seeds: {seeds}, andere: {others}), {known} bekannt
+#, machine
+	{name} — existing files at this destination: {n}.	{name} — vorhandene Dateien an diesem Ziel: {n}.
+#, machine
+	{selected} of {total} files selected · {size}	{selected} von {total} Dateien ausgewählt · {size}
+#, machine
+	{total} in all, {now} since it last started	{total} insgesamt, {now} seit dem letzten Start
+#, machine
+column	No.	Nr.
+#, machine
+column	Seeds	Seeds
+#, machine
+key	Space	Leertaste
+#, machine
+menu	&Customize...	Anpassen...
+#, machine
+menu	&Large icons	Große Symbole
+#, machine
+menu	&Left to right	Links nach rechts
+#, machine
+menu	&No text	Kein Text
+#, machine
+menu	&Right to left	Rechts nach links
+#, machine
+menu	&Show toolbar	Symbolleiste anzeigen
+#, machine
+menu	Layout &direction	Layoutrichtung
+#, machine
+menu	MDM crashed inside the graphics driver with it	MDM ist darin im Grafiktreiber abgestürzt
+#, machine
+menu	S&mall icons	Kleine Symbole
+#, machine
+menu	Sort	Sortieren
+#, machine
+menu	Text &beside the icons	Text neben den Symbolen
+#, machine
+menu	Text &under the icons	Text unter den Symbolen
+#, machine
+	Browser extensions and devices paired with this server.	Browsererweiterungen und mit diesem Server gekoppelte Geräte.
+#, machine
+	Checking torrent metadata and destination. It has not been added yet.	Torrent-Metadaten und Ziel werden geprüft. Er wurde noch nicht hinzugefügt.
+#, machine
+	Each category sorts files by extension into its own folder.	Jede Kategorie sortiert Dateien nach Endung in ihren eigenen Ordner.
+#, machine
+	This torrent is already in the download list.	Dieser Torrent steht bereits in der Downloadliste.
+#, machine
+	Torrent added to the download list.	Torrent zur Downloadliste hinzugefügt.
+#, machine
+	Torrent added. Existing pieces are verified when the transfer starts.	Torrent hinzugefügt. Vorhandene Teile werden beim Start der Übertragung geprüft.
+#, machine
+	Torrent submitted for validation. Check Torrent additions for the result.	Torrent zur Prüfung übermittelt. Das Ergebnis steht unter Torrent-Hinzufügungen.
+#, machine
+	Torrent submitted, but this server cannot report its admission result. Check the download list and server logs before retrying.	Torrent übermittelt, aber dieser Server kann das Aufnahmeergebnis nicht melden. Prüfen Sie Downloadliste und Serverprotokolle, bevor Sie es erneut versuchen.
+#, machine
+	Torrent submitted. Sign in as the owner to check whether it was added.	Torrent übermittelt. Melden Sie sich als Besitzer an, um zu prüfen, ob er hinzugefügt wurde.
+#, machine
+	Using the existing download.	Der vorhandene Download wird verwendet.
+#, machine
+	Who can use this web interface.	Wer diese Weboberfläche nutzen darf.
