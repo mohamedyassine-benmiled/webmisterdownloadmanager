@@ -40,10 +40,8 @@ pub(crate) fn failure(e: Error) -> Response {
     };
     let mut r = http::error(status, e.code());
     if let Error::Banned(seconds) = e {
-        r.headers_mut().insert(
-            header::RETRY_AFTER,
-            HeaderValue::from_str(&seconds.to_string()).unwrap(),
-        );
+        r.headers_mut()
+            .insert(header::RETRY_AFTER, HeaderValue::from(seconds));
     }
     r
 }
@@ -104,7 +102,7 @@ fn cookie_header(raw: &str, clear: bool, secure: bool) -> Result<HeaderValue, Er
     } else {
         format!("{path}/")
     };
-    HeaderValue::from_str(&format!(
+    mdm_engine::header_value(&format!(
         "{}={raw}; Path={path}; {}HttpOnly; SameSite=Strict; Max-Age={}",
         if secure { COOKIE } else { HTTP_COOKIE },
         if secure { "Secure; " } else { "" },
