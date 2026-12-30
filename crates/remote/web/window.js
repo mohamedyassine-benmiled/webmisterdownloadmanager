@@ -405,18 +405,19 @@ W.openWindow = function (id, opener, tab, ltab) {
 
   /* Panels stay in the DOM and only toggle hidden, so shared real forms keep their form association. */
   var upperCache = {}, lowerCache = {};
-  function panelNodes(container, view) {
-    var nodes = (Array.isArray(view.node) ? view.node : [view.node]).filter(Boolean);
-    nodes.forEach(function (node) { container.appendChild(node); });
-    return nodes;
+  function panelWrapper(container, view, tab) {
+    var wrapper = W.el('div', { class: 'panel-content', 'data-panel': tab, style: 'display:contents' });
+    (Array.isArray(view.node) ? view.node : [view.node]).filter(Boolean).forEach(function (node) { wrapper.appendChild(node); });
+    container.appendChild(wrapper);
+    return wrapper;
   }
   function showUpper(tab) {
     activeUpper = tab;
     if (!upperCache[tab]) {
       var view = (UPPER[tab] || UPPER.status)();
-      upperCache[tab] = { nodes: panelNodes(upperPanel, view), view: view };
+      upperCache[tab] = { wrapper: panelWrapper(upperPanel, view, tab), view: view };
     }
-    Object.keys(upperCache).forEach(function (k) { upperCache[k].nodes.forEach(function (n) { n.hidden = k !== tab; }); });
+    Object.keys(upperCache).forEach(function (k) { upperCache[k].wrapper.hidden = k !== tab; });
     up = upperCache[tab].view;
     upperPanel.setAttribute('aria-labelledby', 'win-upper-' + tab);
     if (up.update) up.update();
@@ -425,9 +426,9 @@ W.openWindow = function (id, opener, tab, ltab) {
     activeLower = tab;
     if (!lowerCache[tab]) {
       var view = (LOWER[tab] || LOWER.connections)();
-      lowerCache[tab] = { nodes: panelNodes(lowerPanel, view), view: view };
+      lowerCache[tab] = { wrapper: panelWrapper(lowerPanel, view, tab), view: view };
     }
-    Object.keys(lowerCache).forEach(function (k) { lowerCache[k].nodes.forEach(function (n) { n.hidden = k !== tab; }); });
+    Object.keys(lowerCache).forEach(function (k) { lowerCache[k].wrapper.hidden = k !== tab; });
     low = lowerCache[tab].view;
     lowerPanel.classList.toggle('framed', !!low.framed);
     lowerPanel.setAttribute('aria-labelledby', 'win-lower-' + tab);

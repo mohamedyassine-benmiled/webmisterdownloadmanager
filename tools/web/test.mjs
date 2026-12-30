@@ -904,6 +904,52 @@ try {
   assert.match(await page.locator('#tbody tr').last().locator('.filename').textContent(), /sample-(documentation|backup)/);
   check('P1 Added column formats added_at timestamps, shows an em dash without one, and sorts missing dates last both ways');
 
+  const visiblePanelCount = (containerId) => page.evaluate((id) => Array.from(document.getElementById(id).children)
+    .filter((w) => Array.from(w.querySelectorAll('*')).some((el) => el.getClientRects().length > 0)).length, containerId);
+  const liveDetailsFor = async (sock, id, tag) => {
+    for (let k = 0; k < 3; k++) {
+      sock.send(JSON.stringify({ type: 'details', id, details: fixtureDetails(id, '/downloads/' + tag + '-' + k + '.bin') }));
+      await sleep(90);
+    }
+  };
+  let sock = await openLive('?mode=torrent');
+  await rowFor('sample-open-data').locator('.filename').click();
+  await page.locator('#details').waitFor({ state: 'visible' });
+  await eventually(async () => (await page.locator('#detail-info').textContent()).includes('Peers'));
+  for (const upper of ['status', 'limiter', 'properties']) {
+    await page.locator('#detail-tab-' + (upper === 'limiter' ? 'speed' : upper === 'properties' ? 'properties' : 'status')).click();
+    await liveDetailsFor(sock, 1, 'torrent-upper-' + upper);
+    assert.equal(await visiblePanelCount('win-upper'), 1, `one upper panel visible on ${upper}`);
+  }
+  for (const lower of ['torrent', 'peers', 'trackers', 'general', 'activity']) {
+    await page.locator('#detail-tab-' + lower).click();
+    await liveDetailsFor(sock, 1, 'torrent-lower-' + lower);
+    assert.equal(await visiblePanelCount('win-lower'), 1, `one lower panel visible on ${lower}`);
+    assert.equal(await visiblePanelCount('win-upper'), 1, `upper stays single on lower ${lower}`);
+  }
+  await page.locator('#close-details').click(); await page.locator('#details').waitFor({ state: 'hidden' });
+  sock = await openLive();
+  await rowFor('sample-debian').locator('.filename').click();
+  await page.locator('#details').waitFor({ state: 'visible' });
+  await eventually(async () => await page.locator('#detail-connections tr').count() === 6);
+  await page.locator('#detail-tab-files').click();
+  await page.locator('#file-tools .tool-buttons button').filter({ hasText: 'Move or rename' }).click();
+  await page.locator('#move-name').waitFor({ state: 'visible' });
+  for (const upper of ['status', 'speed', 'properties', 'files']) {
+    await page.locator('#detail-tab-' + upper).click();
+    await liveDetailsFor(sock, 1, 'plain-upper-' + upper);
+    assert.equal(await visiblePanelCount('win-upper'), 1, `one upper panel visible on ${upper}`);
+    assert.equal(await visiblePanelCount('win-lower'), 1, `one lower panel visible with ${upper}`);
+    assert.equal(await page.locator('#move-form').isVisible(), upper === 'files', `move form only visible on File tools (${upper})`);
+  }
+  for (const lower of ['connections', 'activity']) {
+    await page.locator('#detail-tab-' + lower).click();
+    await liveDetailsFor(sock, 1, 'plain-lower-' + lower);
+    assert.equal(await visiblePanelCount('win-lower'), 1, `one lower panel visible on ${lower}`);
+    assert.equal(await visiblePanelCount('win-upper'), 1, `one upper panel visible with lower ${lower}`);
+  }
+  await page.locator('#close-details').click(); await page.locator('#details').waitFor({ state: 'hidden' });
+  check('P2 live details keep exactly one upper and one lower panel visible on every tab for torrents and plain files');
 
   await openLive();
   liveAutoFull = false;
