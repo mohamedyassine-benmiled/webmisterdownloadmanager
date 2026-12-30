@@ -112,6 +112,17 @@ after downloads was already excluded. Everything else is in scope.
 - Light, dark and system themes; keyboard use; screen-reader labels; right-to-left languages.
   All texts go through the existing translation system.
 
+**The real page must look identical to the approved mock-up** (owner, 2026-12-30). The reference is
+`mockup/index.html` and its pictures in `mockup/reference/`.
+
+- Reuse the mock-up's markup, styles, sizes, colours and icons; don't redraw them.
+- Take the same views at the same sizes with the same sample data, compare each with its reference
+  picture, and correct every visible difference.
+- Allowed differences: the demonstration note and Mock-up button are removed, placeholder settings
+  become MDM's real ones, and the mock-up's known faults are fixed (the reason shown on failed
+  phone cards, complete German and right-to-left texts, no zero counts while loading).
+- Anything else that must differ is shown to the owner first.
+
 **Technology:** keep plain HTML, CSS and JavaScript built into the program, with no framework or
 build step. Split `app.js` into modules (API, state, list, download window, add, settings, one per
 feature). Every operation stays an explicitly allowed, validated server request; the page never
@@ -155,12 +166,13 @@ second and speeds twice a second.
   `Origin` must be this server's own. The connection closes when its session ends, is signed out or
   is revoked. An open connection does not renew the idle deadline, as polling doesn't today.
 - **Server to page:** a full list on connect, then only what changed: changed fields per download,
-  removed ones, order, totals and free space. Numbered, so a gap leads to a fresh full list.
+  removed ones, order, totals and free space. Changes are worked out against what that page was
+  last sent, so a page never misses one.
 - **Page to server:** only which download window is open and whether the tab is visible. Actions
   stay ordinary requests with their CSRF check.
 - **Pace:** MDM's own clocks, bytes and % every 250 ms, speed and time left every 500 ms.
   Connections and torrent details are sent only for the open window.
-- **Cost:** changes are worked out once per tick for all pages. A slow page gets the latest state,
+- **Cost:** the app is asked once per tick for all pages. A slow page gets the latest state,
   never a growing backlog. The headless loop runs at this pace only while a visible page is
   connected and something is changing; otherwise as before.
 - **Limits:** number of connections, message size, and a regular ping to find dead ones.
