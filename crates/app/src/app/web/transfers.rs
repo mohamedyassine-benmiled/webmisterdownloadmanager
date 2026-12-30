@@ -76,7 +76,8 @@ fn move_exclusive(from: &Path, to: &Path, url: &str) -> Result<(), String> {
             .create_new(true)
             .open(to)
             .map_err(|e| e.to_string())?;
-        let copied = std::io::copy(&mut input, &mut output).and_then(|_| mdm_engine::disk::flush(&output));
+        let copied =
+            std::io::copy(&mut input, &mut output).and_then(|_| mdm_engine::disk::flush(&output));
         drop(output);
         if let Err(e) = copied {
             let _ = std::fs::remove_file(to);
