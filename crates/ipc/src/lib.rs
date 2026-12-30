@@ -127,6 +127,10 @@ pub struct Command {
     /// The remote control: an uploaded .torrent file's bytes (never read from a request line).
     #[serde(skip)]
     pub torrent_file: Option<Vec<u8>>,
+    /// The remote control's owner-only v1 torrent route: the indexes of the files the owner
+    /// selected (never read from a request line). None keeps the server's excluded-name default.
+    #[serde(skip)]
+    pub web_files: Option<Vec<usize>>,
     /// The remote control (#2141): a file a paired MDM hands over (never read from a request
     /// line): where it goes, then the file placed there, for the list.
     #[serde(skip)]

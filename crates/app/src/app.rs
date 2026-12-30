@@ -13788,6 +13788,11 @@ impl App {
                 Err(answer) => return answer,
             };
             let slot = self.look_up_torrent(source);
+            let files = if cmd.web_owner {
+                cmd.web_files.take()
+            } else {
+                None
+            };
             self.remote_torrents.push(crate::remote::Lookup {
                 request_id: request_id.clone(),
                 queue_name: queue.and_then(|q| self.queues.get(q).map(|q| q.name.clone())),
@@ -13797,6 +13802,7 @@ impl App {
                 start: false,
                 from_magnet,
                 dir: None,
+                files,
                 group: None,
                 tell: false,
                 aria2: None,
@@ -14236,6 +14242,7 @@ impl App {
                 start,
                 from_magnet,
                 dir,
+                files: selection,
                 group,
                 tell,
                 aria2,
@@ -14244,7 +14251,15 @@ impl App {
             // A Web or paired-device add: its outcome is reported, and files already there
             // wait for the owner's consent.
             if !request_id.is_empty() {
-                self.web_finish_torrent(res, category, queue, from_magnet, &request_id, queue_name);
+                self.web_finish_torrent(
+                    res,
+                    category,
+                    queue,
+                    from_magnet,
+                    &request_id,
+                    queue_name,
+                    selection,
+                );
                 continue;
             }
             // An aria2 program's add (#2171): its GID follows the download, or the failure.
@@ -21490,6 +21505,7 @@ impl App {
                 start,
                 from_magnet: true,
                 dir,
+                files: None,
                 group,
                 tell: true,
                 aria2: None,
@@ -37516,6 +37532,7 @@ mod excluded_names_tests {
             start: false,
             from_magnet: true,
             dir: Some(dir.path().to_path_buf()),
+            files: None,
             group: None,
             tell: true,
             aria2: None,

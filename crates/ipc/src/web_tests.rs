@@ -5,22 +5,30 @@ use super::*;
 fn web_authority_is_in_process_only_and_never_round_trips_through_json() {
     let injected: Command = serde_json::from_value(serde_json::json!({
         "remote": true, "web_owner": true, "web_request": { "op": "settings" },
-        "torrent_file": [100, 101]
+        "torrent_file": [100, 101], "web_files": [0, 1]
     }))
     .unwrap();
     assert!(!injected.remote && !injected.web_owner);
     assert!(injected.web_request.is_none() && injected.torrent_file.is_none());
+    assert!(injected.web_files.is_none());
     assert!(!injected.wants_reply());
 
     let trusted = Command {
         remote: true,
         web_owner: true,
         web_request: Some(serde_json::json!({ "op": "settings" })),
+        web_files: Some(vec![0, 1]),
         ..Default::default()
     };
     assert!(trusted.wants_reply());
     let serialized = serde_json::to_value(&trusted).unwrap();
-    for key in ["remote", "web_owner", "web_request", "torrent_file"] {
+    for key in [
+        "remote",
+        "web_owner",
+        "web_request",
+        "torrent_file",
+        "web_files",
+    ] {
         assert!(
             serialized.get(key).is_none(),
             "internal authority leaked: {key}"
@@ -28,6 +36,7 @@ fn web_authority_is_in_process_only_and_never_round_trips_through_json() {
     }
     let restored: Command = serde_json::from_value(serialized).unwrap();
     assert!(!restored.remote && !restored.web_owner && restored.web_request.is_none());
+    assert!(restored.web_files.is_none());
 }
 
 #[test]

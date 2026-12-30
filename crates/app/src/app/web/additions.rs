@@ -15,6 +15,8 @@ pub(crate) struct PendingTorrent {
     pub queue: Option<usize>,
     pub queue_name: Option<String>,
     pub from_magnet: bool,
+    /// The files the owner selected on the web Add dialog; None: the excluded-name default.
+    pub files: Option<Vec<usize>>,
     /// The files that were there when the owner was asked, to reuse once they agree.
     pub consent: Vec<crate::torrent_ownership::Consent>,
 }
@@ -142,6 +144,27 @@ fn safe_destination(root: &Path, meta: &mdm_torrent::Meta, dir: &Path) -> Result
         }
     }
     Ok(())
+}
+
+/// An explicit selection as `TorrentAdd::files` expects it: sorted, unique, non-padding indexes
+/// inside the torrent. None when empty, duplicated, out of range or a padding file.
+fn explicit_selection(
+    entries: &[mdm_torrent::FileEntry],
+    selected: &[usize],
+) -> Option<Vec<usize>> {
+    if selected.is_empty() {
+        return None;
+    }
+    let mut files = selected.to_vec();
+    files.sort_unstable();
+    let mut previous = None;
+    for &index in &files {
+        if previous == Some(index) || entries.get(index).is_none_or(|f| f.padding) {
+            return None;
+        }
+        previous = Some(index);
+    }
+    Some(files)
 }
 
 fn location_key(path: &Path) -> String {
@@ -286,14 +309,32 @@ impl App {
                 .hold(request, PendingTorrent { consent, ..torrent }, result);
             return;
         }
-        // Nobody ticks files here: the excluded names' files stay out (Torrent settings).
-        let taken =
-            crate::excludednames::Taken::of(&self.settings.torrent_excluded, &torrent.meta.files);
-        let Some((files, left_out)) = taken.files() else {
-            self.web
-                .additions
-                .finish(request, fail("torrent-files-excluded"));
-            return;
+        // An explicit selection from the Add dialog is used as given: at least one file, each
+        // index once, inside the torrent, and never a padding file. Without one, nobody ticks
+        // files here and the excluded names' files stay out (Torrent settings).
+        let selection = match torrent.files.as_deref() {
+            Some(selected) => match explicit_selection(&torrent.meta.files, selected) {
+                Some(files) => Ok((Some(files), 0)),
+                None => Err(()),
+            },
+            None => crate::excludednames::Taken::of(
+                &self.settings.torrent_excluded,
+                &torrent.meta.files,
+            )
+            .files()
+            .ok_or(()),
+        };
+        let (files, left_out) = match selection {
+            Ok(selected) => selected,
+            Err(()) => {
+                let code = if torrent.files.is_some() {
+                    "invalid-torrent-files"
+                } else {
+                    "torrent-files-excluded"
+                };
+                self.web.additions.finish(request, fail(code));
+                return;
+            }
         };
         let next_id = self.next_id;
         let added = self.add_torrent(crate::torrentdlg::TorrentAdd {
@@ -511,6 +552,7 @@ mod tests {
                 queue: None,
                 queue_name: None,
                 from_magnet: false,
+                files: None,
                 consent: Vec::new(),
             },
             json!({ "state": "confirmation" }),
@@ -524,6 +566,211 @@ mod tests {
         assert!(jobs.status(&first).is_err());
         jobs.begin().unwrap();
         assert!(!jobs.held.contains_key(&first));
+    }
+
+    fn torrent_bytes(files: &[(&str, u64)]) -> Vec<u8> {
+        let mut t = b"d4:infod5:filesl".to_vec();
+        for (name, len) in files {
+            t.extend(format!("d6:lengthi{len}e4:pathl{}:{}ee", name.len(), name).bytes());
+        }
+        t.extend(b"e4:name4:test12:piece lengthi16384e6:pieces20:");
+        t.extend([0u8; 20]);
+        t.extend(b"ee");
+        t
+    }
+
+    fn web_app(names: &[&str], dir: &tempfile::TempDir) -> crate::app::testapp::TestApp {
+        use crate::app::testapp::{TestApp, TestRuntime};
+        static DIR: std::sync::Once = std::sync::Once::new();
+        DIR.call_once(|| {
+            let data = std::env::temp_dir()
+                .join(format!("mdm-web-selection-tests-{}", std::process::id()));
+            std::fs::create_dir_all(&data).unwrap();
+            mdm_ipc::set_data_dir(data);
+        });
+        let loaded = crate::store::Loaded {
+            next_id: 1,
+            items: Vec::new(),
+            columns: None,
+            settings: crate::settings::Settings {
+                torrent_excluded: names.iter().map(|n| n.to_string()).collect(),
+                remote_on: true,
+                ..Default::default()
+            },
+            queues: vec![crate::queue::Queue::new("Main download queue", false)],
+        };
+        let mut app = TestApp::new(TestRuntime::running(1), loaded, crate::Start::Shown);
+        app.downloads = dir.path().to_path_buf();
+        app
+    }
+
+    fn named_meta(hash: char) -> mdm_torrent::Meta {
+        let file = |path: &str, size, padding| mdm_torrent::FileEntry {
+            path: PathBuf::from(path),
+            size,
+            padding,
+        };
+        mdm_torrent::Meta {
+            name: format!("Show-{hash}"),
+            info_hash: hash.to_string().repeat(40),
+            files: vec![
+                file("video.mkv", 700, false),
+                file(".pad/0", 4, true),
+                file("video.mkv.lnk", 1, false),
+            ],
+            piece_length: 16384,
+            torrent: b"d4:infodee".to_vec(),
+            peers: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn inspect_lists_files_with_excluded_names_unticked_and_rejects_garbage() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut app = web_app(&["*.lnk"], &dir);
+        let bytes = torrent_bytes(&[("video.mkv", 700), ("video.mkv.lnk", 1)]);
+        let inspect = |app: &mut App, bytes: Vec<u8>, owner: bool| {
+            let answer = app.web_answer(&mdm_ipc::Command {
+                remote: true,
+                web_owner: owner,
+                web_request: Some(json!({ "op": "torrent.inspect" })),
+                torrent_file: Some(bytes),
+                ..Default::default()
+            });
+            serde_json::from_str::<Value>(&answer.unwrap()).unwrap()
+        };
+        let body = inspect(&mut app, bytes.clone(), true);
+        assert_eq!(body["name"], "test");
+        assert_eq!(body["size"], 701);
+        let files = body["files"].as_array().unwrap();
+        assert_eq!(files.len(), 2);
+        assert_eq!(files[0]["index"], 0);
+        assert_eq!(files[0]["path"], "video.mkv");
+        assert_eq!(files[0]["size"], 700);
+        assert_eq!(files[0]["selected"], true);
+        assert_eq!(files[1]["index"], 1);
+        assert_eq!(files[1]["selected"], false, "excluded names start unticked");
+        assert_eq!(body["files_truncated"], false);
+        // Garbage, missing bytes, and a non-owner request.
+        assert_eq!(
+            inspect(&mut app, b"not a torrent".to_vec(), true)["code"],
+            "not-a-torrent"
+        );
+        let answer: Value = serde_json::from_str(
+            &app.web_answer(&mdm_ipc::Command {
+                remote: true,
+                web_owner: true,
+                web_request: Some(json!({ "op": "torrent.inspect" })),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(answer["code"], "not-a-torrent");
+        assert_eq!(inspect(&mut app, bytes, false)["code"], "owner-required");
+    }
+
+    #[test]
+    fn explicit_selection_wins_over_excluded_names_and_invalid_selections_are_refused() {
+        let entries = named_meta('a').files;
+        assert_eq!(explicit_selection(&entries, &[2, 0]), Some(vec![0, 2]));
+        assert_eq!(
+            explicit_selection(&entries, &[2, 2]),
+            None,
+            "each index once"
+        );
+        assert_eq!(explicit_selection(&entries, &[]), None, "at least one file");
+        assert_eq!(
+            explicit_selection(&entries, &[1]),
+            None,
+            "padding isn't a file"
+        );
+        assert_eq!(
+            explicit_selection(&entries, &[9]),
+            None,
+            "inside the torrent"
+        );
+
+        let dir = tempfile::tempdir().unwrap();
+        let mut app = web_app(&["*.lnk"], &dir);
+        // Explicitly ticking the .lnk downloads it, though the excluded list leaves it out.
+        let request = app.web.additions.begin().unwrap();
+        app.remote_torrents.push(crate::remote::Lookup {
+            request_id: request.clone(),
+            queue_name: Some("Main download queue".into()),
+            slot: std::sync::Arc::new(std::sync::Mutex::new(Some(Ok(named_meta('a'))))),
+            category: None,
+            queue: Some(0),
+            start: false,
+            from_magnet: false,
+            dir: None,
+            files: Some(vec![0, 2]),
+            group: None,
+            tell: false,
+            aria2: None,
+        });
+        app.poll_remote_torrents();
+        let result = app.web.additions.status(&request).unwrap();
+        assert_eq!(result["state"], "added", "{result}");
+        assert_eq!(app.items.len(), 1);
+        assert_eq!(
+            app.items[0].torrent.as_ref().unwrap().files,
+            Some(vec![0, 2])
+        );
+        assert_eq!(app.items[0].size, Some(701), "padding isn't downloaded");
+
+        // Without an explicit selection the excluded name stays out.
+        let request = app.web.additions.begin().unwrap();
+        app.remote_torrents.push(crate::remote::Lookup {
+            request_id: request.clone(),
+            queue_name: Some("Main download queue".into()),
+            slot: std::sync::Arc::new(std::sync::Mutex::new(Some(Ok(named_meta('b'))))),
+            category: None,
+            queue: Some(0),
+            start: false,
+            from_magnet: false,
+            dir: None,
+            files: None,
+            group: None,
+            tell: false,
+            aria2: None,
+        });
+        app.poll_remote_torrents();
+        assert_eq!(
+            app.web.additions.status(&request).unwrap()["state"],
+            "added"
+        );
+        assert_eq!(app.items[1].torrent.as_ref().unwrap().files, Some(vec![0]));
+        assert_eq!(app.items[1].size, Some(700));
+
+        // Invalid selections add nothing and report invalid-torrent-files.
+        for (hash, files) in [
+            ('c', vec![]),
+            ('d', vec![1]),
+            ('e', vec![9]),
+            ('f', vec![0, 0]),
+        ] {
+            let request = app.web.additions.begin().unwrap();
+            app.remote_torrents.push(crate::remote::Lookup {
+                request_id: request.clone(),
+                queue_name: Some("Main download queue".into()),
+                slot: std::sync::Arc::new(std::sync::Mutex::new(Some(Ok(named_meta(hash))))),
+                category: None,
+                queue: Some(0),
+                start: false,
+                from_magnet: false,
+                dir: None,
+                files: Some(files),
+                group: None,
+                tell: false,
+                aria2: None,
+            });
+            app.poll_remote_torrents();
+            let result = app.web.additions.status(&request).unwrap();
+            assert_eq!(result["state"], "error", "{result}");
+            assert_eq!(result["code"], "invalid-torrent-files", "{result}");
+        }
+        assert_eq!(app.items.len(), 2, "no invalid selection was added");
     }
 
     #[test]

@@ -112,7 +112,7 @@ export async function startPreview(port = 0, options = {}) {
       for await (const chunk of req) { length += chunk.length; if (length > 10 * 1024 * 1024) throw new Error(); chunks.push(chunk); }
       if (chunks.length && !req.headers['content-type']?.startsWith('application/x-bittorrent')) body = JSON.parse(Buffer.concat(chunks).toString());
     } catch { fail('invalid-body'); return; }
-    requests.push({ path, method: req.method, body, csrf: req.headers['x-csrf-token'] });
+    requests.push({ path, method: req.method, body, query: Object.fromEntries(url.searchParams), csrf: req.headers['x-csrf-token'] });
     if (path === '/api/v1/manage' && delayed && delayed.op === body?.op) { const delay = delayed.ms; delayed = null; await new Promise((resolve) => setTimeout(resolve, delay)); }
     if (path === '/api/v1/auth/session') { send({ configured: state.configured, authenticated: state.authenticated, owner: state.owner, csrf: state.authenticated ? state.csrf : null, username: state.authenticated ? state.username : '' }); return; }
     if (path === '/api/v1/auth/login' || path === '/api/v1/auth/setup') {
@@ -124,7 +124,21 @@ export async function startPreview(port = 0, options = {}) {
     if (path === '/api/v1/auth/logout') { state.authenticated = false; send({ ok: true }); return; }
     if (path === '/api/v1/auth/activity') { send({ ok: true }); return; }
     if (path === '/api/v1/downloads' && req.method === 'GET') { if (state.mode === 'offline') fail('unavailable', 503); else send(snapshot()); return; }
+    if (path === '/api/v1/torrent/inspect') {
+      if (!state.owner) { fail('owner-login-required', 403); return; }
+      if (state.mode === 'torrent-inspect-error') { fail('not-a-torrent', 400); return; }
+      const mb = 1024 * 1024;
+      send({
+        name: 'sample-dataset', hash: '0123456789abcdef0123456789abcdef01234567', size: 4096 + 640 * mb + 12 * mb, files_truncated: false,
+        files: [
+          { index: 0, path: 'sample-dataset/readme.txt', size: 4096, selected: true },
+          { index: 1, path: 'sample-dataset/measurements-2026.csv', size: 640 * mb, selected: false },
+          { index: 2, path: 'sample-dataset/images/overview.png', size: 12 * mb, selected: true },
+        ],
+      }); return;
+    }
     if (path === '/api/v1/downloads' || path === '/api/v1/torrent' || (path === '/api/v1/manage' && body?.op === 'download.add')) {
+      if (path === '/api/v1/torrent' && !state.owner) { fail('owner-login-required', 403); return; }
       if (state.mode.startsWith('torrent-add-')) { additionPolls = 0; additionOutcome = null; send({ pending: true, request_id: 'fixture-addition' }); return; }
       const existing = state.downloads.find((d) => d.url === body?.url && !d.torrent);
       if (body?.op === 'download.add' && existing) {

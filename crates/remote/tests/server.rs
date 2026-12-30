@@ -139,6 +139,18 @@ fn start_with_qbit(
             {
                 answer = serde_json::json!({"pending": true, "request_id": "test-request"});
             }
+            if inc
+                .cmd
+                .web_request
+                .as_ref()
+                .is_some_and(|v| v["op"] == "torrent.inspect")
+            {
+                answer = serde_json::json!({
+                    "name": "fixture",
+                    "hash": "0".repeat(40),
+                    "files": [{ "index": 0, "path": "a.bin", "size": 5, "selected": true }]
+                });
+            }
             log.lock().unwrap().push(inc.cmd);
             if let Some(r) = inc.reply {
                 let _ = r.send(answer.to_string());
@@ -901,6 +913,197 @@ fn owner_authentication_and_csrf_end_to_end() {
         assert_eq!(c.post(endpoint("auth/login")).json(&serde_json::json!({ "username":"new-owner", "password":"a new sufficiently long password" })).send().await.unwrap().status(), 200);
         let saved = std::fs::read_to_string(dir.path().join("remote/web-auth.json")).unwrap();
         assert!(saved.contains("$argon2id$")); assert!(!saved.contains("sufficiently long password"));
+    });
+    remote.stop();
+}
+
+#[test]
+fn owner_torrent_endpoints_require_session_and_pass_file_selection() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let (remote, base, seen, _dir) = start_mode(&rt, false);
+    rt.block_on(async {
+        let c = any_client();
+        let origin = base.trim_end_matches('/');
+        let r = c
+            .post(format!("{base}api/v1/auth/setup"))
+            .header("origin", origin)
+            .json(&serde_json::json!({
+                "code": remote.start_pairing(),
+                "username": "owner",
+                "password": "correct horse battery staple"
+            }))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(r.status(), 200);
+        let set_cookie = r.headers()["set-cookie"].to_str().unwrap().to_owned();
+        let cookie = set_cookie.split(';').next().unwrap().to_owned();
+        let body: serde_json::Value = r.json().await.unwrap();
+        let csrf = body["csrf"].as_str().unwrap().to_owned();
+
+        // Inspect: an owner session, the uploaded bytes, and a web-owner IPC request.
+        let bytes = b"d4:infod4:name1:xee".to_vec();
+        let r = c
+            .post(format!("{base}api/v1/torrent/inspect"))
+            .header("cookie", &cookie)
+            .header("x-csrf-token", &csrf)
+            .body(bytes.clone())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(r.status(), 200);
+        let inspected: serde_json::Value = r.json().await.unwrap();
+        assert_eq!(inspected["name"], "fixture");
+        assert_eq!(inspected["files"][0]["path"], "a.bin");
+        {
+            let log = seen.lock().unwrap();
+            let cmd = log.last().unwrap();
+            assert!(cmd.remote && cmd.web_owner);
+            assert_eq!(cmd.web_request.as_ref().unwrap()["op"], "torrent.inspect");
+            assert_eq!(cmd.torrent_file.as_deref(), Some(bytes.as_slice()));
+            assert!(cmd.web_files.is_none());
+        }
+
+        // A session cookie without the CSRF token cannot inspect or upload.
+        assert_eq!(
+            c.post(format!("{base}api/v1/torrent/inspect"))
+                .header("cookie", &cookie)
+                .body(bytes.clone())
+                .send()
+                .await
+                .unwrap()
+                .status(),
+            403
+        );
+        assert_eq!(
+            c.post(format!("{base}api/v1/torrent?files=0"))
+                .header("cookie", &cookie)
+                .body(bytes.clone())
+                .send()
+                .await
+                .unwrap()
+                .status(),
+            403
+        );
+        // A paired browser token is not an owner session for the v1 torrent routes.
+        let code = remote.start_pairing();
+        // sleep-ok: the pairing code's pace must pass before the next pairing attempt.
+        tokio::time::sleep(mdm_remote::pairing::PACE).await;
+        let response = c
+            .post(format!("{base}api/pair"))
+            .json(&serde_json::json!({ "code": code, "name": "Browser", "scope": "control" }))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), 200);
+        let paired: serde_json::Value = response.json().await.unwrap();
+        let token = paired["token"].as_str().unwrap().to_owned();
+        assert_eq!(
+            c.post(format!("{base}api/v1/torrent/inspect"))
+                .bearer_auth(&token)
+                .body(bytes.clone())
+                .send()
+                .await
+                .unwrap()
+                .status(),
+            401
+        );
+        assert_eq!(
+            c.post(format!("{base}api/v1/torrent?files=0"))
+                .bearer_auth(&token)
+                .body(bytes.clone())
+                .send()
+                .await
+                .unwrap()
+                .status(),
+            401
+        );
+
+        // Upload with file ranges: owner command carries the selected indexes.
+        let before = seen.lock().unwrap().len();
+        let r = c
+            .post(format!("{base}api/v1/torrent?start=true&files=0-2,5"))
+            .header("cookie", &cookie)
+            .header("x-csrf-token", &csrf)
+            .body(bytes.clone())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(r.status(), 200);
+        {
+            let log = seen.lock().unwrap();
+            assert_eq!(log.len(), before + 1);
+            let cmd = log.last().unwrap();
+            assert!(cmd.remote && cmd.web_owner);
+            assert_eq!(cmd.web_files.as_deref(), Some([0usize, 1, 2, 5].as_slice()));
+            assert_eq!(cmd.torrent_file.as_deref(), Some(bytes.as_slice()));
+            assert!(!cmd.later);
+            assert!(cmd.web_request.is_none());
+        }
+        // No ranges: unchanged default handling.
+        let r = c
+            .post(format!("{base}api/v1/torrent?start=false"))
+            .header("cookie", &cookie)
+            .header("x-csrf-token", &csrf)
+            .body(bytes.clone())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(r.status(), 200);
+        {
+            let log = seen.lock().unwrap();
+            let cmd = log.last().unwrap();
+            assert!(cmd.web_owner && cmd.web_files.is_none() && cmd.later);
+        }
+        // Malformed ranges and non-torrent bodies never reach the app.
+        let before = seen.lock().unwrap().len();
+        for query in [
+            "files=2-1",
+            "files=abc",
+            "files=",
+            "files=0,0",
+            "files=0-100000",
+            "files=,1",
+            "files=1-",
+        ] {
+            let r = c
+                .post(format!("{base}api/v1/torrent?{query}"))
+                .header("cookie", &cookie)
+                .header("x-csrf-token", &csrf)
+                .body(bytes.clone())
+                .send()
+                .await
+                .unwrap();
+            assert_eq!(r.status(), 400, "{query}");
+            let body: serde_json::Value = r.json().await.unwrap();
+            assert_eq!(body["code"], "bad-files", "{query}");
+        }
+        for path in ["api/v1/torrent", "api/v1/torrent/inspect"] {
+            let r = c
+                .post(format!("{base}{path}"))
+                .header("cookie", &cookie)
+                .header("x-csrf-token", &csrf)
+                .body(b"<html>".to_vec())
+                .send()
+                .await
+                .unwrap();
+            assert_eq!(r.status(), 400, "{path}");
+        }
+        assert_eq!(seen.lock().unwrap().len(), before);
+
+        // The legacy paired route still works with a browser token and never accepts `files`.
+        let r = c
+            .post(format!("{base}api/torrent?files=0,1&start=true"))
+            .bearer_auth(&token)
+            .body(bytes)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(r.status(), 200);
+        let log = seen.lock().unwrap();
+        let cmd = log.last().unwrap();
+        assert!(cmd.remote && !cmd.web_owner && cmd.web_files.is_none());
+        assert!(cmd.torrent_file.is_some());
     });
     remote.stop();
 }

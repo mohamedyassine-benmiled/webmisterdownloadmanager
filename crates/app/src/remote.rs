@@ -328,6 +328,8 @@ pub struct Lookup {
     pub from_magnet: bool,
     /// The folder its own folder goes in (Link grabber's package's), else its category's.
     pub dir: Option<std::path::PathBuf>,
+    /// The files the owner selected on the web Add dialog; None: the excluded-name default.
+    pub files: Option<Vec<usize>>,
     /// The downloads added with it (#766): it joins their group, for one summary.
     pub group: Option<u64>,
     /// Someone waits for it at the computer: a look-up that fails says so (a paired device's

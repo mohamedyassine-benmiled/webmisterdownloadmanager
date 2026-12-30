@@ -435,6 +435,7 @@ impl App {
                 start: false,
                 from_magnet,
                 dir: a.dir.clone(),
+                files: None,
                 group: None,
                 tell: false,
                 aria2: Some(Lookup {

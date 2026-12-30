@@ -12,8 +12,106 @@ pub(super) fn routes() -> Router<Arc<State>> {
         .route("/api/v1/queues/action", post(queue))
         .route(
             "/api/v1/torrent",
-            post(torrent).layer(DefaultBodyLimit::max(MAX_TORRENT)),
+            post(owner_torrent).layer(DefaultBodyLimit::max(MAX_TORRENT)),
         )
+        .route(
+            "/api/v1/torrent/inspect",
+            post(inspect_torrent).layer(DefaultBodyLimit::max(MAX_TORRENT)),
+        )
+}
+
+#[derive(Deserialize)]
+struct OwnerTorrentQuery {
+    #[serde(default)]
+    category: Option<String>,
+    #[serde(default)]
+    queue: Option<String>,
+    #[serde(default)]
+    start: bool,
+    /// Selected file indexes as ascending ranges: `0-2,5`.
+    #[serde(default)]
+    files: Option<String>,
+}
+
+/// Ascending, non-overlapping file indexes from `a-b,c` ranges. None: malformed or over the cap.
+pub(super) fn parse_file_ranges(raw: &str) -> Option<Vec<usize>> {
+    if raw.is_empty() || raw.len() > 4096 {
+        return None;
+    }
+    let mut out: Vec<usize> = Vec::new();
+    for part in raw.split(',') {
+        if part.is_empty() {
+            return None;
+        }
+        let (a, b) = match part.split_once('-') {
+            Some((a, b)) => (a, b),
+            None => (part, part),
+        };
+        let digits = |s: &str| !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit());
+        if !digits(a) || !digits(b) {
+            return None;
+        }
+        let a: usize = a.parse().ok()?;
+        let b: usize = b.parse().ok()?;
+        if a > b || b >= 100_000 || out.last().is_some_and(|&prev| a <= prev) {
+            return None;
+        }
+        if out.len() + (b - a + 1) > 100_000 {
+            return None;
+        }
+        out.extend(a..=b);
+    }
+    Some(out)
+}
+
+/// Owner-only v1 torrent upload; the optional `files` ranges pick the files to download.
+async fn owner_torrent(
+    s: S,
+    _: crate::web_auth::Owner,
+    Query(q): Query<OwnerTorrentQuery>,
+    body: Bytes,
+) -> Response {
+    if body.first() != Some(&b'd') {
+        return error(StatusCode::BAD_REQUEST, "not-a-torrent");
+    }
+    let files = match q.files.as_deref() {
+        None => None,
+        Some(raw) => match parse_file_ranges(raw) {
+            Some(files) => Some(files),
+            None => return error(StatusCode::BAD_REQUEST, "bad-files"),
+        },
+    };
+    ask(
+        &s,
+        mdm_ipc::Command {
+            torrent_file: Some(body.to_vec()),
+            web_files: files,
+            web_owner: true,
+            category: q.category.filter(|c| !c.is_empty()),
+            queue: q.queue.filter(|q| !q.is_empty()),
+            later: !q.start,
+            silent: true,
+            ..Default::default()
+        },
+    )
+    .await
+}
+
+/// Owner-only inspection of an uploaded .torrent file for the Add dialog's checklist.
+async fn inspect_torrent(s: S, _: crate::web_auth::Owner, body: Bytes) -> Response {
+    if body.first() != Some(&b'd') {
+        return error(StatusCode::BAD_REQUEST, "not-a-torrent");
+    }
+    ask(
+        &s,
+        mdm_ipc::Command {
+            torrent_file: Some(body.to_vec()),
+            web_owner: true,
+            web_request: Some(serde_json::json!({ "op": "torrent.inspect" })),
+            ..Default::default()
+        },
+    )
+    .await
 }
 
 pub(super) fn browser_origin_allowed(

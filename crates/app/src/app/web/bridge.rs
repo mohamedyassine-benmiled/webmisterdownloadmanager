@@ -106,6 +106,12 @@ impl App {
         }
         cmd.web_request.as_ref().map(|request| {
             if cmd.remote && cmd.web_owner && self.settings.remote_on {
+                if request.get("op").and_then(serde_json::Value::as_str) == Some("torrent.inspect")
+                {
+                    return self
+                        .web_torrent_inspect(cmd.torrent_file.as_deref())
+                        .to_string();
+                }
                 self.web_request(request)
                     .unwrap_or_else(|code| serde_json::json!({ "error": code, "code": code }))
                     .to_string()
@@ -115,6 +121,44 @@ impl App {
                     code: Some("owner-required".into()),
                 })
             }
+        })
+    }
+
+    /// The Add dialog's torrent checklist: the uploaded .torrent's files, each with whether it
+    /// starts ticked (padding and the Excluded names are not).
+    pub(in crate::app) fn web_torrent_inspect(&self, bytes: Option<&[u8]>) -> serde_json::Value {
+        let Some(bytes) = bytes.filter(|b| b.len() as u64 <= mdm_torrent::MAX_TORRENT_FILE) else {
+            return serde_json::json!({ "error": "not-a-torrent", "code": "not-a-torrent" });
+        };
+        let meta = match mdm_torrent::inspect(bytes) {
+            Ok(meta) => meta,
+            Err(_) => {
+                return serde_json::json!({ "error": "not-a-torrent", "code": "not-a-torrent" });
+            }
+        };
+        let chosen =
+            crate::filematch::Excluded::new(&self.settings.torrent_excluded).chosen(&meta.files);
+        let files: Vec<serde_json::Value> = meta
+            .files
+            .iter()
+            .enumerate()
+            .filter(|(_, f)| !f.padding)
+            .take(10000)
+            .map(|(index, f)| {
+                serde_json::json!({
+                    "index": index,
+                    "path": f.path,
+                    "size": f.size,
+                    "selected": chosen.get(index).copied().unwrap_or(false),
+                })
+            })
+            .collect();
+        serde_json::json!({
+            "name": meta.name,
+            "hash": meta.info_hash,
+            "size": meta.total(),
+            "files_truncated": meta.files.len() > 10000,
+            "files": files,
         })
     }
 
@@ -160,6 +204,7 @@ impl App {
         from_magnet: bool,
         request_id: &str,
         queue_name: Option<String>,
+        files: Option<Vec<usize>>,
     ) {
         let meta = match result {
             Ok(meta) => meta,
@@ -194,6 +239,7 @@ impl App {
                 queue,
                 queue_name,
                 from_magnet,
+                files,
                 consent: Vec::new(),
             },
             false,
