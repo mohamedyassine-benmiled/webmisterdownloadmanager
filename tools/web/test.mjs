@@ -327,6 +327,76 @@ try {
   await page.locator('#duplicate-dialog [value="new"]').click(); await eventually(() => preview.state().downloads.length === 6);
   assert.equal(preview.requests.filter((r) => r.body?.op === 'download.add').at(-1).body.duplicate_choice, 'new');
   check('duplicate Web links offer existing-entry inspection or a separate numbered copy');
+  const liveRoutes = [];
+  let liveAutoFull = false;
+  let liveFullSent = 0;
+  const fullSnapshot = () => {
+    const st = preview.state();
+    const downloads = st.downloads.map((d) => ({ ...d, source: d.torrent || d.url.startsWith('magnet:') ? 'torrent' : 'web' }));
+    return { type: 'full', downloads, categories: st.categories, queues: st.queues, speed: downloads.reduce((n, d) => n + d.speed, 0), free: 328000000000 };
+  };
+  await page.routeWebSocket(/\/api\/v1\/live$/, (ws) => {
+    liveRoutes.push(ws);
+    ws.onMessage((raw) => {
+      if (!liveAutoFull) return;
+      let message; try { message = JSON.parse(raw); } catch { return; }
+      if (message.type === 'visible' && message.value) { liveFullSent++; ws.send(JSON.stringify(fullSnapshot())); }
+    });
+  });
+  const listRequests = () => preview.requests.filter((r) => r.path === '/api/v1/downloads' && r.method === 'GET').length;
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  liveAutoFull = true;
+  await page.goto(preview.url); await loaded();
+  await eventually(() => liveFullSent > 0);
+  await sleep(200);
+  const listBeforeLive = listRequests();
+  const live = liveRoutes.at(-1);
+  live.send(JSON.stringify({ type: 'changes', set: [{ id: 1, downloaded: 3500000000 }] }));
+  const liveRow = page.locator('#download-list tr').filter({ hasText: 'sample-debian' });
+  await eventually(async () => (await liveRow.locator('.progress-text').textContent()) === '87.5%');
+  await sleep(3000);
+  assert.equal(listRequests(), listBeforeLive, 'live data needs no list request');
+  check('live data updates a row with no list request for 3 s');
+  await liveRow.locator('.filename').focus();
+  await page.evaluate(() => {
+    const row = [...document.querySelectorAll('#download-list tr')].find((r) => r.textContent.includes('sample-debian'));
+    window.__liveRow = row; window.__liveName = row.querySelector('.filename');
+    window.__liveSelected = window.__liveName.firstChild;
+    const range = document.createRange(); range.setStart(window.__liveSelected, 0); range.setEnd(window.__liveSelected, 8);
+    const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range);
+  });
+  live.send(JSON.stringify({ type: 'changes', set: [{ id: 1, downloaded: 3600000000 }] }));
+  await eventually(async () => (await liveRow.locator('.progress-text').textContent()) !== '87.5%');
+  const kept = await page.evaluate(() => {
+    const row = window.__liveRow; const name = window.__liveName; const selection = getSelection();
+    return row.isConnected && [...document.querySelectorAll('#download-list tr')].includes(row)
+      && document.activeElement === name && name.firstChild === window.__liveSelected
+      && selection.rangeCount === 1 && selection.anchorNode === window.__liveSelected
+      && selection.toString() === window.__liveSelected.textContent.slice(0, 8);
+  });
+  assert.equal(kept, true, 'progress-only change keeps row element, focus and selection');
+  check('a progress-only change keeps the row element, its focus and the text selection');
+  liveAutoFull = false;
+  const routesBeforeClose = liveRoutes.length;
+  const listBeforeClose = listRequests();
+  liveRoutes.at(-1).close();
+  const closeStarted = Date.now();
+  while (listRequests() === listBeforeClose && Date.now() - closeStarted < 3000) await sleep(50);
+  assert.ok(listRequests() > listBeforeClose, 'polling returns within 3 s');
+  check('closing the socket brings polling back within 3 s');
+  const reconnectStarted = Date.now();
+  while (liveRoutes.length <= routesBeforeClose && Date.now() - reconnectStarted < 3000) await sleep(50);
+  assert.ok(liveRoutes.length > routesBeforeClose, 'socket reconnects');
+  liveRoutes.at(-1).send(JSON.stringify(fullSnapshot()));
+  await sleep(300);
+  const listAfterReconnect = listRequests();
+  await sleep(2200);
+  assert.equal(listRequests(), listAfterReconnect, 'polling stops after reconnecting');
+  check('reconnecting stops polling');
+  preview.state().authenticated = false;
+  liveRoutes.at(-1).close({ code: 4401, reason: 'login-required' });
+  await page.locator('#login-panel').waitFor({ state: 'visible' });
+  check('4401 signs out when the API says login-required');
   assert.deepEqual(errors, [], 'no uncaught browser errors');
   console.log(`web: ${checks} checks passed; screenshots in target/web-shots`);
 } finally { await context.close(); await browser.close(); await preview.close(); }

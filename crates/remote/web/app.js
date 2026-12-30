@@ -143,13 +143,13 @@ function showLogin(isSetup = false) {
   $('login-password').minLength = setup ? 12 : 1;
   if (setup) { const m = /^#pair=(\d{8})(?:&fp=[0-9a-f]{64})?$/.exec(location.hash); if (m) { $('setup-code').value = m[1]; history.replaceState(null, '', location.pathname); } }
 }
-function signedOut() { csrf = null; owner = false; data = null; config = null; selected.clear(); rows.clear(); pendingAdditions.clear(); renderAdditionResults(); $('download-list').replaceChildren(); for (const input of document.querySelectorAll('input[type="password"]')) input.value = ''; dirty.clear(); managementCache.clear(); for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close('cancel'); $('add-form').reset(); chosenFile = null; addDrafts.web = addDrafts.torrent = ''; detailSnapshot = null; $('file-name').hidden = true; closeDetails(); showLogin(); }
+function signedOut() { MDMLive.stop(); csrf = null; owner = false; data = null; config = null; selected.clear(); rows.clear(); pendingAdditions.clear(); renderAdditionResults(); $('download-list').replaceChildren(); for (const input of document.querySelectorAll('input[type="password"]')) input.value = ''; dirty.clear(); managementCache.clear(); for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close('cancel'); $('add-form').reset(); chosenFile = null; addDrafts.web = addDrafts.torrent = ''; detailSnapshot = null; $('file-name').hidden = true; closeDetails(); showLogin(); }
 async function restoreSession() {
   const s = await api('v1/auth/session');
   if (!s.authenticated) { showLogin(!s.configured); return; }
   csrf = s.csrf; owner = s.owner; authenticated = true;
   $('login-panel').hidden = true; $('workspace').hidden = false; $('logout').hidden = false; $('bypass-note').hidden = owner;
-  await navigate('downloads', 'all', true); refresh();
+  await navigate('downloads', 'all', true); startLive(); refresh();
 }
 $('login-form').addEventListener('submit', async (e) => {
   e.preventDefault(); $('login-error').textContent = ''; $('login-submit').disabled = true;
@@ -163,18 +163,54 @@ $('logout').addEventListener('click', async () => { if (dirty.size && !confirm(T
 $('owner-login').addEventListener('click', () => showLogin());
 
 function stopPolling() { clearTimeout(timer); timer = null; }
-function schedule() { stopPolling(); if (authenticated && document.visibilityState === 'visible') timer = setTimeout(refresh, failures ? Math.min(15000, 1500 * (failures + 1)) : 1500); }
+function schedule() { stopPolling(); if (authenticated && !MDMLive.connected && document.visibilityState === 'visible') timer = setTimeout(refresh, failures ? Math.min(15000, 1500 * (failures + 1)) : 1500); }
+let lastLiveRender = 0;
+function onData(next, info) {
+  if (!authenticated) return;
+  data = next; failures = 0; $('offline').hidden = true; $('loading').hidden = true;
+  if (info.structure) { render(); return; }
+  for (const id of info.ids) {
+    const x = byId(id); const row = rows.get(id);
+    if (x && row) updateRow(row, x);
+  }
+  renderSummary();
+  if (detailId && info.ids.includes(detailId) && byId(detailId)) renderDetailProgress(byId(detailId));
+  if ($('sort').value === 'progress' || $('sort').value === 'size') {
+    const now = Date.now();
+    if (now - lastLiveRender >= 1000) { lastLiveRender = now; render(); }
+  }
+}
+function onDetails(id, d, error) {
+  if (error) return;
+  if (detailId !== id || loadedDetailId !== id || !$('details').open || detailLoading) return;
+  const x = byId(id); if (!x) return;
+  applyDetails(id, x, d, false);
+  lastDetails = Date.now();
+}
+function startLive() {
+  MDMLive.start({
+    onData,
+    onDetails,
+    onState(connected) { if (connected) stopPolling(); else schedule(); },
+    onSignedOut() { refresh(); },
+  });
+}
 function refresh() {
   if (!authenticated) return Promise.resolve();
   if (refreshing) return refreshing;
   refreshing = (async () => {
     try {
-      const next = await api('v1/downloads');
+      let next;
+      if (MDMLive.connected) {
+        try { next = await MDMLive.sync(); } catch { next = await api('v1/downloads'); }
+      } else {
+        next = await api('v1/downloads');
+      }
       if (!Array.isArray(next.downloads) || !Array.isArray(next.queues) || !Array.isArray(next.categories)) throw new Error('Invalid snapshot');
       if (!authenticated) return;
       data = next; failures = 0; $('offline').hidden = true; $('loading').hidden = true; render();
       if (owner) await checkAdditionResults();
-      if (detailId && $('details').open && owner && Date.now() - lastDetails > 5000) loadDetails(detailId, false).catch(() => {});
+      if (!MDMLive.connected && detailId && $('details').open && owner && Date.now() - lastDetails > 5000) loadDetails(detailId, false).catch(() => {});
     } catch (e) {
       if (!authenticated) return;
       failures++; $('offline').textContent = data ? T('Connection lost. Showing the last snapshot; changes may not have reached the server.') : T('Waiting for the server. Retrying automatically...'); $('offline').hidden = false;
@@ -189,9 +225,39 @@ function visibleDownloads() {
   const sort = $('sort').value; const collator = new Intl.Collator(LANG, { numeric: true });
   return list.sort((a, b) => sort === 'name' ? collator.compare(a.file, b.file) : sort === 'size' ? (b.size || 0) - (a.size || 0) || b.id - a.id : sort === 'progress' ? (b.size ? b.downloaded / b.size : 0) - (a.size ? a.downloaded / a.size : 0) || b.id - a.id : b.id - a.id);
 }
+function setText(node, value) { if (node.textContent !== value) node.textContent = value; }
+function setAttr(node, name, value) { if (node.getAttribute(name) !== value) node.setAttribute(name, value); }
+function removeAttr(node, name) { if (node.hasAttribute(name)) node.removeAttribute(name); }
+function updateRow(row, x) {
+  const filename = row.querySelector('.filename');
+  setText(filename, x.file); if (filename.title !== x.file) filename.title = x.file;
+  setText(row.querySelector('.file-source'), T(x.source === 'torrent' ? 'Torrent' : x.source === 'web' ? 'Web' : 'Unknown'));
+  setAttr(row.querySelector('.select-download'), 'aria-label', F('Select {name}', { name: x.file }));
+  const state = row.querySelector('.state'); setText(state, T(x.status));
+  if (state.className !== 'state s-' + x.status.toLowerCase()) state.className = 'state s-' + x.status.toLowerCase();
+  if (row.classList.contains('s-complete-row') !== (x.status === 'Complete')) row.classList.toggle('s-complete-row', x.status === 'Complete');
+  const pct = x.status === 'Complete' ? 100 : x.size ? Math.max(0, Math.min(100, 100 * x.downloaded / x.size)) : 0;
+  const track = row.querySelector('.progress-track'); setAttr(track, 'aria-label', F('Progress for {name}', { name: x.file }));
+  if (x.size || x.status === 'Complete') setAttr(track, 'aria-valuenow', String(Math.round(pct))); else removeAttr(track, 'aria-valuenow');
+  const fill = row.querySelector('.progress-fill'); if (fill.style.width !== pct + '%') fill.style.width = pct + '%';
+  setText(row.querySelector('.progress-text'), x.size || x.status === 'Complete' ? num(pct, 1) + '%' : size(x.downloaded));
+  setText(row.querySelector('.file-size'), size(x.size));
+  setText(row.querySelector('.file-speed'), x.status === 'Downloading' ? speed(x.speed) : '-');
+  setText(row.querySelector('.file-eta'), eta(x));
+  const toggle = row.querySelector('.toggle'); const action = T(x.status === 'Downloading' ? 'Pause' : 'Start');
+  if (toggle.hidden !== (x.status === 'Complete')) toggle.hidden = x.status === 'Complete';
+  setAttr(toggle, 'aria-label', `${action}: ${x.file}`); if (toggle.title !== action) toggle.title = action;
+  setAttr(toggle.querySelector('path'), 'd', x.status === 'Downloading' ? 'M8 5v14M16 5v14' : 'M8 4l12 8-12 8z');
+  const remove = row.querySelector('.remove'); setAttr(remove, 'aria-label', `${T('Remove')}: ${x.file}`); if (remove.title !== T('Remove')) remove.title = T('Remove');
+  const rowError = row.querySelector('.row-error'); if (rowError.hidden !== !x.error) rowError.hidden = !x.error;
+  setText(rowError, x.error || '');
+}
+function renderSummary() {
+  $('summary').textContent = speed(data.speed) + (data.free == null ? '' : ' · ' + F('{size} free', { size: size(data.free) }));
+}
 function render() {
   if (!data) return;
-  $('summary').textContent = speed(data.speed) + (data.free == null ? '' : ' · ' + F('{size} free', { size: size(data.free) }));
+  renderSummary();
   for (const count of document.querySelectorAll('[data-count]')) count.textContent = num(count.dataset.count === 'all' ? data.downloads.length : data.downloads.filter((x) => count.dataset.count === 'unfinished' ? x.status !== 'Complete' : x.status === count.dataset.count).length);
   const categories = data.categories.map((c) => [c.key, T(c.name)]);
   selectOptions($('add-category'), [['', T('Automatic (by file type)')], ...categories]);
@@ -218,22 +284,7 @@ function render() {
       row.querySelector('.toggle').addEventListener('click', () => runAction(byId(x.id)?.status === 'Downloading' ? 'pause' : 'start', [x.id]));
       row.querySelector('.remove').addEventListener('click', () => askRemove([x.id])); rows.set(x.id, row);
     }
-    row.querySelector('.filename').textContent = x.file; row.querySelector('.filename').title = x.file;
-    row.querySelector('.file-source').textContent = T(x.source === 'torrent' ? 'Torrent' : x.source === 'web' ? 'Web' : 'Unknown');
-    row.querySelector('.select-download').setAttribute('aria-label', F('Select {name}', { name: x.file }));
-    row.querySelector('.state').textContent = T(x.status); row.querySelector('.state').className = 'state s-' + x.status.toLowerCase();
-    row.classList.toggle('s-complete-row', x.status === 'Complete');
-    const pct = x.status === 'Complete' ? 100 : x.size ? Math.max(0, Math.min(100, 100 * x.downloaded / x.size)) : 0;
-    const track = row.querySelector('.progress-track'); track.setAttribute('aria-label', F('Progress for {name}', { name: x.file }));
-    if (x.size || x.status === 'Complete') track.setAttribute('aria-valuenow', String(Math.round(pct))); else track.removeAttribute('aria-valuenow');
-    row.querySelector('.progress-fill').style.width = pct + '%';
-    row.querySelector('.progress-text').textContent = x.size || x.status === 'Complete' ? num(pct, 1) + '%' : size(x.downloaded);
-    row.querySelector('.file-size').textContent = size(x.size); row.querySelector('.file-speed').textContent = x.status === 'Downloading' ? speed(x.speed) : '—'; row.querySelector('.file-eta').textContent = eta(x);
-    const toggle = row.querySelector('.toggle'); const action = T(x.status === 'Downloading' ? 'Pause' : 'Start');
-    toggle.hidden = x.status === 'Complete'; toggle.setAttribute('aria-label', `${action}: ${x.file}`); toggle.title = action;
-    toggle.querySelector('path').setAttribute('d', x.status === 'Downloading' ? 'M8 5v14M16 5v14' : 'M8 4l12 8-12 8z');
-    const remove = row.querySelector('.remove'); remove.setAttribute('aria-label', `${T('Remove')}: ${x.file}`); remove.title = T('Remove');
-    row.querySelector('.row-error').hidden = !x.error; row.querySelector('.row-error').textContent = x.error || '';
+    updateRow(row, x);
     if ($('download-list').children[index] !== row) $('download-list').insertBefore(row, $('download-list').children[index] || null);
   }
   for (const [id, row] of rows) if (!keep.has(id)) { row.remove(); rows.delete(id); }
@@ -334,6 +385,7 @@ async function checkAdditionResults() {
   }
 }
 $('clear-addition-results').addEventListener('click', () => { for (const [id, job] of pendingAdditions) if (!['pending', 'confirmation'].includes(job.state)) pendingAdditions.delete(id); renderAdditionResults(); });
+setInterval(() => { if (authenticated && owner && MDMLive.connected && document.visibilityState === 'visible' && pendingAdditions.size) checkAdditionResults().catch(() => {}); }, 1500);
 function openReuseDialog(id) {
   const job = pendingAdditions.get(id); if (!owner || job?.state !== 'confirmation' || document.querySelector('dialog:modal')) return;
   reviewingAddition = id; job.reviewed = true; $('reuse-form').reset(); $('reuse-error').textContent = '';
@@ -389,11 +441,15 @@ async function loadDetails(id, full = true) {
   try { d = owner ? await manage({ op: 'details', id }) : { url: x.url, path: T('Owner login required'), connections: [], log: [] }; }
   finally { if (sequence === detailRequestSequence) detailLoading = false; }
   if (detailId !== id || sequence !== detailRequestSequence) return;
+  applyDetails(id, byId(id) || x, d, full);
+  if (owner && changing) MDMLive.watch(id);
+}
+function applyDetails(id, x, d, full) {
   loadedDetailId = id;
-  detailSnapshot = d; renderDetailProgress(byId(id) || x);
+  detailSnapshot = d; renderDetailProgress(x);
   $('detail-destination').textContent = `${T('Destination')}: ${d.path}`;
   $('detail-form').hidden = !owner;
-  renderFileTools(d, byId(id) || x, full);
+  renderFileTools(d, x, full);
   renderTorrent(d.torrent, full);
   $('torrent-speed').hidden = !owner || !d.torrent;
   $('detail-tab-properties').hidden = !owner;
@@ -446,8 +502,21 @@ function renderDetailProgress(x) {
   $('detail-name').textContent = (known ? `${num(pct)}% ` : '') + x.file;
   $('detail-address').textContent = detailSnapshot?.url || x.url;
   let host = '—'; try { host = new URL(detailSnapshot?.url || x.url).hostname || '—'; } catch { /* Unknown source. */ }
-  const info = [[T('Status'), T(x.status)], [T('File size'), size(x.size)], [T('Downloaded'), `${size(x.downloaded)}${known ? ` (${num(pct, 1)}%)` : ''}`], [T('Transfer rate'), x.status === 'Downloading' ? speed(x.speed) : '—'], [T('Time left'), eta(x)], [T('Resume capability'), detailSnapshot?.resumable == null ? T('Unknown') : T(detailSnapshot.resumable ? 'Yes' : 'No')], [T('Server'), host]];
-  $('detail-info').replaceChildren(...info.flatMap(([key, value], index) => [element('dt', key), element('dd', value, index === 0 ? 'transfer-status s-' + x.status.toLowerCase() : '')]));
+  const info = [[T('Status'), T(x.status)], [T('File size'), size(x.size)], [T('Downloaded'), `${size(x.downloaded)}${known ? ` (${num(pct, 1)}%)` : ''}`], [T('Transfer rate'), x.status === 'Downloading' ? speed(x.speed) : '-'], [T('Time left'), eta(x)], [T('Resume capability'), detailSnapshot?.resumable == null ? T('Unknown') : T(detailSnapshot.resumable ? 'Yes' : 'No')], [T('Server'), host]];
+  const infoNode = $('detail-info'); const children = infoNode.children;
+  const sameLabels = children.length === info.length * 2 && info.every(([key], index) => children[index * 2].tagName === 'DT' && children[index * 2].textContent === key);
+  if (!sameLabels) {
+    infoNode.replaceChildren(...info.flatMap(([key, value], index) => [element('dt', key), element('dd', value, index === 0 ? 'transfer-status s-' + x.status.toLowerCase() : '')]));
+  } else {
+    info.forEach(([, value], index) => {
+      const dd = children[index * 2 + 1];
+      if (dd.textContent !== value) dd.textContent = value;
+      if (index === 0) {
+        const className = 'transfer-status s-' + x.status.toLowerCase();
+        if (dd.className !== className) dd.className = className;
+      }
+    });
+  }
   const bar = $('detail-progress'); bar.querySelector('.progress-fill').style.width = pct + '%';
   if (known) bar.setAttribute('aria-valuenow', String(Math.round(pct))); else bar.removeAttribute('aria-valuenow');
   bar.setAttribute('aria-label', F('Progress for {name}', { name: x.file }));
@@ -458,10 +527,10 @@ function renderDetailProgress(x) {
 }
 $('detail-toggle').addEventListener('click', () => { const x = byId(detailId); if (x) runAction(x.status === 'Downloading' ? 'pause' : 'start', [x.id]); });
 function resetDetailDrafts() { for (const form of detailForms) { const node = $(form); node.reset(); edits.set(node, (edits.get(node) || 0) + 1); dirty.delete(form); } }
-function closeDetails() { detailId = loadedDetailId = null; detailLoading = false; detailRequestSequence++; if ($('details').open) $('details').close(); resetDetailDrafts(); }
+function closeDetails() { MDMLive.watch(null); detailId = loadedDetailId = null; detailLoading = false; detailRequestSequence++; if ($('details').open) $('details').close(); resetDetailDrafts(); }
 $('close-details').addEventListener('click', () => $('details').close());
 $('detail-dismiss').addEventListener('click', () => $('details').close());
-$('details').addEventListener('close', () => { if (!$('details').open) { detailRequestSequence++; detailLoading = false; } });
+$('details').addEventListener('close', () => { if (!$('details').open) { MDMLive.watch(null); detailRequestSequence++; detailLoading = false; } });
 $('detail-form').addEventListener('submit', (e) => { e.preventDefault(); submit(e.target, async () => { await manage({ op: 'download.update', id: detailId, category: $('detail-category').value, limit_kb: Number($('detail-limit').value), description: $('detail-description').value }); toast(T('Changes saved.')); await refresh(); }); });
 for (const id of ['detail-limit', 'torrent-order', 'torrent-ends', 'torrent-upload']) $(id).addEventListener('input', () => { const form = $(id).form; dirty.add(form.id); edits.set(form, (edits.get(form) || 0) + 1); });
 

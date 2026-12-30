@@ -66,7 +66,7 @@ export async function startPreview(port = 0) {
       res.writeHead(200, { 'Content-Type': 'text/html', 'Cache-Control': 'no-store' });
       res.end(read('crates/remote/web/index.html').replace('<body>', '<body><p class="notice" style="margin:0;border-radius:0;text-align:center">Demonstration data — the shipped Web UI with synthetic transfers, not a live server.</p>')); return;
     }
-    const assets = { '/app.js': ['crates/remote/web/app.js', 'text/javascript'], '/app.css': ['crates/remote/web/app.css', 'text/css'], '/icon.png': ['extension/icons/webmister-256.png', 'image/png'], '/manifest.webmanifest': ['crates/remote/web/manifest.webmanifest', 'application/manifest+json'] };
+    const assets = { '/app.js': ['crates/remote/web/app.js', 'text/javascript'], '/live.js': ['crates/remote/web/live.js', 'text/javascript'], '/app.css': ['crates/remote/web/app.css', 'text/css'], '/icon.png': ['extension/icons/webmister-256.png', 'image/png'], '/manifest.webmanifest': ['crates/remote/web/manifest.webmanifest', 'application/manifest+json'] };
     if (assets[path]) { const [file, type] = assets[path]; res.writeHead(200, { 'Content-Type': type }); res.end(readFileSync(new URL(file, root))); return; }
     const desktopIcon = /^\/desktop-icons\/([a-z-]+)\.png$/.exec(path);
     if (desktopIcon) {
@@ -75,6 +75,7 @@ export async function startPreview(port = 0) {
       return;
     }
     if (path === '/api/texts') { send(translations(state.lang)); return; }
+    if (path === '/api/v1/live') { fail('not-found', 404); return; }
     if (!path.startsWith('/api/v1/')) { fail('not-found', 404); return; }
     let body = null;
     try {
