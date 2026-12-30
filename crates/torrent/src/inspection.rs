@@ -6,9 +6,11 @@ pub fn inspect(torrent: &[u8]) -> Result<Meta, TorrentError> {
     if torrent.len() as u64 > MAX_TORRENT_FILE {
         return Err(TorrentError::NotATorrent);
     }
+    // Upstream's acceptance checks, the same as for an add: pieces the engine can work with,
+    // looked at before it reads them, and names safe for this system.
+    check_bytes(torrent)?;
     let parsed = librqbit::torrent_from_bytes(torrent).map_err(|_| TorrentError::NotATorrent)?;
     let info = parsed.info.data.validate().map_err(engine)?;
-    safe_names(info.iter_file_details())?;
     Ok(Meta {
         name: info
             .name()
@@ -51,10 +53,19 @@ mod tests {
         assert_eq!(meta.info_hash.len(), 40);
         assert!(meta.peers.is_empty());
         assert!(inspect(b"not a torrent").is_err());
-        let unsafe_meta = inspect(&torrent_naming("../escape"));
-        assert!(
-            unsafe_meta.is_err(),
-            "unsafe metadata was accepted: {unsafe_meta:?}"
+        // The engine makes a separator inside one name plain (#2077): it stays in its folder.
+        let plain = inspect(&torrent_naming("../escape")).unwrap();
+        assert_eq!(
+            plain.files[0].path,
+            std::path::Path::new("folder").join(".._escape")
         );
+        // A `..` is refused: never a path out of the folder.
+        let parent = inspect(&torrent_naming(".."));
+        assert!(parent.is_err(), "unsafe metadata was accepted: {parent:?}");
+        // So are pieces the engine can't work with.
+        let mut no_pieces = torrent_naming("fine.bin");
+        let at = no_pieces.windows(6).position(|w| w == b"i16384").unwrap();
+        no_pieces.splice(at..at + 6, *b"i0");
+        assert!(matches!(inspect(&no_pieces), Err(TorrentError::BadPieces)));
     }
 }
