@@ -168,7 +168,7 @@ function create({ ext, withTimeout, showStatus, refreshRules, noteRemoteStatus, 
     return { ok: true };
   }
 
-  // Back to this computer, still paired: × on a server forgets it.
+  // Back to this computer, still paired: the popup's cross on a server forgets it.
   const off = () => choose(null);
 
   async function select(url) {
