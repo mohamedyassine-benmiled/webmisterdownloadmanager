@@ -156,6 +156,21 @@ pub(crate) async fn identity(
     .await
 }
 
+/// Checks an open live connection's session again: the same cookie path as a GET, without activity
+/// or renewal.
+pub(crate) async fn recheck(
+    s: &Arc<State>,
+    headers: HeaderMap,
+    peer: Peer,
+) -> Result<Identity, Error> {
+    let raw = cookie(&headers, s.secure);
+    call(s, move |a| {
+        let c = client(a, &headers, peer)?;
+        a.authenticate(raw.as_deref(), c, crate::devices::now())
+    })
+    .await
+}
+
 pub struct Owner(pub Identity);
 impl FromRequestParts<Arc<State>> for Owner {
     type Rejection = Response;

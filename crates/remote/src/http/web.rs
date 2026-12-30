@@ -7,6 +7,7 @@ pub(super) fn routes() -> Router<Arc<State>> {
         .route("/desktop-icons/{name}", get(desktop_icon))
         .route("/api/status", get(capture_status))
         .route("/api/v1/downloads", get(list).post(add))
+        .route("/api/v1/live", get(super::live::live))
         .route("/api/v1/actions", post(act))
         .route("/api/v1/queues/action", post(queue))
         .route(

@@ -19,6 +19,7 @@ use serde::Deserialize;
 
 use crate::Inner;
 use crate::pairing::Check;
+pub(crate) mod live;
 mod web;
 
 /// The largest .torrent file taken (as the app's own limit, mdm_torrent::MAX_TORRENT_FILE).
@@ -100,6 +101,10 @@ pub fn router(state: Arc<State>) -> Router {
             get(|| async { asset("text/javascript; charset=utf-8", SCRIPT) }),
         )
         .route(
+            "/live.js",
+            get(|| async { asset("text/javascript; charset=utf-8", LIVE) }),
+        )
+        .route(
             "/app.css",
             get(|| async { asset("text/css; charset=utf-8", STYLE) }),
         )
@@ -140,6 +145,7 @@ pub fn router(state: Arc<State>) -> Router {
 
 static PAGE: &str = include_str!("../web/index.html");
 static SCRIPT: &str = include_str!("../web/app.js");
+static LIVE: &str = include_str!("../web/live.js");
 static STYLE: &str = include_str!("../web/app.css");
 /// Fork icon; the desktop application's original artwork is unchanged.
 static ICON: &[u8] = include_bytes!("../../../extension/icons/webmister-256.png");

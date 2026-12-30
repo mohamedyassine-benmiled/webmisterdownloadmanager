@@ -5354,6 +5354,7 @@ dependencies = [
  "argon2",
  "aws-lc-rs",
  "axum",
+ "futures-util",
  "hex",
  "ipnet",
  "mdm-engine",
@@ -5369,6 +5370,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "tokio-rustls",
+ "tokio-tungstenite",
  "tracing",
  "url",
 ]
