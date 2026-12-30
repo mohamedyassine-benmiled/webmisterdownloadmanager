@@ -143,6 +143,35 @@ Stages 2 and 3 can run beside stage 1, because they don't change the same files.
 4. Only then test the Docker image on the owner's local server, starting with a copy of its
    `config/` folder. The merged image has not been built or tested before that point.
 
+### Live updates (approved 2026-12-30, before stage 4)
+
+**Today:** the page asks for the whole list, waits 1.5 s after the answer and asks again; an open
+download window reloads its details about every 5 s. The desktop shows bytes and % 4 times a
+second and speeds twice a second.
+
+**Design:** one WebSocket, `GET /api/v1/live`, on the existing server and port.
+
+- **Access:** the same owner sign-in as the list. Capture-only devices are refused. The browser's
+  `Origin` must be this server's own. The connection closes when its session ends, is signed out or
+  is revoked. An open connection does not renew the idle deadline, as polling doesn't today.
+- **Server to page:** a full list on connect, then only what changed: changed fields per download,
+  removed ones, order, totals and free space. Numbered, so a gap leads to a fresh full list.
+- **Page to server:** only which download window is open and whether the tab is visible. Actions
+  stay ordinary requests with their CSRF check.
+- **Pace:** MDM's own clocks, bytes and % every 250 ms, speed and time left every 500 ms.
+  Connections and torrent details are sent only for the open window.
+- **Cost:** changes are worked out once per tick for all pages. A slow page gets the latest state,
+  never a growing backlog. The headless loop runs at this pace only while a visible page is
+  connected and something is changing; otherwise as before.
+- **Limits:** number of connections, message size, and a regular ping to find dead ones.
+- **Page:** a separate `live.js`, reused by the new interface. Bars glide between updates unless
+  reduced motion is set; numbers are never made up. It reconnects with growing pauses, falls back
+  to today's asking when WebSocket is blocked, and catches up when the tab is shown again.
+
+**Done means:** measured update rate and server load with none, one and several pages open; tests
+for access, revoked sessions, slow pages, gaps, reconnecting and the fallback; the current page
+uses it, and Sonarr/Radarr and the extension behave as before.
+
 ## 7. Done means
 
 - Every row in the feature list is checked in a running server, or is an approved exception.
