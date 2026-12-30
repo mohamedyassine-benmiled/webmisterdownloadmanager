@@ -219,7 +219,7 @@ impl Default for Hub {
 }
 
 async fn produce(state: Arc<State>) {
-    let hub = &state.inner.live;
+    let hub = &state.live;
     let mut before: Option<Arc<Snapshot>> = None;
     let mut busy_ticks = 0u64;
     loop {
@@ -278,16 +278,16 @@ struct Visible {
 
 impl Visible {
     fn new(state: Arc<State>) -> Self {
-        state.inner.live.visible.fetch_add(1, Ordering::SeqCst);
+        state.live.visible.fetch_add(1, Ordering::SeqCst);
         Visible { state, on: true }
     }
 
     fn set(&mut self, on: bool) {
         if on != self.on {
             if on {
-                self.state.inner.live.visible.fetch_add(1, Ordering::SeqCst);
+                self.state.live.visible.fetch_add(1, Ordering::SeqCst);
             } else {
-                self.state.inner.live.visible.fetch_sub(1, Ordering::SeqCst);
+                self.state.live.visible.fetch_sub(1, Ordering::SeqCst);
             }
             self.on = on;
         }
@@ -297,7 +297,7 @@ impl Visible {
 impl Drop for Visible {
     fn drop(&mut self) {
         if self.on {
-            self.state.inner.live.visible.fetch_sub(1, Ordering::SeqCst);
+            self.state.live.visible.fetch_sub(1, Ordering::SeqCst);
         }
     }
 }
@@ -313,7 +313,7 @@ pub(super) async fn live(
     if !headers.contains_key(axum::http::header::ORIGIN) {
         return error(axum::http::StatusCode::FORBIDDEN, "other-origin");
     }
-    let Ok(permit) = state.inner.live.pages.clone().try_acquire_owned() else {
+    let Ok(permit) = state.live.pages.clone().try_acquire_owned() else {
         return error(axum::http::StatusCode::SERVICE_UNAVAILABLE, "busy");
     };
     ws.max_message_size(MAX_MESSAGE)
@@ -331,10 +331,10 @@ async fn connection(
     mut socket: WebSocket,
     _permit: OwnedSemaphorePermit,
 ) {
-    let mut watch = state.inner.live.latest.subscribe();
+    let mut watch = state.live.latest.subscribe();
     let mut visible_guard = Visible::new(state.clone());
     let mut visible = true;
-    state.inner.live.ensure_running(&state);
+    state.live.ensure_running(&state);
     let mut sent: Option<Arc<Snapshot>> = None;
     let mut watched: Option<u64> = None;
     let mut last_details: Option<Value> = None;
@@ -452,9 +452,9 @@ async fn connection(
                                     if watched.is_some() {
                                         details_due = Instant::now();
                                     }
-                                    state.inner.live.ensure_running(&state);
-                                    state.inner.live.poke.notify_one();
-                                    let latest = state.inner.live.latest.borrow().clone();
+                                    state.live.ensure_running(&state);
+                                    state.live.poke.notify_one();
+                                    let latest = state.live.latest.borrow().clone();
                                     if let Some(snapshot) = latest
                                         && snapshot.taken.elapsed() <= Duration::from_secs(2)
                                     {

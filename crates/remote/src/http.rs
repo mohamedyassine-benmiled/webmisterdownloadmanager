@@ -43,6 +43,8 @@ pub struct State {
     pub(crate) qbittorrent: bool,
     pub(crate) qbittorrent_allowlist: crate::qbittorrent::Allowlist,
     pub(crate) qbittorrent_auth_bypass: bool,
+    /// Live download updates for open web pages of this server generation.
+    pub(crate) live: live::Hub,
 }
 
 impl State {
@@ -63,6 +65,7 @@ impl State {
             qbittorrent,
             qbittorrent_allowlist,
             qbittorrent_auth_bypass,
+            live: live::Hub::new(),
         })
     }
 }

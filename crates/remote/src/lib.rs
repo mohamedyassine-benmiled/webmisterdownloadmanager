@@ -182,8 +182,6 @@ struct Inner {
     file_starts: tokio::sync::Mutex<()>,
     /// The app's Mark of the Web for a file handed over, before it is placed.
     mark: Mutex<Option<Mark>>,
-    /// Live download updates for open web pages.
-    live: http::live::Hub,
 }
 
 /// Marks a file handed over as coming from the internet (the app's `webmark`, as its Options
@@ -296,7 +294,6 @@ impl Remote {
                 pake: Mutex::default(),
                 file_starts: tokio::sync::Mutex::new(()),
                 mark: Mutex::default(),
-                live: http::live::Hub::default(),
             }),
         }
     }

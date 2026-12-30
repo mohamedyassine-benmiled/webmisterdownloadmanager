@@ -380,6 +380,55 @@ fn live_three_pages_share_one_producer_and_answer_sync() {
 }
 
 #[test]
+fn live_restart_serves_full_then_changes_for_the_new_generation() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let (remote, base, port, _asks, _dir) = start_live(&rt);
+    rt.block_on(async {
+        let owner = setup_owner(&remote, &base).await;
+        let mut old = connect(port, &owner.cookie).await;
+        let first = next_json(&mut old, Duration::from_secs(2)).await.unwrap();
+        assert_eq!(first["type"], "full");
+
+        // Changing a setting restarts the listener and creates a new server generation.
+        remote.apply(Config {
+            on: true,
+            tls: false,
+            port: 0,
+            listen: "127.0.0.1".into(),
+            hosts: vec!["mdm.example".into()],
+            name: "restarted".into(),
+            ..Default::default()
+        });
+        let Status::Listening(addrs) = remote.status() else {
+            panic!("not listening after restart: {:?}", remote.status());
+        };
+        let new_port = addrs[0].port();
+
+        // Reconnect at once, while the previous generation's producer may still be marked running.
+        let mut ws = connect(new_port, &owner.cookie).await;
+        let full = next_json(&mut ws, Duration::from_secs(2))
+            .await
+            .expect("full snapshot after restart");
+        assert_eq!(full["type"], "full");
+
+        let started = std::time::Instant::now();
+        let mut changes = 0;
+        while changes < 2 && started.elapsed() < Duration::from_secs(2) {
+            if let Some(message) = next_json(&mut ws, Duration::from_secs(2)).await
+                && message["type"] == "changes"
+            {
+                changes += 1;
+            }
+        }
+        assert!(
+            changes >= 2,
+            "only {changes} changes within 2 s after restart"
+        );
+    });
+    remote.stop();
+}
+
+#[test]
 fn live_details_logout_and_unknown_message() {
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (remote, base, port, _asks, _dir) = start_live(&rt);
