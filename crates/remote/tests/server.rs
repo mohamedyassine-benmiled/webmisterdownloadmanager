@@ -972,3 +972,44 @@ fn new_device_tokens_default_to_capture_only() {
     });
     remote.stop();
 }
+
+/// Webmister ships Send to device's receiving side off (`Config::send_to_device`): none of its
+/// routes are there, whoever asks.
+#[test]
+fn send_to_device_routes_are_not_there_unless_turned_on() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let (remote, base, _, _dir) = start(&rt);
+    rt.block_on(async {
+        let c = any_client();
+        let code = remote.start_pairing();
+        let paired: serde_json::Value = c
+            .post(format!("{base}api/pair"))
+            .json(&serde_json::json!({ "code": code, "name": "Browser", "scope": "control" }))
+            .send()
+            .await
+            .unwrap()
+            .json()
+            .await
+            .unwrap();
+        let token = paired["token"].as_str().unwrap();
+        for (method, path) in [
+            (reqwest::Method::POST, "api/pair/spake"),
+            (reqwest::Method::POST, "api/pair/confirm"),
+            (reqwest::Method::GET, "api/about"),
+            (reqwest::Method::POST, "api/file"),
+            (reqwest::Method::PUT, "api/file/0123456789abcdef"),
+            (reqwest::Method::POST, "api/file/0123456789abcdef/done"),
+        ] {
+            let status = c
+                .request(method, format!("{base}{path}"))
+                .bearer_auth(token)
+                .json(&serde_json::json!({}))
+                .send()
+                .await
+                .unwrap()
+                .status();
+            assert_eq!(status, 404, "{path}");
+        }
+    });
+    remote.stop();
+}
