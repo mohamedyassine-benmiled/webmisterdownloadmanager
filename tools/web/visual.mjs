@@ -69,6 +69,11 @@ function seed(state, url) {
       retries: q.retry ? Number(q.retry) : null, once: null, start_on_startup: !!q.atStartup
     }
   }));
+  Object.assign(state.values, {
+    max_connections: 8, many_connections: false, global_limit_on: false, global_limit_kb: 2048,
+    speed_limit_on: false, speed_limit_kb: 1024, limiter_on_startup: false, user_agent: '', ftp_passive: true
+  });
+  state.policy.subnets = ['192.168.1.0/24', 'fd00::/64'];
   if (state.mode === 'empty') { state.downloads = []; }
   if (state.mode === 'torrent') { /* seed handles torrent rows itself */ }
 }
@@ -96,8 +101,25 @@ const RECIPES = {
   '09-add-video.png': { blocked: 'Video page detection, quality choices and video extraction are Stage 7 backend features.' },
   '10-add-torrent.png': { setup: async (page) => { await ready(page); await page.locator('#btn-add').click(); await page.locator('#torrent-file').setInputFiles({ name: 'sample-dataset.torrent', mimeType: 'application/x-bittorrent', buffer: Buffer.from('d8:announce') }); await page.waitForTimeout(250); } },
   '11-add-many-more.png': { blocked: 'Batch links and advanced Add options are Stage 5/6 backend features.' },
-  '12-settings-connection.png': { setup: async (page) => { await ready(page); await page.locator('#btn-settings').click(); await page.locator('#settings-form').waitFor({ state: 'visible' }); await page.waitForTimeout(250); } },
-  '13-settings-queues.png': { setup: async (page) => { await ready(page); await page.locator('#btn-settings').click(); await page.locator('#sidebar [data-section="queues"]').click(); await page.locator('#new-queue').waitFor({ state: 'visible' }); await page.locator('#queue-list .item').first().getByRole('button', { name: 'Edit' }).click(); await page.locator('#queue-form').waitFor({ state: 'visible' }); await page.waitForTimeout(250); } },
+  '12-settings-connection.png': { setup: async (page) => {
+    await ready(page); await page.locator('#btn-settings').click();
+    await page.locator('#sidebar [data-section="connection"]').click();
+    await page.locator('[data-setting="max_connections"]').waitFor({ state: 'visible' });
+    await page.locator('[data-setting="max_connections"]').fill('16');
+    await page.locator('[data-setting="many_connections"]').check();
+    await page.locator('[data-setting="global_limit_on"]').check();
+    await page.locator('[data-setting="global_limit_kb"]').fill('4096');
+    await page.waitForTimeout(250);
+  } },
+  '13-settings-queues.png': { setup: async (page) => {
+    await ready(page); await page.locator('#btn-settings').click();
+    await page.locator('#sidebar [data-section="queues"]').click();
+    await page.locator('#new-queue').waitFor({ state: 'visible' });
+    await page.locator('#queue-list .item').first().getByRole('button', { name: 'Edit' }).click();
+    await page.locator('#queue-form').waitFor({ state: 'visible' });
+    await page.evaluate(() => { const sc = document.getElementById('set-scroll'); if (sc) sc.scrollTop = 0; });
+    await page.waitForTimeout(250);
+  } },
   '14-settings-security.png': { theme: 'dark', setup: async (page) => { await ready(page); await page.locator('#btn-settings').click(); await page.locator('#sidebar [data-section="security"]').click(); await page.locator('#session-timeout').waitFor({ state: 'visible' }); await page.waitForTimeout(250); } },
   '15-settings-search.png': { setup: async (page) => { await ready(page); await page.locator('#btn-settings').click(); await page.locator('#settings-form').waitFor({ state: 'visible' }); await page.locator('#set-search').fill('speed'); await page.waitForTimeout(250); } },
   '16-german-1024.png': { lang: 'de', setup: async (page) => { await ready(page); } },
@@ -106,16 +128,32 @@ const RECIPES = {
   '19-menu-selection.png': { setup: async (page) => { await ready(page); const boxes = page.locator('#tbody tr .select-download'); for (let i = 0; i < 3; i++) await boxes.nth(i).check(); await page.locator('#selbar').waitFor({ state: 'visible' }); await page.locator('#selbar [data-k="more"]').click(); await page.locator('dialog.menu').waitFor({ state: 'visible' }); await page.waitForTimeout(250); } },
   '20-empty.png': { setup: async (page) => { await page.locator('#list-state').waitFor({ state: 'visible' }); await page.waitForTimeout(200); } },
   '21-loading.png': { loading: true, setup: async (page) => { await page.locator('#tbody.placeholder').waitFor({ state: 'attached', timeout: 5000 }); await page.waitForTimeout(200); } },
-  '22-offline.png': { setup: async (page) => { await page.locator('#offline-strip').waitFor({ state: 'visible', timeout: 8000 }); await page.waitForTimeout(250); } },
+  '22-offline.png': { clock: new Date('2026-12-30T14:32:00'), setup: async (page) => {
+    await ready(page);
+    await page.route('**/api/v1/downloads', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'unavailable', code: 'unavailable' }) }));
+    if (page.clock && page.clock.runFor) await page.clock.runFor(4000); else await page.waitForTimeout(2500);
+    await page.locator('#offline-strip').waitFor({ state: 'visible', timeout: 8000 });
+    await page.waitForTimeout(250);
+  } },
   '23-expired.png': { setup: async (page) => { await page.locator('#login-panel').waitFor({ state: 'visible', timeout: 8000 }); await page.waitForTimeout(250); } },
   '24-feeds.png': { blocked: 'RSS feeds are a Stage 6 backend feature; the Tools menu is hidden because no tool has a backend yet.' },
   '25-grabber.png': { blocked: 'Link grabber is a Stage 6 backend feature.' },
   '26-stats.png': { blocked: 'Statistics are a Stage 6 backend feature.' },
   '27-files.png': { blocked: 'Server file browser is a Stage 5 backend feature.' },
   '28-phone-selection.png': { setup: async (page) => { await ready(page); await page.locator('#btn-list').click(); await page.locator('dialog.menu .mi').filter({ hasText: 'Select' }).click(); const rows = page.locator('#tbody tr td.c-name'); await rows.nth(0).click(); await rows.nth(1).click(); await page.locator('#selbar').waitFor({ state: 'visible' }); await page.waitForTimeout(200); } },
-  '29-phone-add.png': { setup: async (page) => { await ready(page); await page.locator('#bottombar [data-k="add"]').click(); await page.locator('#add-panel').waitFor({ state: 'visible' }); await page.waitForTimeout(250); } },
+  '29-phone-add.png': { setup: async (page) => { await ready(page); await page.locator('#bottombar [data-k="add"]').click(); await page.locator('#add-panel').waitFor({ state: 'visible' }); await page.locator('#add-text').fill('https://files.example.test/sample-big.iso'); await page.waitForTimeout(250); } },
   '30-phone-drawer.png': { theme: 'dark', setup: async (page) => { await ready(page); await page.locator('#pb-view').click(); await page.locator('#sidebar .side-item').first().waitFor({ state: 'visible' }); await page.waitForTimeout(250); } },
-  '31-phone-settings.png': { setup: async (page) => { await ready(page); await page.locator('#bottombar [data-k="settings"]').click(); await page.locator('#settings-form').waitFor({ state: 'visible' }); await page.waitForTimeout(250); } },
+  '31-phone-settings.png': { setup: async (page) => {
+    await ready(page); await page.locator('#bottombar [data-k="settings"]').click();
+    await page.locator('#view-settings .view-head .drawer-btn').click();
+    await page.locator('#sidebar [data-section="connection"]').click();
+    await page.locator('[data-setting="max_connections"]').waitFor({ state: 'visible' });
+    await page.locator('[data-setting="max_connections"]').fill('16');
+    await page.locator('[data-setting="many_connections"]').check();
+    await page.locator('[data-setting="global_limit_on"]').check();
+    await page.locator('[data-setting="global_limit_kb"]').fill('4096');
+    await page.waitForTimeout(250);
+  } },
   '32-window-error.png': { setup: async (page) => { await ready(page); await openRow(page, 'sample-dataset-mirror'); await page.waitForTimeout(250); } },
   '33-window-finished.png': { theme: 'dark', setup: async (page) => { await ready(page); await openRow(page, 'sample-documentation'); await page.locator('#detail-tab-files').click(); await page.locator('#file-tools').waitFor({ state: 'visible' }); await page.waitForTimeout(250); } },
   '34-german-window.png': { lang: 'de', setup: async (page) => { await ready(page); await openRow(page, 'sample-linux-13.1'); await page.waitForTimeout(250); } },
@@ -128,28 +166,28 @@ const NOTES = {
   '02-workspace-dark.png': 'Same as 01 in dark theme.',
   '03-workspace-1024.png': 'Responsive compact columns; demo dock removed.',
   '04-phone-list.png': 'Demo dock removed; cards/header come from shipped CSS.',
-  '05-window-light.png': 'Real connection segments come from the API fixture (6 segments vs mock offsets).',
+  '05-window-light.png': 'Real connection map fills only the received part and the table comes from the API fixture; demo dock and Tools button absent.',
   '06-window-dark.png': 'Same as 05 in dark theme.',
-  '07-torrent-window.png': 'Real torrent files are a flat checklist without priority selects or folder tree; no fake priorities.',
+  '07-torrent-window.png': 'Facts, collapsible folder tree and disabled-until-changed save match; real API has no Priority column and no seed count.',
   '08-phone-window.png': 'Phone window is full-screen from shipped CSS.',
-  '10-add-torrent.png': 'Single Add shows the chosen torrent file; mock file checklist/consent and advanced options are not offered until the backend supports them.',
-  '12-settings-connection.png': 'Real server settings fields replace the mock Placeholder sections; sidebar lists only real sections.',
-  '13-settings-queues.png': 'Real queue list and inline editor; drag reorder and desktop-only schedule wording differ where backend lacks fields.',
-  '14-settings-security.png': 'Real security controls (including credentials and bans) replace mock controls.',
-  '15-settings-search.png': 'Search operates on real settings labels; mock placeholder hits are absent.',
+  '10-add-torrent.png': 'Top position, Start/Now, Add torrent and free space match; mock file checklist, Folder on the server and More options are unavailable in the real Add API, so the dialog is shorter.',
+  '12-settings-connection.png': 'Sidebar sections, rows, paired speed limits and 3 unsaved changes match; real schema has fewer Connection fields (no simultaneous downloads/retries/timeout or per-download limiter UI beyond real fields).',
+  '13-settings-queues.png': 'List, editing highlight, subtitle and editor layout match; server has no queue reorder operation so drag handle/up/down are omitted; Delete queue is kept inside the editor.',
+  '14-settings-security.png': 'Real security rows match layout; password Replace/Remove remains the separate real credentials form, and real ban/credential sections add differences.',
+  '15-settings-search.png': 'Real labels searched; number of matches differs from mock Placeholder fields.',
   '17-rtl.png': 'Real RTL is Arabic (lang=ar) because the shipped app follows the server language; mock used English labels with forced dir=rtl.',
   '18-rtl-window.png': 'Same Arabic RTL note as 17.',
   '19-menu-selection.png': 'Selection bar and menu contain only real backend actions (no Queue/Category/Move or inert to-device/preview entries).',
   '20-empty.png': 'Uses real empty copy and Add action.',
   '21-loading.png': 'Real loading skeleton with blank counts until the server answers.',
-  '22-offline.png': 'A fresh offline load has no cached snapshot; real strip says waiting for the server instead of a fabricated 14:32 list.',
+  '22-offline.png': 'Loaded list kept under the offline strip; clock fixture shows 14:32; demo dock removed.',
   '23-expired.png': 'Real session-expired state uses the full-page sign-in panel instead of a modal over demo rows.',
   '28-phone-selection.png': 'Selection bar/bottom bar include only real actions.',
-  '29-phone-add.png': 'Phone Add is full-screen from shipped CSS; advanced mock options are absent.',
+  '29-phone-add.png': 'Address typed and footer pinned; mock fake size/resume and Treat-as/More options are absent because those are not real Add API features.',
   '30-phone-drawer.png': 'Drawer lists only real status, category and queue views.',
-  '31-phone-settings.png': 'Real settings sections in phone layout.',
-  '32-window-error.png': 'Real error text and file tools; finished-only mock buttons are absent.',
-  '33-window-finished.png': 'File tools contain real move, replace-link and checksum forms instead of mock to-device/preview buttons.',
+  '31-phone-settings.png': 'Connection rows, paired limits, save bar and Settings bottom-bar mark match on phone; real schema has fewer Connection fields than the mock.',
+  '32-window-error.png': 'Error facts and real File tools button grid; mock finished-only buttons absent.',
+  '33-window-finished.png': 'Real file-tool button grid (Move or rename, Replace link, Verify checksum, Remove); mock to-device/preview buttons and main Finished button absent.',
   '34-german-window.png': 'German catalog labels where available; real form differs from mock.',
   '35-optional-columns.png': 'Category and Queue optional columns are real; Upload speed and Ratio columns are not in the real list API.'
 };
@@ -157,7 +195,6 @@ const BLOCK_NOTES = {};
 
 function setupQuery(file, spec) {
   if (file.includes('20-empty')) return '?mode=empty';
-  if (file.includes('22-offline')) return '?mode=offline';
   if (file.includes('23-expired')) return '?mode=login';
   const q = [];
   if (spec.lang) q.push('lang=' + spec.lang);
@@ -213,6 +250,7 @@ for (const file of files) {
   const context = await browser.newContext({ viewport: size, colorScheme: theme === 'dark' ? 'dark' : 'light' });
   await context.addInitScript((t) => { try { localStorage.setItem('mdm-ui-theme', t); } catch (e) { /* about:blank */ } }, theme);
   const page = await context.newPage();
+  if (spec.clock && page.clock && page.clock.install) await page.clock.install({ time: spec.clock });
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(e.stack || e.message));
   let delayed = null;

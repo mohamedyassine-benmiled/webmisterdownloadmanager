@@ -1,5 +1,22 @@
 /* Workspace additions on top of the approved styles: login, notices, real management forms and dialogs. */
 
+/* ---------- Add dialog layout: same top as the mock-up, footer at the phone bottom ---------- */
+#add-form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+@media (min-width: 641px) {
+  dialog.add { margin-block-start: 150px; margin-block-end: auto; }
+}
+
+/* ---------- settings layout additions ---------- */
+.view-head .set-search { margin: 0; width: 280px; max-width: 60%; }
+.set-group-title { font-size: 14px; line-height: 20px; font-weight: 600; padding-bottom: 4px; border-bottom: 1px solid var(--line); margin-top: 16px; }
+#set-wrap .set-group > h3 { font-weight: 600; }
+#set-wrap .set-group-title { margin-bottom: 0; }
+#set-wrap .editor { margin-top: 16px; }
+#set-wrap .editor input[type="search"] { height: 30px; }
+#queue-member-options { margin-top: 4px; }
+#queue-member-options:empty { display: none; }
+#queue-member-search { width: 100%; max-width: 420px; }
+
 /* ---------- accessibility skip link (hidden until keyboard focus) ---------- */
 .skip { position: fixed; inset-block-start: 8px; inset-inline-start: 8px; z-index: 60; transform: translateY(-200%); padding: 8px 12px; border: 1px solid var(--frame); border-radius: 3px; background: var(--surface); color: var(--text); text-decoration: none; box-shadow: var(--shadow-menu); }
 .skip:focus { transform: none; }
@@ -53,30 +70,22 @@
 .dlwin .win-form .save-row { margin-top: 4px; }
 #detail-description { width: 100%; min-height: 48px; }
 #detail-tab-files[hidden], #detail-tab-torrent[hidden], #detail-tab-peers[hidden], #detail-tab-trackers[hidden], #detail-tab-general[hidden], #detail-tab-connections[hidden], #detail-tab-activity[hidden], #detail-tab-speed[hidden], #detail-tab-properties[hidden], #detail-tab-status[hidden] { display: none; }
-.dlwin .panel-sheet .tabs { margin-bottom: 8px; }
-.dlwin .panel-sheet { padding: 8px 10px; }
 .dlwin .win-form .check { display: flex; align-items: center; gap: 6px; font-weight: 400; }
 .dlwin .win-form .check input { width: 14px; height: 14px; }
-.detail-tool { margin: 0 0 8px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); padding: 0 8px; }
-.detail-tool summary { cursor: pointer; font-weight: 600; padding: 6px 0; font-size: 12px; }
-.detail-tool form { padding: 4px 0 8px; display: flex; flex-direction: column; gap: 6px; }
-.detail-tool .field { display: flex; flex-direction: column; gap: 3px; }
-.detail-tool .field-help { color: var(--muted); font-size: 11px; line-height: 15px; margin: 0; }
-.detail-tool label { font-weight: 600; font-size: 12px; }
-.detail-tool input { height: 24px; font-size: 12px; }
-.detail-tool textarea { font-size: 12px; }
-.detail-tool .save-row { margin-top: 2px; }
-#torrent-files { max-height: 170px; overflow: auto; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); }
-#torrent-files .torrent-file-table { width: 100%; border-collapse: collapse; }
-#torrent-files th, #torrent-files td { padding: 3px 6px; text-align: start; border-bottom: 1px solid var(--line); font-size: 12px; white-space: nowrap; }
-#torrent-files td:first-child { white-space: normal; overflow-wrap: anywhere; width: 100%; }
-#torrent-files .torrent-file { display: flex; align-items: flex-start; gap: 6px; font-weight: 400; }
-#torrent-files .torrent-file input { width: 14px; height: 14px; margin-top: 2px; flex: none; }
-#torrent-files tr:last-child td { border-bottom: 0; }
-#detail-log.activity, .activity-list { list-style: none; margin: 0; padding: 4px 8px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
-#detail-log li, .activity-list li { display: flex; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--line); }
-#detail-log time { color: var(--muted); flex: none; min-width: 64px; }
-#detail-log span { overflow-wrap: anywhere; }
+.tool-view { padding-top: 8px; }
+.tool-view form { display: flex; flex-direction: column; gap: 6px; }
+.tool-view .field { display: flex; flex-direction: column; gap: 3px; }
+.tool-view .field-help { color: var(--muted); font-size: 11px; line-height: 15px; margin: 0; }
+.tool-view label { font-weight: 600; font-size: 12px; }
+.tool-view input { height: 24px; font-size: 12px; }
+.tool-view textarea { font-size: 12px; }
+.tool-view .save-row { margin-top: 2px; }
+#torrent-files .wtable { table-layout: fixed; }
+#torrent-files .wtable td .tree-name { overflow: hidden; }
+#torrent-files .wtable td .tree-name input[type="checkbox"] { width: 14px; height: 14px; margin: 0; flex: none; }
+#torrent-files .wtable td .tree-name .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-list { list-style: none; margin: 0; padding: 4px 6px; }
+.activity-list li { display: flex; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--line); }
 #torrent-trackers { margin-bottom: 8px; }
 #torrent-peers .peer-row { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 4px 2px; border-bottom: 1px solid var(--line); font-size: 12px; }
 #torrent-peers .peer-row small { color: var(--muted); }
@@ -126,10 +135,6 @@ dialog .toasts { position: fixed; z-index: 40; }
 @media (max-width: 640px) {
   #set-wrap { padding: 12px 12px 48px; }
   #set-wrap .editor .grid2, #device-pair-form { grid-template-columns: 1fr; }
-  #set-wrap .set-row { align-items: flex-start; flex-direction: column; gap: 6px; }
-  #set-wrap .set-ctl { align-items: flex-start; max-width: none; width: 100%; }
-  #set-wrap .set-ctl input[type="text"], #set-wrap .set-ctl input[type="password"], #set-wrap .set-ctl select, #set-wrap .set-ctl textarea { width: 100%; }
   .dlwin .win-form { grid-template-columns: 1fr; }
-  #detail-log time { min-width: 52px; }
   #notices .notice { margin: 4px 8px 0; }
 }

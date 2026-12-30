@@ -316,12 +316,17 @@ W.setOffline = function (offline, hasSnapshot, reason) {
   W.state.offline = offline;
   W.state.failed = failed;
   const strip = $('offline-strip'), fail = $('failbar');
-  if (strip) { strip.hidden = !(offline && !hasSnapshot); const text = $('offline-text'); if (text) W.setText(text, T('Waiting for the server. Retrying automatically...')); }
-  if (fail) {
-    fail.hidden = !W.state.failed;
-    const text = fail.querySelector('.strip-text');
-    if (text) W.setText(text, reason ? F('Couldn\'t refresh the list: {reason}', { reason }) : T('Connection lost. Showing the last snapshot; changes may not have reached the server.'));
+  if (strip) {
+    strip.hidden = !offline;
+    const text = $('offline-text');
+    if (text) {
+      if (offline && hasSnapshot) {
+        const at = new Date(W.state.lastGoodAt || Date.now());
+        W.setText(text, F("Can't reach the server. Showing the list from {time}.", { time: ('0' + at.getHours()).slice(-2) + ':' + ('0' + at.getMinutes()).slice(-2) }));
+      } else W.setText(text, T('Waiting for the server. Retrying automatically...'));
+    }
   }
+  if (fail) fail.hidden = true;
   W.updateHeader && W.updateHeader();
   W.refresh && W.refresh({ soft: true });
 };

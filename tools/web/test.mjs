@@ -21,7 +21,7 @@ const check = (name) => { checks++; console.log('ok - ' + name); };
 const menuItem = (text) => page.locator('dialog.menu .mi').filter({ hasText: text }).first();
 const nav = async (name) => {
   if (!(await page.locator('#view-settings').isVisible().catch(() => false))) await page.locator('#btn-settings').click();
-  await page.locator(`#sidebar [data-section="${name}"]`).click();
+  await page.locator(`#sidebar [data-section="${name === 'settings' ? 'downloads' : name}"]`).click();
   await page.locator('#view-settings').waitFor({ state: 'visible' });
   await page.locator('#set-wrap .set-title, #set-wrap #settings-form, #set-wrap form').first().waitFor({ state: 'visible' });
 };
@@ -125,23 +125,34 @@ try {
   await eventually(() => preview.state().policy.subnets[0] === '0.0.0.0/0');
   check('all requested authentication options, CSRF headers, values and unsafe-subnet confirmation are wired');
 
-  await nav('settings'); await page.locator('[data-setting="max_connections"]').fill('12');
+  await nav('connection');
+  const definitionKeys = preview.state().definitions.map((f) => f.key).sort();
+  const configSlugs = [...new Set(preview.state().definitions.map((f) => f.section.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')))];
+  const seenSettingKeys = [];
+  for (const slug of configSlugs) {
+    await page.locator(`#sidebar [data-section="${slug}"]`).click(); await page.locator('#settings-form').waitFor({ state: 'visible' });
+    seenSettingKeys.push(...await page.locator('[data-setting]').evaluateAll((nodes) => nodes.map((n) => n.dataset.setting)));
+  }
+  assert.deepEqual(seenSettingKeys.sort(), definitionKeys);
+  await page.locator('#sidebar [data-section="connection"]').click(); await page.locator('#settings-form').waitFor({ state: 'visible' });
+  await page.locator('[data-setting="max_connections"]').fill('12');
   await page.locator('#settings-save').click();
   await eventually(() => preview.state().values.max_connections === 12);
-  assert.equal(await page.locator('[data-setting]').count(), preview.state().definitions.length);
   await screenshot('application-settings');
   await page.locator('[data-setting="max_connections"]').fill('13');
   await page.locator('#sidebar [data-section="queues"]').click(); await page.locator('#new-queue').waitFor({ state: 'visible' });
-  await page.locator('#sidebar [data-section="settings"]').click(); await page.locator('#settings-form').waitFor({ state: 'visible' });
+  await page.locator('#sidebar [data-section="connection"]').click(); await page.locator('#settings-form').waitFor({ state: 'visible' });
   assert.equal(await page.locator('[data-setting="max_connections"]').inputValue(), '13');
   await page.locator('#settings-save').click();
   await eventually(() => preview.state().values.max_connections === 13);
   check('allowlisted application settings are rendered from and saved through the server schema');
   await nav('queues'); await page.locator('#new-queue').click(); await page.locator('#queue-name').fill('Night downloads'); await page.locator('#queue-concurrency').fill('2');
-  await page.locator('#queue-start').fill('23:30:00'); await page.locator('#queue-stop').fill('06:30:00'); await page.locator('#queue-retries').fill('4');
-  await page.locator('#queue-members input').first().check(); await page.locator('#queue-form [type="submit"]').click();
+  await page.locator('#queue-start').fill('23:30'); await page.locator('#queue-stop').fill('06:30'); await page.locator('#queue-retries').fill('4');
+  await page.locator('#queue-member-options button').first().click();
+  await page.locator('#queue-members .item').first().waitFor({ state: 'visible' });
+  await page.locator('#queue-form [type="submit"]').click();
   await eventually(() => preview.state().queues.some((q) => q.name === 'Night downloads'));
-  const queue = preview.state().queues.find((q) => q.name === 'Night downloads'); assert.deepEqual(queue.schedule.start_at, [23, 30, 0]); assert.equal(queue.files_at_once, 2);
+  const queue = preview.state().queues.find((q) => q.name === 'Night downloads'); assert.deepEqual(queue.schedule.start_at, [23, 30, 0]); assert.equal(queue.files_at_once, 2); assert.deepEqual(queue.ids, [1]);
   check('queue membership, concurrency and daily schedules submit typed values');
   await nav('categories'); await page.locator('#new-category').click(); await page.locator('#category-name').fill('Images'); await page.locator('#category-types').fill('PNG JPG'); await page.locator('#category-folder').fill('Images'); await page.locator('#category-form [type="submit"]').click();
   await eventually(() => preview.state().categories.some((c) => c.name === 'Images'));
@@ -182,23 +193,27 @@ try {
   await page.locator('#details').waitFor({ state: 'visible' });
   await page.locator('#detail-tab-files').click();
   await page.locator('#file-tools').waitFor({ state: 'visible' });
-  await page.locator('#file-tools summary').filter({ hasText: 'Move or rename' }).click();
+  await page.locator('#file-tools .tool-buttons button').filter({ hasText: 'Move or rename' }).click();
   await page.locator('#move-name').fill('renamed-guide.pdf'); await page.locator('#move-folder').fill('Guides');
   await page.locator('#move-form [type="submit"]').click();
   await eventually(() => preview.state().downloads.find((d) => d.id === 3).file === 'renamed-guide.pdf');
-  await page.locator('#file-tools summary').filter({ hasText: 'Verify checksum' }).click();
+  await page.locator('#file-tools .tool-view button').filter({ hasText: 'Back' }).click();
+  await page.locator('#file-tools .tool-buttons button').filter({ hasText: 'Verify checksum' }).click();
   await page.locator('#checksum-expected').fill('sha256:' + 'a'.repeat(64)); await page.locator('#checksum-form [type="submit"]').click();
   await eventually(async () => (await page.locator('#checksum-result').textContent()).includes('matches the expected'));
   await page.locator('#checksum-expected').fill('md5:' + '0'.repeat(32)); await page.locator('#checksum-form [type="submit"]').click();
   await eventually(async () => (await page.locator('#checksum-result').textContent()).includes('does NOT match'));
   await screenshot('file-tools-desktop');
   check('move/rename and checksum match/mismatch forms use owner management operations');
+  await page.locator('#file-tools .tool-view button').filter({ hasText: 'Back' }).click();
+  await page.locator('#file-tools .tool-buttons button').filter({ hasText: 'Move or rename' }).click();
   await page.locator('#move-name').fill('unsaved-draft.pdf');
   await page.mouse.click(2, 2);
   await page.locator('#details').waitFor({ state: 'hidden' });
   await rowFor('renamed-guide').locator('.filename').click();
   await page.locator('#details').waitFor({ state: 'visible' });
   await page.locator('#detail-tab-files').click(); await page.locator('#file-tools').waitFor({ state: 'visible' });
+  if (await page.locator('#file-tools .tool-buttons').isVisible()) await page.locator('#file-tools .tool-buttons button').filter({ hasText: 'Move or rename' }).click();
   assert.equal(await page.locator('#move-name').inputValue(), 'unsaved-draft.pdf');
   const beforeDiscard = discardPrompts;
   await page.locator('#close-details').click();
@@ -207,12 +222,13 @@ try {
   await rowFor('renamed-guide').locator('.filename').click();
   await page.locator('#detail-tab-files').click();
   await page.locator('#file-tools').waitFor({ state: 'visible' });
+  await page.locator('#file-tools .tool-buttons button').filter({ hasText: 'Move or rename' }).click();
   assert.equal(await page.locator('#move-name').inputValue(), 'renamed-guide.pdf');
   check('reopening a selected download preserves drafts, and confirmed discard resets them');
   await page.locator('#close-details').click();
   await rowFor('sample-recording').locator('.filename').click();
   await page.locator('#detail-tab-files').click();
-  await page.locator('#file-tools summary').filter({ hasText: 'Replace expired link' }).click();
+  await page.locator('#file-tools .tool-buttons button').filter({ hasText: 'Replace link' }).click();
   await page.locator('#source-url').fill('https://downloads.example.test/replacement.mp4'); await page.locator('#source-form [type="submit"]').click();
   await eventually(() => preview.state().downloads.find((d) => d.id === 5).url.endsWith('/replacement.mp4'));
   check('expired source links can be replaced without a desktop properties dialog');
@@ -687,7 +703,8 @@ try {
   // A5: settings drafts ask before leaving and sign out, and are cleared by leaving and signedOut().
   liveSocket = await openLive();
   await page.locator('#btn-settings').click();
-  await page.locator('#settings-form').waitFor({ state: 'visible' });
+  await page.locator('#sidebar [data-section="connection"]').click();
+  await page.locator('[data-setting="max_connections"]').waitFor({ state: 'visible' });
   await page.locator('[data-setting="max_connections"]').fill('9');
   assert.ok(await page.evaluate(() => Object.keys(window.settingsDraft).length) > 0, 'settings draft recorded');
   const beforeLeave = discardPrompts;
@@ -696,7 +713,8 @@ try {
   assert.equal(discardPrompts, beforeLeave + 1, 'leaving settings with a draft asks first');
   assert.equal(await page.evaluate(() => Object.keys(window.settingsDraft).length), 0, 'leaving discards the settings draft');
   await page.locator('#btn-settings').click();
-  await page.locator('#settings-form').waitFor({ state: 'visible' });
+  await page.locator('#sidebar [data-section="connection"]').click();
+  await page.locator('[data-setting="max_connections"]').waitFor({ state: 'visible' });
   await page.locator('[data-setting="max_connections"]').fill('10');
   const beforeLogout = discardPrompts;
   await page.locator('#btn-account').click(); await menuItem('Sign out').click();
@@ -704,6 +722,124 @@ try {
   assert.equal(discardPrompts, beforeLogout + 1, 'signing out with a settings draft asks first');
   assert.equal(await page.evaluate(() => Object.keys(window.settingsDraft || {}).length), 0, 'signedOut clears the settings draft');
   check('A5 settings drafts prompt before leaving or signing out and are cleared afterwards');
+
+  /* ---------- Review round 1: reference-matching checks ---------- */
+  liveAutoFull = true;
+  await openLive();
+  const formats = await page.evaluate(() => ({
+    kb: WM.fmtSize(20 * 1024), gb: WM.fmtSize(4 * 1024 * 1024 * 1024), mb: WM.fmtSize(4.1 * 1024 * 1024),
+    speed: WM.fmtSpeed(12.2 * 1024 * 1024), date: WM.fmtDate(new Date(2026, 11, 29, 12, 0).getTime()),
+    empty: WM.fmtSpeed(0), eta: WM.fmtEta(null)
+  }));
+  assert.deepEqual(formats, { kb: '20 KB', gb: '4.00 GB', mb: '4.1 MB', speed: '12.2 MB/s', date: '29 Dec', empty: '—', eta: '—' });
+  assert.equal(await page.locator('#free-space').textContent(), '305 GB free');
+  assert.equal(await rowFor('sample-debian').locator('.ft-disc').count(), 1);
+  assert.match(await rowFor('sample-debian').locator('.c-speed').textContent(), /^12\.2 MB\/s$/);
+  assert.equal(await rowFor('sample-project-assets').locator('.c-speed').textContent(), '—');
+  check('B1/B2 disc tiles and mock-up size, speed, date and free-space formats are exact');
+
+  await page.goto(preview.url + '?mode=torrent'); await loaded();
+  await rowFor('sample-open-data').locator('.filename').click();
+  await page.locator('#details').waitFor({ state: 'visible' });
+  await eventually(async () => (await page.locator('#detail-info').textContent()).includes('Peers'));
+  const torrentFacts = await page.locator('#detail-info').evaluate((dl) => {
+    const names = [...dl.querySelectorAll('dt')].filter((dt) => !dt.hidden).map((dt) => dt.textContent);
+    const values = [...dl.querySelectorAll('dd')].filter((dd) => !dd.hidden).map((dd) => dd.textContent);
+    return Object.fromEntries(names.map((n, i) => [n, values[i]]));
+  });
+  assert.equal(torrentFacts.Server, undefined);
+  assert.equal(torrentFacts.Peers, '1');
+  assert.match(torrentFacts.Ratio, /^\d+\.\d{2}$/);
+  await page.locator('#detail-tab-torrent').click();
+  await page.locator('#torrent-files').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#torrent-files th').allTextContents().then((v) => v.some((x) => /priority/i.test(x))), false);
+  const folderBox = page.locator('#torrent-files tbody tr').first().locator('input[type="checkbox"]');
+  assert.equal(await folderBox.isChecked(), true);
+  assert.equal(await page.locator('#torrent-form button[type="submit"]').first().isDisabled(), true);
+  await page.locator('#torrent-files input[data-file-index]').last().uncheck();
+  assert.equal(await folderBox.evaluate((n) => n.indeterminate), true);
+  assert.equal(await page.locator('#torrent-form button[type="submit"]').first().isEnabled(), true);
+  await page.locator('#close-details').click(); await page.locator('#details').waitFor({ state: 'hidden' });
+  check('B4 torrent facts, folder tree checkbox states and disabled-until-changed save work');
+
+  await page.goto(preview.url); await loaded();
+  await rowFor('sample-debian').locator('.filename').click();
+  await page.locator('#detail-tab-files').click(); await page.locator('#file-tools').waitFor({ state: 'visible' });
+  const toolLabels = await page.locator('#file-tools .tool-buttons button').allTextContents();
+  assert.deepEqual(toolLabels, ['Move or rename', 'Replace link', 'Verify checksum', 'Remove']);
+  await page.locator('#file-tools .tool-buttons button').filter({ hasText: 'Move or rename' }).click();
+  await page.locator('#move-name').waitFor({ state: 'visible' });
+  await page.locator('#file-tools .tool-view button').filter({ hasText: 'Back' }).click();
+  assert.equal(await page.locator('#file-tools .tool-buttons').isVisible(), true);
+  await page.locator('#close-details').click(); await page.locator('#details').waitFor({ state: 'hidden' });
+  await rowFor('sample-documentation').locator('.filename').click();
+  await page.locator('#detail-tab-files').click(); await page.locator('#file-tools').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#detail-toggle').isVisible(), false);
+  await page.locator('#close-details').click(); await page.locator('#details').waitFor({ state: 'hidden' });
+  check('B5 file tools are a button grid with in-place forms and finished hides its main button');
+
+  await page.locator('#btn-add').click(); await page.locator('#add-panel').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('label[for="add-when"]').textContent(), 'Start');
+  assert.equal(await page.locator('#add-when option').first().textContent(), 'Now');
+  await page.locator('#add-text').fill('magnet:?xt=urn:btih:0123456789012345678901234567890123456789');
+  assert.equal(await page.locator('#add-submit').textContent(), 'Add torrent');
+  await page.locator('#add-text').fill('');
+  await page.locator('#torrent-file').setInputFiles({ name: 'sample-dataset.torrent', mimeType: 'application/x-bittorrent', buffer: Buffer.from('de') });
+  assert.equal(await page.locator('#add-submit').textContent(), 'Add torrent');
+  const detectText = await page.locator('#add-panel .detect').textContent();
+  assert.equal((detectText.match(/sample-dataset\.torrent/g) || []).length, 1);
+  assert.ok(detectText.includes('free on the server'));
+  await page.keyboard.press('Escape'); await page.locator('#add-panel').waitFor({ state: 'hidden' });
+  check('B6 Add uses Start/Now, Add torrent labels, free space and no repeated file name');
+
+  await page.locator('#btn-settings').click(); await page.locator('#settings-form').waitFor({ state: 'visible' });
+  const sectionOrder = await page.locator('#sidebar [data-section]').evaluateAll((nodes) => nodes.map((n) => n.dataset.section));
+  assert.deepEqual(sectionOrder, ['downloads', 'connection', 'categories', 'queues', 'torrents', 'proxy-and-dns', 'browser-capture', 'archives', 'security', 'devices']);
+  assert.equal(await page.locator('#bottombar [data-k="settings"]').getAttribute('aria-current'), 'true');
+  await page.locator('#sidebar [data-section="downloads"]').click(); await page.locator('[data-setting="duplicate_action"]').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('[data-setting="duplicate_action"]').evaluate((n) => n.tagName), 'SELECT');
+  assert.deepEqual(await page.locator('[data-setting="duplicate_action"] option').allTextContents(), ['Numbered copy', 'Numbered copy', 'Overwrite', 'Reuse existing']);
+  await page.locator('[data-setting="duplicate_action"]').selectOption('3');
+  await page.locator('#sidebar [data-section="connection"]').click(); await page.locator('[data-setting="max_connections"]').waitFor({ state: 'visible' });
+  assert.equal((await page.locator('[data-row="many_connections"] .set-ctl').textContent()).trim(), '');
+  const limitRow = page.locator('[data-row="global_limit_on global_limit_kb"]');
+  assert.equal(await limitRow.locator('label').textContent(), 'Limit the total speed');
+  assert.ok((await limitRow.locator('.set-ctl').textContent()).includes('KB/s'));
+  assert.equal(await page.locator('[data-setting="global_limit_on"]').evaluate((n) => n.type), 'checkbox');
+  await page.locator('[data-setting="max_connections"]').fill('11');
+  assert.equal(await page.locator('#sidebar [data-section="connection"] .draft-dot').count(), 1);
+  assert.equal(await page.locator('#sidebar [data-section="downloads"] .draft-dot').count(), 1);
+  await page.locator('#sidebar [data-section="downloads"]').click(); await page.locator('#settings-form').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#savebar-text').textContent(), '2 unsaved changes');
+  await page.locator('#settings-save').click();
+  await eventually(() => preview.state().values.max_connections === 11 && preview.state().values.duplicate_action === 3);
+  await eventually(async () => await page.evaluate(() => Object.keys(window.settingsDraft).length) === 0);
+  check('B7 per-section settings, row controls, paired limits, select words and cross-section save work');
+
+  await page.locator('#sidebar [data-section="queues"]').click(); await page.locator('#new-queue').waitFor({ state: 'visible' });
+  const firstQueue = page.locator('#queue-list .item').first();
+  assert.match(await firstQueue.textContent(), /1 downloads · 4 at a time/);
+  await firstQueue.getByRole('button', { name: 'Edit' }).click();
+  await page.locator('#queue-form').waitFor({ state: 'visible' });
+  assert.equal(await firstQueue.evaluate((n) => n.classList.contains('editing')), true);
+  assert.equal(await page.locator('#queue-members .item').count(), 1);
+  assert.equal(await page.locator('#queue-members .item .ft').count(), 1);
+  assert.equal(await page.locator('#queue-start').getAttribute('step'), '60');
+  await page.locator('#queue-member-search').fill('sample-debian');
+  await page.locator('#queue-member-options .item').first().waitFor({ state: 'visible' });
+  await page.locator('#queue-member-options .item button').first().click();
+  assert.equal(await page.locator('#queue-members .item').count(), 2);
+  await page.locator('#queue-cancel').click();
+  check('B8 queue rows, editor members with icons, add-search and minute time fields work');
+
+  await openLive();
+  liveAutoFull = false;
+  await page.route('**/api/v1/downloads', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'unavailable', code: 'unavailable' }) }));
+  liveRoutes.at(-1).close();
+  await page.locator('#offline-strip').waitFor({ state: 'visible', timeout: 6000 });
+  assert.match(await page.locator('#offline-text').textContent(), /^Can't reach the server\. Showing the list from \d\d:\d\d\.$/);
+  assert.equal(await page.locator('#tbody tr').count(), 5);
+  check('B9 a loaded list stays visible under the offline strip when later requests fail');
 
   assert.deepEqual(errors, [], 'no uncaught browser errors');
   console.log(`web: ${checks} checks passed; screenshots in target/web-shots`);

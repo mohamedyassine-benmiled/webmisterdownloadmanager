@@ -449,7 +449,11 @@
 #. remote control page (on a phone): button that picks a .torrent file on the phone
 	.torrent file	.torrent file
 #. web interface text in remote/web/settings.js
+	0: automatic	0: automatic
+#. web interface text in remote/web/settings.js
 	1 setting matches.	1 setting matches.
+#. web interface text in remote/web/settings.js
+	1 to 32, or up to 128 when allowed below.	1 to 32, or up to 128 when allowed below.
 #. web interface text in remote/web/settings.js
 	1 unsaved change	1 unsaved change
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
@@ -672,7 +676,7 @@
 #. text in phonebrowser.rs
 #. the phone's browser: the shield before the block lists are there
 	Ad blocking starts soon	Ad blocking starts soon
-#. text in batchphone.rs; text in phoneoptions.rs; text in remote.rs; text in the Customize toolbar window; web interface text in remote/web/index.html; web interface text in remote/web/core.js
+#. text in batchphone.rs; text in phoneoptions.rs; text in remote.rs; text in the Customize toolbar window; web interface text in remote/web/index.html; web interface text in remote/web/core.js; web interface text in remote/web/settings.js
 #. the phone's Batch download: its button while the pattern makes no file
 #. verb: a form's button that adds what it was filled with
 #. remote control page (on a phone): button: add the download
@@ -733,6 +737,8 @@
 	Add category	Add category
 #. web interface text in remote/web/add.js
 	Add download	Add download
+#. web interface text in remote/web/settings.js
+	Add downloads	Add downloads
 #. text in phonesystem.rs
 #. the phone's Help page: the answer to "How do I download at night?"
 	Add downloads with Download later, then in Queues open the queue and set its start time.	Add downloads with Download later, then in Queues open the queue and set its start time.
@@ -830,6 +836,9 @@
 #. text in phonetorrent.rs; text in the Add torrent window
 #. the trailing ... means it is still going on: keep it
 	Add trackers...	Add trackers...
+#. web interface text in remote/web/settings.js
+#. {name} = a file name (keep the braces as they are)
+	Add {name} to the queue	Add {name} to the queue
 #. text in playlistdlg.rs; text in playlistphone.rs
 #. asked before a playlist adds many downloads at once; {n} is how many
 #. {n} = a number (keep the braces as they are)
@@ -983,7 +992,7 @@
 	Allow alarms to start while closed	Allow alarms to start while closed
 #. web settings label in web.rs
 	Allow fallback to system DNS	Allow fallback to system DNS
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Allow incoming torrent connections	Allow incoming torrent connections
 #. text in netcheck.rs
 #. the network notice's steps (#2545) when no security program is known: {windows} = the steps for Windows' own firewall; {program} = MDM's program file
@@ -991,7 +1000,7 @@
 #. text in netcheck.rs
 #. the network notice's steps (#2545) on Linux and macOS when the firewall isn't known; {program} = MDM's program file
 	Allow MDM's outgoing connections ({program}) in this computer's firewall, or ask whoever set it up.	Allow MDM's outgoing connections ({program}) in this computer's firewall, or ask whoever set it up.
-#. text in settingsnames.rs; web settings label in web.rs
+#. text in settingsnames.rs; web settings label in web.rs; web interface text in remote/web/settings.js
 #. Import settings: Options → Connection: the number of connections may go above 32
 	Allow more than 32 connections	Allow more than 32 connections
 #. text in the Options window; text in phoneoptions.rs
@@ -1013,7 +1022,7 @@
 	Allowed certificates	Allowed certificates
 #. text in errors.rs
 	already being downloaded: {path}	already being downloaded: {path}
-#. web interface text in remote/web/list.js; web interface text in remote/web/window.js
+#. web interface text in remote/web/list.js
 	Already finished	Already finished
 #. text in the Add torrent window
 #. Add torrent: the title in the empty list of files when the torrent is already in the download list
@@ -1046,6 +1055,8 @@
 #. text in the settings
 #. Options → General → Keys: the Alt key (Option on a Mac), held while clicking a link to leave its download to the browser
 	Alt	Alt
+#. web interface text in remote/web/settings.js
+	Always	Always
 #. text in requestedit.rs
 #. Site rule: check box; on, MDM connects the way a browser does from the first request to these sites, instead of only after a site turned it away ("this site lets only browsers through")
 	Always connect the way a browser does	Always connect the way a browser does
@@ -1284,14 +1295,14 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Azerbaijan	Azerbaijan
-#. text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in setup.rs; web interface text in remote/web/overlays.js
+#. text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in setup.rs; web interface text in remote/web/overlays.js; web interface text in remote/web/window.js
 #. the phone's browser: a button, back to the page before
 #. button of the first start's setup window: the step before
 	Back	Back
 #. web interface text in remote/web/core.js
 	Back to downloads	Back to downloads
 #. web interface text in remote/web/settings.js
-	Background progress updates do not extend the session. Sessions also expire after 24 hours.	Background progress updates do not extend the session. Sessions also expire after 24 hours.
+	Background updates do not extend the session. Sessions also end after 24 hours.	Background updates do not extend the session. Sessions also end after 24 hours.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Bahamas	Bahamas
@@ -1299,9 +1310,9 @@
 #. a country's name (where a download's server is)
 	Bahrain	Bahrain
 #. web interface text in remote/web/settings.js
-	Ban client after consecutive failures	Ban client after consecutive failures
+	Ban a client after consecutive failures	Ban a client after consecutive failures
 #. web interface text in remote/web/settings.js
-	Ban duration (seconds)	Ban duration (seconds)
+	Ban duration	Ban duration
 #. text in the Add torrent window
 #. Banned peers: under the box; a peer banned from a torrent's Peers tab lands in this list
 	Ban this peer in a torrent's Peers tab adds one. A line taken away is lifted when no torrent is running.	Ban this peer in a torrent's Peers tab adds one. A line taken away is lifted when no torrent is running.
@@ -1352,7 +1363,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Bhutan	Bhutan
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Bind to network adapter	Bind to network adapter
 #. text in cnl.rs
 #. button in the Click'n'Load window: refuse this site's links (remembered)
@@ -1421,8 +1432,6 @@
 #. text in setup.rs
 #. a step of the first start's setup window: the extension that hands the browser's downloads to MDM
 	Browser extension	Browser extension
-#. web interface text in remote/web/settings.js
-	Browser extensions and devices	Browser extensions and devices
 #. text in extension.rs
 	Browser integration isn't set up on this computer, so no browser can reach Mister Download Manager yet.	Browser integration isn't set up on this computer, so no browser can reach Mister Download Manager yet.
 #. text in settingsnames.rs
@@ -1479,10 +1488,6 @@
 	By kind	By kind
 #. message or event log entry in the main window
 	by Link grabber	by Link grabber
-#. web interface text in remote/web/settings.js
-	Bypass authentication for clients in whitelisted IP subnets	Bypass authentication for clients in whitelisted IP subnets
-#. web interface text in remote/web/settings.js
-	Bypass authentication for clients on localhost	Bypass authentication for clients on localhost
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Cabo Verde	Cabo Verde
@@ -1529,11 +1534,13 @@
 	Cannot read the file: {error}	Cannot read the file: {error}
 #. text in errors.rs
 	cannot resume: {detail}	cannot resume: {detail}
+#. web interface text in remote/web/settings.js
+	Capture	Capture
 #. group box title in the Options window; text in the Options window; text in settingsnames.rs
 	Capture downloads from the following browsers:	Capture downloads from the following browsers:
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Capture types normally opened in the browser	Capture types normally opened in the browser
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Captured file extensions	Captured file extensions
 #. text in extension.rs
 #. the headline of the window that offers the browser extension
@@ -1895,8 +1902,6 @@
 #. text in the download list (sizes, speeds, status)
 #. category name: compressed archives (zip, rar, 7z)
 	Compressed	Compressed
-#. web interface text in remote/web/settings.js
-	Concurrent downloads	Concurrent downloads
 #. text in the Options window
 #. Options → DNS settings: NextDNS's own configuration ID (optional)
 	Configuration ID:	Configuration ID:
@@ -1955,7 +1960,7 @@
 #. text in phonebrowser.rs
 #. the phone's browser: the security indicator: the page came over HTTPS
 	Connection is secure	Connection is secure
-#. web interface text in remote/web/api.js; web interface text in remote/web/core.js
+#. web interface text in remote/web/core.js
 	Connection lost. Showing the last snapshot; changes may not have reached the server.	Connection lost. Showing the last snapshot; changes may not have reached the server.
 #. text in a download's Properties window
 #. window title: a download's own request settings (User-Agent, headers, connections, proxy), from File Properties → Connection...
@@ -1970,7 +1975,7 @@
 #. File Properties button: opens the download's own request settings (User-Agent, headers, connections, proxy)
 #. the trailing ... means it is still going on: keep it
 	Connection...	Connection...
-#. text in the Options window; web interface text in remote/web/core.js; web interface text in remote/web/window.js
+#. text in the Options window; web interface text in remote/web/core.js; web interface text in remote/web/settings.js; web interface text in remote/web/window.js
 #. Site rules: column title: the number of connections (empty: the default)
 	Connections	Connections
 #. page title in the Options window
@@ -2092,8 +2097,6 @@
 #. a video's or gallery's log: MDM couldn't look for a newer yt-dlp (or gallery-dl); {name} = its name, {error} = why
 #. {name} = a file name; {error} = an error message (keep the braces as they are)
 	Couldn't look for a newer {name}: {error}	Couldn't look for a newer {name}: {error}
-#. web interface text in remote/web/api.js
-	Couldn't refresh the list: {reason}	Couldn't refresh the list: {reason}
 #. text in archtest.rs
 #. in a download's log: {name} is the archive's file name, {why} the reason it wasn't tested (as after "Couldn't extract {name}: ")
 #. {name} = a file name (keep the braces as they are)
@@ -2141,9 +2144,7 @@
 	Curaçao	Curaçao
 #. web interface text in remote/web/index.html; web interface text in remote/web/settings.js
 	Current password	Current password
-#. web interface text in remote/web/settings.js
-	Current password to confirm changes	Current password to confirm changes
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Custom DNS server addresses	Custom DNS server addresses
 #. text in the Options window
 	Customize "Download progress" dialog	Customize "Download progress" dialog
@@ -2343,6 +2344,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Djibouti	Djibouti
+#. web interface text in remote/web/settings.js
+	DNS	DNS
+#. web interface text in remote/web/settings.js
+	DNS mode	DNS mode
 #. web settings label in web.rs
 	DNS mode (0: system, 1: plain, 2: TLS, 3: HTTPS)	DNS mode (0: system, 1: plain, 2: TLS, 3: HTTPS)
 #. text in the settings; text in settingsnames.rs
@@ -2353,7 +2358,7 @@
 #. text in the settings; text in settingsnames.rs
 #. a way of asking a DNS, in its name in messages: "Cloudflare (DNS over TLS)"
 	DNS over TLS	DNS over TLS
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	DNS provider ID	DNS provider ID
 #. text in settingsnames.rs
 #. Import settings: Options → Connection → DNS settings: the DNS servers' addresses typed
@@ -2364,9 +2369,9 @@
 #. window title in the Options window; text in settingsnames.rs
 #. window title: the settings of the DNS chosen in Options → Connection
 	DNS settings	DNS settings
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	DNS TLS server name	DNS TLS server name
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	DNS-over-HTTPS URL	DNS-over-HTTPS URL
 #. text in the Options window; text in phoneoptions.rs
 	DNS:	DNS:
@@ -2626,7 +2631,7 @@
 #. text in the Scheduler window
 #. Scheduler → Files in the queue: in the empty list, under its title
 	Downloads added to this queue show here.	Downloads added to this queue show here.
-#. text in phonesystem.rs
+#. text in phonesystem.rs; web interface text in remote/web/settings.js
 #. the phone's queue page: how many of its downloads run at the same time
 	Downloads at the same time	Downloads at the same time
 #. window title in a dialog box; text in a dialog box
@@ -2687,6 +2692,8 @@
 #. text in a dialog box; web interface text in remote/web/index.html
 #. window title: the question asked when an address added is already in the list of downloads
 	Duplicate download link	Duplicate download link
+#. web interface text in remote/web/settings.js
+	Duplicate URL policy	Duplicate URL policy
 #. web settings label in web.rs
 	Duplicate URL policy (0: numbered copy, 1: numbered copy, 2: overwrite, 3: reuse)	Duplicate URL policy (0: numbered copy, 1: numbered copy, 2: overwrite, 3: reuse)
 #. text in the Options window
@@ -2749,13 +2756,13 @@
 #. a download's Connection settings on a phone, the connections dialog's label: left empty, Options' number applies
 #. {n} = a number (keep the braces as they are)
 	empty: {n}, as in Options	empty: {n}, as in Options
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Enable DHT	Enable DHT
 #. web settings label in web.rs
 	Enable global speed limit	Enable global speed limit
 #. web settings label in web.rs
 	Enable global torrent upload limit	Enable global torrent upload limit
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Enable local peer discovery	Enable local peer discovery
 #. web settings label in web.rs
 	Enable per-download speed limit	Enable per-download speed limit
@@ -2944,7 +2951,7 @@
 #. checkbox in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 #. Options → Archives check box (a Link grabber package has its own "Extract when done")
 	Extract archives when their download completes	Extract archives when their download completes
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Extract completed archives automatically	Extract completed archives automatically
 #. text in the Options window
 #. Options → Archives check box, greyed: HatchZip (a program's name, hatchzip.dev its site) isn't installed
@@ -2955,6 +2962,8 @@
 #. text in the Link grabber window; text in grabberphone.rs
 #. Link grabber check box: extract the package's archives once they are downloaded
 	Extract when done	Extract when done
+#. web interface text in remote/web/settings.js
+	Extracting completed archives.	Extracting completed archives.
 #. text in extracting archives (a download's log, the Archive password window)
 #. the trailing ... means it is still going on: keep it
 	Extracting the archive...	Extracting the archive...
@@ -2962,6 +2971,10 @@
 #. a download's status: its archive is being extracted (#37)
 #. the trailing ... means it is still going on: keep it
 	Extracting...	Extracting...
+#. web interface text in remote/web/settings.js
+	Extraction	Extraction
+#. web interface text in remote/web/settings.js
+	Extraction subfolder	Extraction subfolder
 #. web settings label in web.rs
 	Extraction subfolder (0: smart, 1: always, 2: never)	Extraction subfolder (0: smart, 1: always, 2: never)
 #. text in phone.rs
@@ -2977,6 +2990,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Falkland Islands	Falkland Islands
+#. web interface text in remote/web/settings.js
+	Fall back to system DNS	Fall back to system DNS
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (over 150 ms)
 	far	far
@@ -3021,12 +3036,14 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Fiji	Fiji
-#. text in a download's Properties window
+#. text in a download's Properties window; web interface text in remote/web/window.js
 #. noun: a file of no known type
 	File	File
 #. text in a dialog box
 #. window title: the question asked when the name typed in Download File Info's Save As is a file already there
 	File already exists	File already exists
+#. web interface text in remote/web/settings.js
+	File dates, duplicate links and transfer limits.	File dates, duplicate links and transfer limits.
 #. web interface text in remote/web/settings.js
 	File extensions	File extensions
 #. text in the download list
@@ -3064,7 +3081,7 @@
 #. text in preview.rs
 #. label in the preview pane: whether the downloaded file is still where it was saved
 	File:	File:
-#. text in batchphone.rs; text in filetreeview.rs; text in phonefiletree.rs; text in phonetorrent.rs; text in a download's progress window; text in stats.rs; text in torrentphone.rs; web interface text in remote/web/core.js
+#. text in batchphone.rs; text in filetreeview.rs; text in phonefiletree.rs; text in phonetorrent.rs; text in a download's progress window; text in stats.rs; text in torrentphone.rs; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 #. the phone's Batch download: the heading over the files the pattern makes
 #. tab title: the torrent's files
 #. Statistics window: a kind of download: an ordinary file from a web address
@@ -3551,7 +3568,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Hong Kong	Hong Kong
-#. text in phoneoptions.rs
+#. text in phoneoptions.rs; web interface text in remote/web/settings.js
 #. a unit after a number of hours
 	hours	hours
 #. text in phonesystem.rs
@@ -3563,6 +3580,8 @@
 #. text in phonesystem.rs
 #. the phone's Help page: a question
 	How do I download from another app?	How do I download from another app?
+#. web interface text in remote/web/settings.js
+	How the server connects when it downloads.	How the server connects when it downloads.
 #. text in extension.rs
 #. button in the browser extension's window, on Safari's row: open the steps that turn the extension on
 	How to Add	How to Add
@@ -3584,17 +3603,21 @@
 	How to install one	How to install one
 #. checkbox in the Options window
 	http	http
+#. web interface text in remote/web/settings.js
+	HTTPS	HTTPS
 #. checkbox in the Options window
 	https	https
 #. web interface text in remote/web/add.js
 	https://..., magnet:..., or a torrent file	https://..., magnet:..., or a torrent file
+#. web interface text in remote/web/settings.js
+	hundredths	hundredths
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Hungary	Hungary
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	I download with Mister Download Manager: fast, free, and it looks like the download manager you already know. {link}	I download with Mister Download Manager: fast, free, and it looks like the download manager you already know. {link}
 #. web interface text in remote/web/settings.js
-	I understand that a /0 rule trusts every address in that address family.	I understand that a /0 rule trusts every address in that address family.
+	I understand that a /0 rule trusts every address in that address family	I understand that a /0 rule trusts every address in that address family
 #. web interface text in remote/web/index.html
 	I understand that nonmatching data at these paths may be replaced.	I understand that nonmatching data at these paths may be replaced.
 #. text in countries.rs
@@ -3619,7 +3642,7 @@
 	If you use a proxy, set it in Options → {proxy}. Or download {name} yourself and choose it in {helpers} → {other}.	If you use a proxy, set it in Options → {proxy}. Or download {name} yourself and choose it in {helpers} → {other}.
 #. checkbox in the Options window; text in settingsnames.rs
 	Ignore file modification time changes when resuming a download	Ignore file modification time changes when resuming a download
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Ignore modification time when resuming	Ignore modification time when resuming
 #. message or event log entry in the main window; text in listbackup.rs; text in the Options window; text in partpack.rs
 #. button of the Import download list window: adds the file's downloads to the list
@@ -3764,7 +3787,7 @@
 #. Options → DNS over HTTPS: label before the server's IP addresses, which may be left empty
 	IP addresses (optional):	IP addresses (optional):
 #. web interface text in remote/web/settings.js
-	IP/subnet whitelist	IP/subnet whitelist
+	IP and subnet list	IP and subnet list
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Iran	Iran
@@ -3965,7 +3988,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Kazakhstan	Kazakhstan
-#. text in phonesettings.rs
+#. web interface text in remote/web/settings.js
+	KB	KB
+#. text in phonesettings.rs; web interface text in remote/web/settings.js
 #. the phone's unit of a speed, kilobytes a second (the app writes speeds so everywhere)
 	KB/s	KB/s
 #. text in a dialog box; text in a download's progress window; text in the Add torrent window
@@ -3982,7 +4007,7 @@
 #. text in the Options window; text in settingsnames.rs
 #. checkbox: closing keeps MDM running, in the notification area when available or else the taskbar, instead of quitting
 	Keep running when closing the window	Keep running when closing the window
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Keep seeding completed torrents	Keep seeding completed torrents
 #. text in phonesettings.rs; text in settingsnames.rs; checkbox in the Add torrent window
 	Keep sharing torrents after they finish	Keep sharing torrents after they finish
@@ -4083,6 +4108,8 @@
 	Launch Mister Download Manager on startup	Launch Mister Download Manager on startup
 #. text in phonesettings.rs; text in settingsnames.rs
 	Layout direction	Layout direction
+#. web interface text in remote/web/settings.js
+	Leave empty to use the default.	Leave empty to use the default.
 #. text in settingsnames.rs; checkbox in the Add torrent window
 #. Torrent settings: MDM doesn't take magnet links (from the browser or the system); another torrent program gets them
 	Leave magnet links to another program	Leave magnet links to another program
@@ -4136,6 +4163,8 @@
 	Light	Light
 #. checkbox in a dialog box
 	Limit all downloads together to	Limit all downloads together to
+#. web interface text in remote/web/settings.js
+	Limit each download	Limit each download
 #. text in settingsnames.rs
 #. Import settings: Speed Limiter: one limit for all downloads together, on or off
 	Limit for all downloads together	Limit for all downloads together
@@ -4145,6 +4174,12 @@
 #. text in phonesettings.rs
 #. the phone's Settings → Connection → Speed limiter: the switch that turns the limit below on
 	Limit the download speed	Limit the download speed
+#. web interface text in remote/web/settings.js
+	Limit the total speed	Limit the total speed
+#. web interface text in remote/web/settings.js
+	Limit the transfer quota	Limit the transfer quota
+#. web interface text in remote/web/settings.js
+	Limit upload speed	Limit upload speed
 #. text in phonesettings.rs; text in a download's progress window; text in settingsnames.rs
 #. the phone's Settings → Torrents: a switch; the upload limit is under it
 #. a torrent's progress window, Speed Limiter tab: a limit for what this torrent sends to others
@@ -4331,15 +4366,19 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Malta	Malta
+#. web interface text in remote/web/settings.js
+	Manual	Manual
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 	Manual proxy/socks configuration	Manual proxy/socks configuration
 #. text in the Add torrent window
 #. Torrent settings: the hover text of "Connect over uTP too (UDP)"
 	Many peers take only uTP. Without it, MDM can't reach them.	Many peers take only uTP. Without it, MDM can't reach them.
+#. web interface text in remote/web/settings.js
+	Many servers block clients that open too many.	Many servers block clients that open too many.
 #. text in phonesettings.rs; checkbox in the Add torrent window
 #. Torrent settings: ask the router (UPnP) to forward the port
 	Map the port on the router (UPnP)	Map the port on the router (UPnP)
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Map torrent port with UPnP	Map torrent port with UPnP
 #. text in the Scheduler window
 	March	March
@@ -4369,7 +4408,7 @@
 #. text in phonefiletree.rs
 #. a torrent file's download priority: its pieces are downloaded before all others
 	Maximum	Maximum
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Maximum connections per download	Maximum connections per download
 #. text in a dialog box
 #. {kb} is an input box (kilobytes per second), drawn where it stands in the translation
@@ -4385,6 +4424,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Mayotte	Mayotte
+#. web interface text in remote/web/settings.js
+	MB	MB
 #. text in the Options window
 #. Options → Remote → Pair a device: the remote control isn't listening (no network, port taken): the Remote page says why
 	MDM can't be reached on the network now: Options → Remote says why.	MDM can't be reached on the network now: Options → Remote says why.
@@ -4593,9 +4634,11 @@
 	Minimize to the notification area	Minimize to the notification area
 #. text in the Options window
 	Minimized, the window waits on the taskbar and doesn't take the focus.	Minimized, the window waits on the taskbar and doesn't take the focus.
+#. web interface text in remote/web/settings.js
+	Minimum captured file size	Minimum captured file size
 #. web settings label in web.rs
 	Minimum captured file size (KB)	Minimum captured file size (KB)
-#. text in phonesettings.rs; text in rssdlg.rs; text in sharelimits.rs; text in the Add torrent window
+#. text in phonesettings.rs; text in rssdlg.rs; text in sharelimits.rs; text in the Add torrent window; web interface text in remote/web/settings.js
 #. RSS feeds window: the unit after the minutes box
 #. Torrent settings: the unit after the minutes box
 	minutes	minutes
@@ -4856,6 +4899,10 @@
 #. text in phoneoptions.rs
 #. the phone's forms: a field that must be filled in
 	Needed	Needed
+#. web interface text in remote/web/settings.js
+	Needed behind most routers.	Needed behind most routers.
+#. web interface text in remote/web/settings.js
+	Needed to save changes in this section.	Needed to save changes in this section.
 #. text in the Link grabber window
 #. Link grabber, a link's status: the server wants a login (401, 403)
 	Needs a login	Needs a login
@@ -4871,7 +4918,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Netherlands	Netherlands
-#. text in phoneoptions.rs
+#. text in phoneoptions.rs; web interface text in remote/web/settings.js
 #. the phone's Settings → Connection: the section of the User-Agent, the DNS, the proxy, the sites' logins and rules, the accounts
 	Network	Network
 #. text in settingsnames.rs
@@ -4884,6 +4931,8 @@
 #. text in settingsio.rs
 #. Import settings: the new value names a folder on another computer (\\\\server\\share); it isn't looked at before Apply, as looking would reach that computer. {path} is the first one
 	Network path, not checked: {path}	Network path, not checked: {path}
+#. web interface text in remote/web/settings.js
+	Never	Never
 #. text in the Add torrent window
 #. Own trackers: under the box
 	Never added to private torrents. Existing torrents stay as they are.	Never added to private torrents. Existing torrents stay as they are.
@@ -5048,6 +5097,8 @@
 #. text in remote.rs; web interface text in remote/web/core.js
 #. remote control page (on a phone): the list shown is empty
 	No downloads here.	No downloads here.
+#. web interface text in remote/web/settings.js
+	No downloads in this queue.	No downloads in this queue.
 #. text in phonesystem.rs
 #. the phone's queue page: the queue holds no download
 	No downloads in this queue. In Add link, tap Download later and choose this queue.	No downloads in this queue. In Add link, tap Download later and choose this queue.
@@ -5057,6 +5108,8 @@
 #. text in phone.rs
 #. the phone's list while searching finds nothing; {query} = what was typed
 	No downloads match “{query}”	No downloads match “{query}”
+#. web interface text in remote/web/settings.js
+	No downloads to add.	No downloads to add.
 #. message or event log entry in the main window; text in phone.rs
 #. title in the empty download list when there are no downloads at all
 	No downloads yet	No downloads yet
@@ -5190,7 +5243,7 @@
 #. text in helpers.rs
 #. helper name and what it does (Node.js and YouTube are names)
 	Node.js: unlocks YouTube's qualities	Node.js: unlocks YouTube's qualities
-#. text in the Options window; text in phone.rs; text in settingsnames.rs; text in the Add torrent window; text in torrentphone.rs; text in the Download video window
+#. text in the Options window; text in phone.rs; text in settingsnames.rs; text in the Add torrent window; text in torrentphone.rs; text in the Download video window; web interface text in remote/web/settings.js
 #. the phone's Home page: no queue has a start time set
 #. the phone's Home page: nothing is uploading (a speed's place)
 #. Import settings: no watched folder
@@ -5403,7 +5456,7 @@
 	Notifications are off. You won't see how downloads go, and Android may stop them when you leave the app.	Notifications are off. You won't see how downloads go, and Android may stop them when you leave the app.
 #. text in the Scheduler window
 	November	November
-#. text in the Options window
+#. text in the Options window; web interface text in remote/web/add.js
 #. column title: Import settings: the setting's value now
 	Now	Now
 #. text in phonesettings.rs
@@ -5420,6 +5473,8 @@
 	Number of connections:	Number of connections:
 #. checkbox in the Scheduler window
 	Number of retries for each file if downloading failed :	Number of retries for each file if downloading failed :
+#. web interface text in remote/web/settings.js
+	Numbered copy	Numbered copy
 #. option (radio button) in the Batch download window; text in batchphone.rs
 #. the * in the address runs through numbers
 	Numbers	Numbers
@@ -5434,8 +5489,6 @@
 #. text in the Add torrent window
 #. Torrent settings → Encryption: never encrypt connections to peers
 	Off (plain connections only)	Off (plain connections only)
-#. web interface text in remote/web/settings.js
-	Off by default. Other local users and programs will also be trusted. Reverse-proxy traffic is not direct localhost traffic.	Off by default. Other local users and programs will also be trusted. Reverse-proxy traffic is not direct localhost traffic.
 #. tooltip (why a control is greyed) in the Add torrent window
 #. why "Connect over uTP too" is greyed in Torrent settings: the proxy is on
 	Off with the proxy: uTP goes over UDP, which a SOCKS5 proxy doesn't carry	Off with the proxy: uTP goes over UDP, which a SOCKS5 proxy doesn't carry
@@ -5532,7 +5585,7 @@
 #. Import settings: Options → Save to's choice to save every download in General's folder
 	One folder for every download	One folder for every download
 #. web interface text in remote/web/settings.js
-	One IPv4/IPv6 address or CIDR per line. An empty list trusts nobody.	One IPv4/IPv6 address or CIDR per line. An empty list trusts nobody.
+	One IPv4 or IPv6 address or CIDR per line. An empty list trusts nobody.	One IPv4 or IPv6 address or CIDR per line. An empty list trusts nobody.
 #. text in the Options window
 #. Archive passwords window: how the list is used
 	One password per line, tried in this order on an encrypted archive before MDM asks. The one that fits moves to the top.	One password per line, tried in this order on an encrypted archive before MDM asks. The one that fits moves to the top.
@@ -5580,7 +5633,7 @@
 #. the phone's Settings → Link grabber: only a folder's files of these types are taken (ISO ZIP); every type when empty
 	Only these file types	Only these file types
 #. web interface text in remote/web/settings.js
-	Only these proxies may supply X-Forwarded-For. They must overwrite incoming client headers. Leave empty when connecting directly.	Only these proxies may supply X-Forwarded-For. They must overwrite incoming client headers. Leave empty when connecting directly.
+	Only these may tell the server the client's real address.	Only these may tell the server the client's real address.
 #. web interface text in remote/web/app.js
 	Only torrent files can be dropped	Only torrent files can be dropped
 #. checkbox in a dialog box; text in settingsnames.rs
@@ -5710,8 +5763,6 @@
 #. text in a dialog box
 #. the phone's duplicate-link sheet: under "Use the one in the list"
 	Opens it if it's finished, resumes it if not	Opens it if it's finished, resumes it if not
-#. web interface text in remote/web/settings.js
-	Option	Option
 #. message or event log entry in the main window; text in the tray icon's menu; text in videophone.rs
 #. plural noun: opens the Options window (settings)
 	Options	Options
@@ -5739,6 +5790,8 @@
 #. text in a download's Properties window
 #. a download's Connection settings on a phone: the label of the box of its mirrors, other addresses of the same file
 	Other addresses of the same file, separated by spaces	Other addresses of the same file, separated by spaces
+#. web interface text in remote/web/settings.js
+	Other local users and programs will also be trusted. Reverse-proxy traffic is not direct local traffic.	Other local users and programs will also be trusted. Reverse-proxy traffic is not direct local traffic.
 #. text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window; text in settingsnames.rs
 #. the phone's Settings → Torrents: a row; the number of other seeds (peers that have the whole torrent) at which sharing stops
 #. a torrent's General tab: how many others have the whole torrent and share it (seeds), as the trackers and peers report
@@ -5749,6 +5802,8 @@
 #. text in the Options window
 #. Options → Downloads → Edit...: several download windows open over each other, each a small step further down and to the side, like a fan of cards, so that every title bar can be seen
 	Over each other, a step apart	Over each other, a step apart
+#. web interface text in remote/web/settings.js
+	Overwrite	Overwrite
 #. text in the Add torrent window
 #. Own trackers window title
 	Own trackers	Own trackers
@@ -5758,6 +5813,8 @@
 	Own trackers...	Own trackers...
 #. web interface text in remote/web/window.js
 	Owner login required	Owner login required
+#. web interface text in remote/web/settings.js
+	PAC	PAC
 #. text in the Link grabber window; text in grabberphone.rs
 #. Link grabber: the box that edits the selected package
 	Package	Package
@@ -5822,7 +5879,7 @@
 #. text in filematch.rs
 #. tooltip of the search box over a torrent's files; keep the examples (*.srt, *.mkv *.mp4, Season 1/*.srt, !*sample*, /e0[1-5]/) exactly as they are
 	Part of a name or folder; patterns: *.srt, *.mkv *.mp4 (any of them), Season 1/*.srt (in that folder); !*sample* leaves out; /e0[1-5]/ is a regular expression.	Part of a name or folder; patterns: *.srt, *.mkv *.mp4 (any of them), Season 1/*.srt (in that folder); !*sample* leaves out; /e0[1-5]/ is a regular expression.
-#. text in the Batch download window; text in batchphone.rs; text in a dialog box; label in the Options window; text in the Options window; text in phonedl.rs; text in phoneoptions.rs; text in a download's Properties window; web interface text in remote/web/index.html
+#. text in the Batch download window; text in batchphone.rs; text in a dialog box; label in the Options window; text in the Options window; text in phonedl.rs; text in phoneoptions.rs; text in a download's Properties window; web interface text in remote/web/index.html; web interface text in remote/web/settings.js
 	Password	Password
 #. text in the Link grabber window; text in the Options window; text in phoneoptions.rs; text in requestedit.rs
 #. Link grabber: the package's archives' password (a label before its box)
@@ -5903,6 +5960,8 @@
 	Peak 	Peak 
 #. web interface text in remote/web/window.js
 	Peer and piece information appears while the torrent session is available.	Peer and piece information appears while the torrent session is available.
+#. web interface text in remote/web/settings.js
+	Peer connections and seeding.	Peer connections and seeding.
 #. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window; web interface text in remote/web/core.js
 #. tab title: the other computers sharing the torrent
 #. Torrent settings: tab title: finding peers, encryption, blocked and banned peers
@@ -5939,6 +5998,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Pitcairn	Pitcairn
+#. web interface text in remote/web/settings.js
+	Plain	Plain
 #. text in settingsnames.rs
 #. Import settings: DNS settings: ordinary DNS, neither over TLS nor over HTTPS
 	Plain DNS	Plain DNS
@@ -5984,7 +6045,7 @@
 #. text in debrid.rs
 #. Options → Accounts: a debrid account's state; {days} the days of premium left
 	premium, {days} days left	premium, {days} days left
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Preserve the server file date	Preserve the server file date
 #. text in the Options window
 #. Options → General: shown inside the shortcut recorder box while waiting for the user to press a 2-key or 3-key shortcut (#558)
@@ -6050,7 +6111,7 @@
 	Properties...	Properties...
 #. text in a download's progress window
 	Property	Property
-#. text in the Options window; text in settingsnames.rs
+#. text in the Options window; text in settingsnames.rs; web interface text in remote/web/settings.js
 #. Site rules: column title: the rule's proxy (empty: the one in Options → Proxy / Socks; "No proxy"; or its address)
 	Proxy	Proxy
 #. text in errors.rs; text in the Options window; text in phoneoptions.rs; text in phonesettings.rs
@@ -6075,11 +6136,13 @@
 #. text in settingsnames.rs
 #. Import settings: Options → Proxy / Socks: the proxy taken from the browser's settings
 	Proxy from the browser	Proxy from the browser
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Proxy host	Proxy host
+#. web interface text in remote/web/settings.js
+	Proxy mode	Proxy mode
 #. web settings label in web.rs
 	Proxy mode (0: none, 1: system, 2: PAC, 3: manual)	Proxy mode (0: none, 1: system, 2: PAC, 3: manual)
-#. text in settingsnames.rs; web settings label in web.rs
+#. text in settingsnames.rs; web settings label in web.rs; web interface text in remote/web/settings.js
 #. Import settings: Options → Proxy / Socks: the proxy server's port
 	Proxy port	Proxy port
 #. text in phoneoptions.rs
@@ -6090,6 +6153,8 @@
 	proxy server	proxy server
 #. label in the Options window; text in settingsnames.rs
 	Proxy server address	Proxy server address
+#. web interface text in remote/web/settings.js
+	Proxy servers and DNS lookup settings.	Proxy servers and DNS lookup settings.
 #. text in settingsnames.rs
 #. Import settings: Options → Proxy / Socks: HTTP, SOCKS4 or SOCKS5
 	Proxy type	Proxy type
@@ -6099,7 +6164,7 @@
 #. text in requestedit.rs
 #. Site rule: label before the proxy's user name (its login), under the proxy's address
 	Proxy user:	Proxy user:
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Proxy username	Proxy username
 #. text in a download's Properties window; text in requestedit.rs
 #. Site rule / a download's Connection settings: label before the proxy choice
@@ -6148,7 +6213,7 @@
 #. text in remote.rs; web interface text in remote/web/core.js
 #. remote control page (on a phone): a download's state: added, waiting to start
 	Queued	Queued
-#. item in the Categories tree in the main window; text in phone.rs; text in the Scheduler window; web interface text in remote/web/core.js
+#. item in the Categories tree in the main window; text in phone.rs; text in the Scheduler window; web interface text in remote/web/core.js; web interface text in remote/web/settings.js
 #. plural noun: the download queues
 	Queues	Queues
 #. web interface text in remote/web/settings.js
@@ -6162,6 +6227,8 @@
 #. text in helpers.rs
 #. Helpers, Windows 7: no JavaScript runtime yet; MDM's yt-dlp for Windows 7 brings QuickJS (a program's name) with it
 	QuickJS comes with MDM's yt-dlp for Windows 7	QuickJS comes with MDM's yt-dlp for Windows 7
+#. web interface text in remote/web/settings.js
+	Quota interval	Quota interval
 #. web settings label in web.rs
 	Quota interval (hours)	Quota interval (hours)
 #. web interface text in remote/web/core.js
@@ -6370,8 +6437,6 @@
 #. text in the Batch download window
 #. group box title: what the * in the address is replaced with (numbers or letters)
 	Replace asterisk to	Replace asterisk to
-#. web interface text in remote/web/window.js
-	Replace expired link	Replace expired link
 #. web interface text in remote/web/core.js
 	Replace link	Replace link
 #. text in phoneoptions.rs; text in phonesystem.rs
@@ -6389,6 +6454,8 @@
 #. text in requestedit.rs
 #. Site rule / a download's Connection settings: label above the box of request headers, one a line ("X-Token: abc")
 	Request headers, one a line (Name: value):	Request headers, one a line (Name: value):
+#. web interface text in remote/web/settings.js
+	Requests	Requests
 #. text in phonebrowser.rs
 #. the phone's browser: the shield's sheet: requests the page made; {n} = how many
 #. {n} = a number (keep the braces as they are)
@@ -6465,6 +6532,8 @@
 #. a connection's state: it failed and tries again, with the reason
 #. {error} = an error message (keep the braces as they are)
 	Retrying: {error}	Retrying: {error}
+#. web interface text in remote/web/settings.js
+	Reuse existing	Reuse existing
 #. web interface text in remote/web/api.js
 	Review existing files	Review existing files
 #. web interface text in remote/web/index.html; web interface text in remote/web/settings.js
@@ -6478,8 +6547,8 @@
 #. window title in rssdlg.rs
 	RSS feeds	RSS feeds
 #. web interface text in remote/web/settings.js
-	Run once on date (blank: recurring)	Run once on date (blank: recurring)
-#. web interface text in remote/web/list.js
+	Run once on date (blank: repeats)	Run once on date (blank: repeats)
+#. web interface text in remote/web/list.js; web interface text in remote/web/settings.js
 	Running	Running
 #. text in phonesystem.rs
 #. the phone's queue page: the queue runs, "Running · 2 downloading"
@@ -6563,8 +6632,6 @@
 #. text in a download's progress window
 #. label on the phone's download page: where the file is saved
 	Save as	Save as
-#. web interface text in remote/web/settings.js
-	Save authentication settings	Save authentication settings
 #. web interface text in remote/web/settings.js; web interface text in remote/web/window.js
 	Save changes	Save changes
 #. text in the Options window; text in phonesettings.rs
@@ -6596,7 +6663,7 @@
 	Save to:	Save to:
 #. web interface text in remote/web/window.js
 	Save torrent changes	Save torrent changes
-#. text in a download's progress window
+#. text in a download's progress window; web interface text in remote/web/settings.js
 #. status shown in green beside the Rename box once the new name is saved
 	Saved	Saved
 #. text in a dialog box; text in phonetorrent.rs; text in a download's progress window
@@ -6614,6 +6681,8 @@
 #. Options → Export / Import settings: Export to a file saved them; {file} is the file's name
 	Saved to {file}.	Saved to {file}.
 #. web interface text in remote/web/settings.js
+	Saving	Saving
+#. web interface text in remote/web/settings.js
 	Saving signs out all browser sessions. Extension tokens are managed separately.	Saving signs out all browser sessions. Extension tokens are managed separately.
 #. text in a download's progress window
 #. a live stream's status: stopped, and what was recorded being made into the video file kept
@@ -6628,7 +6697,7 @@
 #. noun: opens the Scheduler (the tool that starts queues on time)
 	Scheduler	Scheduler
 #. web interface text in remote/web/settings.js
-	Scheduler timezone: {timezone}. Times use the server clock.	Scheduler timezone: {timezone}. Times use the server clock.
+	Scheduler time zone: {timezone}. Times use the server clock.	Scheduler time zone: {timezone}. Times use the server clock.
 #. text in phoneoptions.rs
 #. the phone's Settings → Proxy / Socks: the automatic configuration script's address
 	Script address	Script address
@@ -6637,6 +6706,8 @@
 #. text in phone.rs; web interface text in remote/web/index.html; web interface text in remote/web/core.js
 #. the hint in the phone's search field
 	Search downloads	Search downloads
+#. web interface text in remote/web/settings.js
+	Search downloads to add	Search downloads to add
 #. text in phone.rs; text in phonebrowser.rs
 #. the phone's Settings → Browser: the site that searches what is typed in the address bar
 #. the phone's browser's settings: the search engine
@@ -6655,6 +6726,8 @@
 	Search:	Search:
 #. text in the Batch download window; text in batchphone.rs
 	Second file:	Second file:
+#. web interface text in remote/web/settings.js
+	seconds	seconds
 #. text in the Options window
 #. Options → Remote → aria2 RPC: label before the secret box (aria2's "RPC secret token")
 	Secret:	Secret:
@@ -6675,7 +6748,7 @@
 #. text in crashui.rs
 #. crash report window link: shows exactly the data an automatic crash report sends
 	See what's sent	See what's sent
-#. web interface text in remote/web/core.js
+#. web interface text in remote/web/core.js; web interface text in remote/web/settings.js
 	Seeding	Seeding
 #. web settings label in web.rs
 	Seeding ratio limit (hundredths)	Seeding ratio limit (hundredths)
@@ -6719,6 +6792,9 @@
 #. a torrent's files: a button that chooses every file the search shows
 #. the phone's torrent files: a button that chooses every file the search and the kind filter show
 	Select these	Select these
+#. web interface text in remote/web/window.js
+#. {name} = a file name (keep the braces as they are)
+	Select {name}	Select {name}
 #. web interface text in remote/web/core.js
 	selected	selected
 #. text in the Add torrent window
@@ -6796,8 +6872,6 @@
 	Service	Service
 #. text in the Options window; text in phoneoptions.rs
 	Service:	Service:
-#. web interface text in remote/web/settings.js
-	Session inactivity timeout (seconds)	Session inactivity timeout (seconds)
 #. text in phonekit.rs
 #. the phone's time picker (a part of a video): its button that sets the time picked
 	Set	Set
@@ -6876,6 +6950,8 @@
 #. text in phonesystem.rs
 #. the phone's Help page: the answer to "How do I download from another app?"
 	Share the link (or the page) and choose Mister Download Manager. Or copy it, open the app and tap Add link.	Share the link (or the page) and choose Mister Download Manager. Or copy it, open the app and tap Add link.
+#. web interface text in remote/web/settings.js
+	Shared by every download.	Shared by every download.
 #. text in phonetorrent.rs; text in a download's progress window
 #. a torrent's General tab: how long it has been shared once finished, in all
 	Shared for	Shared for
@@ -6992,6 +7068,9 @@
 	Show normally	Show normally
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Show or hide the preview pane	Show or hide the preview pane
+#. web interface text in remote/web/window.js
+#. {name} = a file name (keep the braces as they are)
+	Show or hide {name}	Show or hide {name}
 #. checkbox in the Options window; text in settingsnames.rs
 	Show queue selection panel on closing batch download dialogs	Show queue selection panel on closing batch download dialogs
 #. checkbox in the Options window; text in settingsnames.rs
@@ -7038,6 +7117,8 @@
 	Sign in with the owner password to manage these settings.	Sign in with the owner password to manage these settings.
 #. web interface text in remote/web/index.html; web interface text in remote/web/app.js
 	Sign out	Sign out
+#. web interface text in remote/web/settings.js
+	Sign out after inactivity	Sign out after inactivity
 #. web interface text in remote/web/settings.js
 	Sign-in	Sign-in
 #. text in the Options window
@@ -7123,7 +7204,7 @@
 #. text in settingsnames.rs
 #. Import settings: a category's sites (it takes files only from them)
 	Sites	Sites
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Sites excluded from capture	Sites excluded from capture
 #. text in the Options window
 #. tab title: user names and passwords for sites
@@ -7144,7 +7225,7 @@
 #. text in categories.rs
 #. label in the category window: the web sites a category takes files from
 	Sites:	Sites:
-#. text in filetreeview.rs; text in the Link grabber window; text in a download's progress window; text in the Scheduler window; web interface text in remote/web/core.js
+#. text in filetreeview.rs; text in the Link grabber window; text in a download's progress window; text in the Scheduler window; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 #. column title: file size
 #. column title: the file's size
 	Size	Size
@@ -7159,6 +7240,10 @@
 #. text in phonefiletree.rs
 #. a torrent file's download priority: not downloaded at all (as its checkbox unticked)
 	Skip	Skip
+#. web interface text in remote/web/settings.js
+	Skip sign-in for clients on this machine	Skip sign-in for clients on this machine
+#. web interface text in remote/web/settings.js
+	Skip sign-in for listed IP subnets	Skip sign-in for listed IP subnets
 #. web interface text in remote/web/index.html
 	Skip to content	Skip to content
 #. text in torrentfiles.rs
@@ -7185,6 +7270,8 @@
 #. text in phonedl.rs
 #. the phone's sort dialog: the smallest files at the top
 	Smallest first	Smallest first
+#. web interface text in remote/web/settings.js
+	Smart	Smart
 #. text in settingsnames.rs
 #. Import settings: View → Text: smooth text (On) or the classic sharp look (Off)
 	Smooth text	Smooth text
@@ -7287,6 +7374,8 @@
 #. text in the download list (sizes, speeds, status)
 #. the status bar and the tray icon's tip while both Speed Limiter limits are on: {one} is the most each download may take ("512 KB/sec"), {all} the most all of them together may take ("1024 KB/sec")
 	Speed Limiter: {one} per download, {all} for all	Speed Limiter: {one} per download, {all} for all
+#. web interface text in remote/web/settings.js
+	Speed limits	Speed limits
 #. web interface text in remote/web/app.js
 	Speed: download 	Speed: download 
 #. message or event log entry in the main window
@@ -7298,7 +7387,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Sri Lanka	Sri Lanka
-#. text in the Link grabber window; text in grabberphone.rs; text in phonesystem.rs; text in remote.rs; web interface text in remote/web/settings.js; web interface text in remote/web/window.js
+#. text in the Link grabber window; text in grabberphone.rs; text in phonesystem.rs; text in remote.rs; web interface text in remote/web/add.js; web interface text in remote/web/settings.js; web interface text in remote/web/window.js
 #. Link grabber button: download the ticked links now
 #. the phone's queue card: start the queue now
 #. remote control page (on a phone): button: start a download or a queue
@@ -7323,7 +7412,7 @@
 	Start downloads only the {files} picked in the ZIP ({size}), into {folder}	Start downloads only the {files} picked in the ZIP ({size}), into {folder}
 #. text in the tray icon's menu
 	Start main download queue	Start main download queue
-#. text in phonesystem.rs; text in remote.rs; web interface text in remote/web/add.js
+#. text in phonesystem.rs; text in remote.rs
 #. the phone's queue page: start the queue at once
 #. remote control page (on a phone): "When" choice: start the download at once
 	Start now	Start now
@@ -7472,8 +7561,12 @@
 	Stop once enough other seeds share it	Stop once enough other seeds share it
 #. web interface text in remote/web/core.js
 	Stop queue	Stop queue
+#. web interface text in remote/web/settings.js
+	Stop seeding after a time limit	Stop seeding after a time limit
 #. web settings label in web.rs
 	Stop seeding after time limit	Stop seeding after time limit
+#. web interface text in remote/web/settings.js
+	Stop seeding at a ratio limit	Stop seeding at a ratio limit
 #. web settings label in web.rs
 	Stop seeding at ratio limit	Stop seeding at ratio limit
 #. text in phonetorrent.rs; text in sharelimits.rs
@@ -7489,7 +7582,7 @@
 #. text in the Add torrent window
 #. Torrent settings, under "Keep sharing": or stop sharing a finished torrent once the number of other seeds (peers that have the whole torrent) reaches the number in the box after it
 	Stop sharing once other seeds reach	Stop sharing once other seeds reach
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Stop the torrent engine when idle	Stop the torrent engine when idle
 #. text in phonesettings.rs; text in settingsnames.rs; checkbox in the Add torrent window
 #. Torrent settings: stop listening when nothing needs the torrent engine
@@ -7600,7 +7693,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Syria	Syria
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/app.js; web interface text in remote/web/settings.js
 	System	System
 #. text in langpick.rs; text in phonesettings.rs
 #. the language list's first row: follow the system's language, whichever system it is
@@ -7623,9 +7716,14 @@
 #. text in grabberphone.rs
 #. the phone's Link grabber: takes the page or links typed in the box above
 	Take its links	Take its links
+#. web interface text in remote/web/settings.js
+	Take out	Take out
 #. text in the Options window; text in phonesettings.rs
 #. Options → Export / Import settings: above Export to a file... and Copy as text
 	Take these settings to another computer or phone: save them in a file, or copy them as text to paste in a message or a note.	Take these settings to another computer or phone: save them in a file, or copy them as text to paste in a message or a note.
+#. web interface text in remote/web/settings.js
+#. {name} = a file name (keep the braces as they are)
+	Take {name} out of the queue	Take {name} out of the queue
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Tanzania	Tanzania
@@ -8756,6 +8854,8 @@
 #. text in playlistdlg.rs
 #. a field of a playlist's file name template: the video's title
 	Title	Title
+#. web interface text in remote/web/settings.js
+	TLS	TLS
 #. text in videophone.rs
 #. the phone's Download video page, Only a part: where the part ends
 	To	To
@@ -8832,6 +8932,9 @@
 	Torrent downloads (magnet links and .torrent files)	Torrent downloads (magnet links and .torrent files)
 #. text in torrentphone.rs; web interface text in remote/web/add.js
 	Torrent file	Torrent file
+#. web interface text in remote/web/add.js
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+	Torrent file · {size} free on the server	Torrent file · {size} free on the server
 #. message or event log entry in the main window; text in phonedl.rs; text in a download's Properties window; text in the Add torrent window; window title in torrentfiles.rs; text in torrentfiles.rs; text in torrentphone.rs
 #. the kind of file the Open dialog lists
 #. title of the separate window listing a torrent's files
@@ -8840,6 +8943,8 @@
 	Torrent files could not be read.	Torrent files could not be read.
 #. web interface text in remote/web/window.js
 	Torrent info hash	Torrent info hash
+#. web interface text in remote/web/settings.js
+	Torrent listening port	Torrent listening port
 #. web settings label in web.rs
 	Torrent listening port (0: automatic)	Torrent listening port (0: automatic)
 #. web interface text in remote/web/api.js; web interface text in remote/web/window.js
@@ -8905,12 +9010,14 @@
 #. Add trackers: above the box; {name} is the torrent's name
 #. {name} = a file name (keep the braces as they are)
 	Trackers to add to {name}, one address a line:	Trackers to add to {name}, one address a line:
+#. web interface text in remote/web/settings.js
+	Transfer quota	Transfer quota
 #. web settings label in web.rs
 	Transfer quota (MB)	Transfer quota (MB)
 #. text in phone.rs; text in phonetorrent.rs; text in a download's progress window; web interface text in remote/web/core.js
 #. the phone's summary card: over the speed of every running download together
 	Transfer rate	Transfer rate
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Trash archives after extraction	Trash archives after extraction
 #. message or event log entry in the main window
 #. title of the notice shown as the user turns off MDM's icon in the notification area (system tray)
@@ -8924,7 +9031,7 @@
 #. web interface text in remote/web/settings.js
 	Trusted networks	Trusted networks
 #. web interface text in remote/web/settings.js
-	Trusted proxy IPs/CIDRs	Trusted proxy IPs/CIDRs
+	Trusted reverse proxies	Trusted reverse proxies
 #. text in android/selfupdate.rs; text in a dialog box; text in phonebrowser.rs; text in videophone.rs; web interface text in remote/web/index.html; web interface text in remote/web/core.js
 #. the phone's Add a link sheet: looks at the address again after it failed
 #. the phone's browser: a button, try loading the page again
@@ -8991,6 +9098,8 @@
 #. text in netcheck.rs
 #. the network notice's steps (#2545) when the proxy may break MDM's secure connections
 	Turn the proxy off once and try again, or ask whoever runs it to let MDM through.	Turn the proxy off once and try again, or ask whoever runs it to let MDM through.
+#. web interface text in remote/web/settings.js
+	Turn the speed limiter on at startup	Turn the speed limiter on at startup
 #. text in phonebrowser.rs
 #. the phone's browser's settings: under "Draw pages without the graphics chip"
 	Turn this on if pages stay black. Pages are slower, and videos inside a page show only in full screen.	Turn this on if pages stay black. Pages are slower, and videos inside a page show only in full screen.
@@ -9245,18 +9354,18 @@
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 	Use one * only	Use one * only
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Use passive FTP	Use passive FTP
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Use proxy for FTP	Use proxy for FTP
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Use proxy for HTTP	Use proxy for HTTP
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Use proxy for HTTPS	Use proxy for HTTPS
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 	Use proxy/socks from a browser's request if there are download errors /\nfor the downloads intercepted from the browser	Use proxy/socks from a browser's request if there are download errors /\nfor the downloads intercepted from the browser
-#. web settings label in web.rs
+#. web settings label in web.rs; web interface text in remote/web/settings.js
 	Use SOCKS5 proxy for torrents	Use SOCKS5 proxy for torrents
 #. checkbox in a download's progress window
 	Use Speed Limiter	Use Speed Limiter
@@ -9292,6 +9401,8 @@
 #. text in the Options window; text in phoneoptions.rs
 #. column title: the user name
 	User	User
+#. web interface text in remote/web/settings.js
+	User agent	User agent
 #. text in phonesystem.rs
 #. the phone's Help page: the section of the user guide's pages
 	User guide	User guide
@@ -9355,7 +9466,7 @@
 	Verify	Verify
 #. web interface text in remote/web/index.html
 	Verify and use existing files	Verify and use existing files
-#. window title in the Checksum window; text in the Checksum window; text in phonedl.rs; web interface text in remote/web/core.js; web interface text in remote/web/window.js
+#. window title in the Checksum window; text in the Checksum window; text in phonedl.rs; web interface text in remote/web/core.js
 	Verify checksum	Verify checksum
 #. text in the download list (sizes, speeds, status)
 #. a download's status while the finished file is checked against its checksum
@@ -9535,6 +9646,8 @@
 #. text in torrent downloads
 #. a torrent's Peers tab: a web seed (a web server with the torrent's files) MDM stopped using: it sent bad data or kept failing
 	Web seed, dropped	Web seed, dropped
+#. web interface text in remote/web/settings.js
+	Webmister/1.0	Webmister/1.0
 #. text in the Scheduler window
 	Wednesday	Wednesday
 #. text in phonesystem.rs
@@ -9558,6 +9671,8 @@
 #. text in batchphone.rs
 #. the phone's Batch download: the heading over what the * in the address becomes
 	What the * becomes	What the * becomes
+#. web interface text in remote/web/settings.js
+	What the browser extension captures.	What the browser extension captures.
 #. text in crashui.rs
 #. crash report window: label of the box where the user describes what they did
 	What were you doing when it happened? (optional)	What were you doing when it happened? (optional)
@@ -9572,7 +9687,7 @@
 	What you send and see here is encrypted on its way to and from this site.	What you send and see here is encrypted on its way to and from this site.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	What's new:	What's new:
-#. text in remote.rs; web interface text in remote/web/add.js
+#. text in remote.rs
 #. remote control page (on a phone): label of the choice: start the new download now, or let it wait in a queue
 	When	When
 #. text in phonesettings.rs
@@ -10213,6 +10328,9 @@
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
 	{n} (auto)	{n} (auto)
+#. web interface text in remote/web/settings.js
+#. {n} = a number (keep the braces as they are)
+	{n} at a time	{n} at a time
 #. text in phonebrowser.rs
 #. the phone's browser: the shield's count under it, "3 blocked"
 #. {n} = a number (keep the braces as they are)
@@ -10235,7 +10353,7 @@
 	{n} download removed	{n} download removed
 #. web interface text in remote/web/settings.js
 #. {n} = a number (keep the braces as they are)
-	{n} downloads · {concurrency} concurrent	{n} downloads · {concurrency} concurrent
+	{n} downloads	{n} downloads
 #. text in statswin.rs
 #. Statistics window: lines of the record that couldn't be read (cut short, edited); {n} is how many
 #. {n} = a number (keep the braces as they are)
@@ -12047,6 +12165,9 @@ toolbar	Stop All	Stop All
 toolbar	Stop Queue	Stop Queue
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
+unit	{n} B	{n} B
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
 unit	{n} GB	{n} GB
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
@@ -12056,6 +12177,9 @@ unit	{n} Gbit/s	{n} Gbit/s
 unit	{n} KB	{n} KB
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
+unit	{n} KB/s	{n} KB/s
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
 unit	{n} KB/sec	{n} KB/sec
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
@@ -12063,6 +12187,9 @@ unit	{n} Kbit/s	{n} Kbit/s
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 unit	{n} MB	{n} MB
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
+unit	{n} MB/s	{n} MB/s
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 unit	{n} MB/sec	{n} MB/sec

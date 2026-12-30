@@ -54,6 +54,7 @@ W.applySnapshot = function (next, info) {
     }
     if (partial) {
       W.state.loading = false;
+      W.state.lastGoodAt = Date.now();
       W.state.lastSnapshot = { speed: next.speed || 0, free: next.free };
       W.state.speedSamples.push(next.speed || 0);
       if (W.state.speedSamples.length > 60) W.state.speedSamples.shift();
@@ -74,6 +75,7 @@ W.applySnapshot = function (next, info) {
     }
   }
   W.state.loading = false;
+  W.state.lastGoodAt = Date.now();
   W.categories = (next.categories || []).map(function (c) { return { id: c.key, name: T(c.name), folder: c.folder || '', types: c.types || '', kind: categoryKind(c), custom_id: c.custom_id }; });
   W.queues = (next.queues || []).map(function (q) { return { id: q.name, name: T(q.name), running: !!q.running, concurrent: q.files_at_once || 1, ids: q.ids || [], schedule: q.schedule || {} }; });
   var itemById = new Map();
@@ -104,7 +106,9 @@ W.applySnapshot = function (next, info) {
 /* ---------- header ---------- */
 W.freeText = function () {
   var snap = W.state.lastSnapshot;
-  return snap && snap.free != null ? F('{size} free', { size: W.fmtSize(snap.free) }) : '';
+  if (!snap || snap.free == null) return '';
+  var shown = snap.free >= GB ? num(Math.floor(snap.free / GB)) + ' GB' : W.fmtSize(snap.free);
+  return F('{size} free', { size: shown });
 };
 W.updateHeader = function () {
   var snap = W.state.lastSnapshot || { speed: 0, free: null };

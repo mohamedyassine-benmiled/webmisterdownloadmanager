@@ -76,20 +76,28 @@ W.iconBtn = function (name, label, onclick) {
   return W.el('button', { type: 'button', class: 'icon-btn', 'aria-label': label, title: label, onclick: onclick }, W.icon(name, 'ic-16'));
 };
 
-/* ---------- formatting via the crate's translation catalog ---------- */
+/* ---------- formatting: mock-up formatters; other languages use Intl ---------- */
+function trimCount(value, digits) { return String(parseFloat(value.toFixed(digits))); }
+function fmtCount(value, minDigits, maxDigits) {
+  if (LANG === 'en' || !LANG) {
+    if (minDigits === maxDigits) return value.toFixed(maxDigits);
+    return trimCount(value, maxDigits);
+  }
+  return new Intl.NumberFormat(LANG, { minimumFractionDigits: minDigits, maximumFractionDigits: maxDigits }).format(value);
+}
+function unitValue(key, numberText) { return (TX['unit:' + key] || key).replace('{n}', numberText); }
 W.fmtSize = function (b) {
   if (b === null || b === undefined) return T('Unknown');
-  for (var i = 0; i < 3; i++) {
-    var scale = [GB, MB, KB][i], key = ['{n} GB', '{n} MB', '{n} KB'][i];
-    if (b >= scale || scale === KB) return (TX['unit:' + key] || key).replace('{n}', num(b / scale, scale === GB ? 2 : 1));
-  }
-  return num(b) + ' B';
+  if (b >= GB) return unitValue('{n} GB', fmtCount(b / GB, 2, 2));
+  if (b >= MB) return unitValue('{n} MB', fmtCount(b / MB, 0, 1));
+  if (b >= KB) return unitValue('{n} KB', fmtCount(b / KB, 0, 0));
+  return unitValue('{n} B', LANG === 'en' || !LANG ? String(Math.round(b)) : new Intl.NumberFormat(LANG, { maximumFractionDigits: 0 }).format(b));
 };
 W.fmtSpeed = function (b) {
   if (!b) return '—';
   if (TX.speed_bits === '1') return speed(b);
-  var key = b >= MB ? '{n} MB/s' : '{n} KB/s';
-  return (TX['unit:' + key] || key).replace('{n}', num(b / (b >= MB ? MB : KB), b >= MB ? 1 : 0));
+  if (b >= MB) return unitValue('{n} MB/s', fmtCount(b / MB, 1, 1));
+  return unitValue('{n} KB/s', fmtCount(b / KB, 0, 0));
 };
 W.fmtEta = function (sec) {
   if (sec === null || sec === undefined || !isFinite(sec)) return '—';
@@ -103,7 +111,8 @@ W.fmtDate = function (t) {
   var d = new Date(t > 1e12 ? t : t * 1000), now = new Date();
   var time = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
   if (d.toDateString() === now.toDateString()) return T('Today') + ' ' + time;
-  return d.toLocaleDateString(LANG || undefined, { day: 'numeric', month: 'short' });
+  var locale = LANG === 'de' ? 'de-DE' : (!LANG || LANG === 'en' ? 'en-GB' : LANG);
+  return d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 };
 
 /* ---------- item facts ---------- */
@@ -127,9 +136,9 @@ W.kindOf = function (it) {
   if (/\.(mp4|mkv|webm|avi|mov)$/.test(n)) return 'video';
   if (/\.(mp3|flac|ogg|wav|m4a)$/.test(n)) return 'music';
   if (/\.(pdf|txt|csv|md|epub|sql|tmx|sha256)$/.test(n)) return 'document';
-  if (/\.(exe|msi|deb|rpm|appimage|apk|iso)$/.test(n)) return 'program';
+  if (/\.(exe|msi|deb|rpm|appimage|apk)$/.test(n)) return 'program';
   if (/\.(png|jpe?g|gif|tiff?|webp)$/.test(n)) return 'image';
-  if (/\.(img|qcow2)$/.test(n)) return 'disc';
+  if (/\.(iso|img|qcow2)$/.test(n)) return 'disc';
   if (it.folderItem) return it.category === 'video' ? 'video' : 'other';
   return 'other';
 };

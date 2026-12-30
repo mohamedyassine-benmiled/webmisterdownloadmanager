@@ -102,10 +102,17 @@ function buildReal() {
     W.el('p', { class: 'field-help', text: T('Completed files are checked now. Pause unfinished downloads to set the checksum for their next run. Leave blank to clear it.') }),
     fld(T('Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):'), real.checksumExpected),
     W.el('div', { class: 'save-row' }, W.el('button', { type: 'submit', class: 'win-btn', text: T('Save and verify') })), real.checksumResult, real.checksumActual);
-  real.fileTools.append(
-    W.el('details', { class: 'detail-tool' }, W.el('summary', { text: T('Move or rename') }), real.moveForm),
-    W.el('details', { class: 'detail-tool' }, W.el('summary', { text: T('Replace expired link') }), real.sourceForm),
-    W.el('details', { class: 'detail-tool' }, W.el('summary', { text: T('Verify checksum') }), real.checksumForm));
+  real.fileToolsGrid = W.el('div', { class: 'tool-buttons' });
+  real.fileToolHost = W.el('div', { class: 'tool-view', hidden: true });
+  real.fileForms = { move: real.moveForm, source: real.sourceForm, checksum: real.checksumForm };
+  real.fileToolLabels = { move: 'Move or rename', source: 'Replace link', checksum: 'Verify checksum' };
+  ['move', 'source', 'checksum'].forEach(function (key) {
+    real.fileToolsGrid.appendChild(W.el('button', { type: 'button', class: 'win-btn', text: T(real.fileToolLabels[key]), onclick: function () { openFileTool(key); } }));
+  });
+  real.fileToolsGrid.appendChild(W.el('button', { type: 'button', class: 'win-btn st-error', text: W.t('remove'), onclick: function () {
+    var item = W.item(detailId); if (item) W.removeAsk([item]);
+  } }));
+  real.fileTools.append(real.fileToolsGrid, real.fileToolHost);
 
   for (const [form, payload, feedback] of [
     ['move-form', function () { return { op: 'download.move', name: real.moveName.value, folder: real.moveFolder.value }; }, function () { return T('Move requested. The destination updates when the file operation finishes.'); }],
@@ -124,8 +131,9 @@ function buildReal() {
 
   /* torrent files form */
   real.torrentForm = W.el('form', { id: 'torrent-form' });
-  real.torrentFiles = W.el('div', { id: 'torrent-files', class: 'torrent-files' });
-  real.torrentForm.append(real.torrentFiles, W.el('div', { class: 'save-row' }, W.el('button', { type: 'submit', class: 'win-btn', text: T('Save torrent changes') })));
+  real.torrentFiles = W.el('div', { id: 'torrent-files', class: 'table-wrap', tabindex: '0', role: 'group', 'aria-label': T('Files') });
+  real.torrentSave = W.el('button', { type: 'submit', class: 'win-btn', text: T('Save torrent changes') });
+  real.torrentForm.append(real.torrentFiles, W.el('div', { class: 'save-row' }, real.torrentSave));
   real.order = W.el('input', { id: 'torrent-order', type: 'checkbox', form: 'torrent-form' });
   real.ends = W.el('input', { id: 'torrent-ends', type: 'checkbox', form: 'torrent-form' });
   real.torrentHealth = W.el('p', { id: 'torrent-health', class: 'field-help', role: 'status' });
@@ -138,9 +146,13 @@ function buildReal() {
   real.torrentForm.addEventListener('submit', function (e) {
     e.preventDefault(); var id = detailId;
     submit(e.target, async function () {
-      await manage({ op: 'torrent.update', id: id, files: [...real.torrentFiles.querySelectorAll('input:checked')].map(function (i) { return Number(i.value); }), in_order: real.order.checked, ends_first: real.ends.checked, upload_limit_kb: Number(real.upload.value) });
+      var files = [...real.torrentFiles.querySelectorAll('input[data-file-index]:checked')].map(function (i) { return Number(i.dataset.fileIndex); });
+      await manage({ op: 'torrent.update', id: id, files: files, in_order: real.order.checked, ends_first: real.ends.checked, upload_limit_kb: Number(real.upload.value) });
+      real.torrentBaseline = new Set(files.map(String));
+      real.torrentOtherBaseline = { order: real.order.checked, ends: real.ends.checked, upload: String(real.upload.value) };
       W.toast(T('Torrent changes requested. Results appear in Activity.'));
       await refresh(); if (detailId === id && current && current.dlg.open) await loadDetails(id, false);
+      setTimeout(function () { paintTorrentSave(); }, 0);
     });
   });
   real.trackersForm.addEventListener('submit', function (e) {
@@ -154,8 +166,42 @@ function buildReal() {
   });
 
   for (const input of [real.limit, real.category, real.description, real.order, real.ends, real.upload, real.moveName, real.moveFolder, real.sourceUrl, real.checksumExpected, real.trackerAddresses]) {
-    input.addEventListener('input', function () { markDirty(input.form); });
-    input.addEventListener('change', function () { markDirty(input.form); });
+    input.addEventListener('input', function () { markDirty(input.form); if (input === real.order || input === real.ends || input === real.upload) paintTorrentSave(); });
+    input.addEventListener('change', function () { markDirty(input.form); if (input === real.order || input === real.ends || input === real.upload) paintTorrentSave(); });
+  }
+}
+
+function openFileTool(key) {
+  if (!real.fileToolsGrid || (key && !real.fileForms[key])) return;
+  if (!key) {
+    real.fileToolsGrid.hidden = false;
+    W.clear(real.fileToolHost); real.fileToolHost.hidden = true;
+    var first = real.fileToolsGrid.querySelector('button'); if (first) first.focus();
+    return;
+  }
+  real.fileToolsGrid.hidden = true;
+  real.fileToolHost.hidden = false;
+  W.clear(real.fileToolHost);
+  var back = W.el('button', { type: 'button', class: 'win-btn', text: T('Back'), onclick: function () { openFileTool(null); } });
+  real.fileToolHost.append(W.el('div', { class: 'save-row' }, back), real.fileForms[key]);
+  var input = real.fileForms[key].querySelector('input, textarea'); if (input) input.focus();
+}
+
+function torrentChanged() {
+  if (!real.torrentNodes) return false;
+  var baseline = real.torrentBaseline || new Set();
+  for (const node of real.torrentNodes) {
+    if (node.dir || !node.file || !node.checkbox) continue;
+    if (!!node.checkbox.checked !== baseline.has(String(node.file.index))) return true;
+  }
+  var other = real.torrentOtherBaseline || { order: false, ends: false, upload: '0' };
+  return real.order.checked !== !!other.order || real.ends.checked !== !!other.ends || String(real.upload.value) !== String(other.upload);
+}
+function paintTorrentSave() {
+  if (!real.torrentSave) return;
+  var blocked = !!real.torrentBlocked || !torrentChanged();
+  for (const b of document.querySelectorAll('#torrent-form button[type="submit"], button[form="torrent-form"][type="submit"]')) {
+    b.dataset.blocked = String(blocked); b.disabled = blocked || b.dataset.submitting === 'true';
   }
 }
 
@@ -172,7 +218,7 @@ function statusPanel() {
   real.facts = W.el('dl', { class: 'facts', id: 'detail-info' });
   real.statusWord = W.el('span');
   real.statusError = W.el('div', { class: 'st-error', dir: 'auto' });
-  real.replaceInline = W.el('button', { type: 'button', class: 'win-btn inline', text: W.t('replaceLink'), onclick: function () { if (current) current.upper.pick('filetools'); var det = real.fileTools.querySelectorAll('details')[1]; if (det) det.open = true; } });
+  real.replaceInline = W.el('button', { type: 'button', class: 'win-btn inline', text: W.t('replaceLink'), onclick: function () { if (current) { current.upper.pick('filetools'); openFileTool('source'); } } });
   var row = W.el('dd', null, real.statusWord, real.replaceInline, real.statusError);
   real.facts.append(W.el('dt', { text: W.t('f_status') }), row);
   real.fact = { status: real.statusWord };
@@ -181,9 +227,15 @@ function statusPanel() {
     real.facts.append(W.el('dt', { text: W.t('f_' + k) }), dd);
     real.fact[k] = dd.firstChild;
   });
-  var serverDd = W.el('dd', null, W.el('bdi'));
-  real.facts.append(W.el('dt', { text: W.t('f_server') }), serverDd);
-  real.fact.server = serverDd.firstChild;
+  function extraFact(key, valueKey) {
+    var dt = W.el('dt', { text: W.t(valueKey) }), dd = W.el('dd', null, W.el('bdi'));
+    real.facts.append(dt, dd);
+    real.fact[key] = dd.firstChild;
+    return [dt, dd];
+  }
+  real.serverFact = extraFact('server', 'f_server');
+  real.peersFact = extraFact('peers', 'f_peers');
+  real.ratioFact = extraFact('ratio', 'f_ratio');
   return { node: [real.address, real.facts], update: function () {} };
 }
 
@@ -461,9 +513,11 @@ W.openWindow = function (id, opener, tab, ltab) {
     fill.style.width = (p || 0) + '%';
     bar.classList.toggle('idle', it.status === 'Stopped' || it.status === 'Queued' || it.status === 'Error');
     if (p === null) bar.removeAttribute('aria-valuenow'); else bar.setAttribute('aria-valuenow', String(Math.floor(p)));
-    var label = it.status === 'Complete' ? T('Already finished') : it.status === 'Downloading' || it.status === 'Queued' ? W.t('pause') : W.t('resume');
-    W.setText(mainBtn, it.status === 'Complete' ? T('Finished') : label);
-    mainBtn.disabled = W.state.offline || it.status === 'Complete';
+    var done = it.status === 'Complete';
+    var label = it.status === 'Downloading' || it.status === 'Queued' ? W.t('pause') : W.t('resume');
+    mainBtn.hidden = done;
+    W.setText(mainBtn, done ? T('Finished') : label);
+    mainBtn.disabled = done || W.state.offline;
     renderDetailProgress(it);
     if (up && up.update) up.update();
     if (low && low.update) low.update();
@@ -498,6 +552,7 @@ async function loadDetails(id, full) {
     if (real.detailForm) real.detailForm.hidden = true;
     if (real.fileTools) real.fileTools.hidden = true;
     if (real.torrentForm) real.torrentForm.hidden = true;
+    if (real.fileToolsGrid) { real.fileToolsGrid.hidden = false; W.clear(real.fileToolHost); real.fileToolHost.hidden = true; }
   }
   if (current) { W.setName(current.dlg.querySelector('.win-title .name'), x.file); renderDetailProgress(x); }
   var sequence = ++detailRequestSequence; detailLoading = true;
@@ -525,12 +580,23 @@ function renderDetailProgress(x) {
     real.replaceInline.disabled = W.state.offline;
   }
   W.setText(real.fact.size, x.size ? W.fmtSize(x.size) : W.t('unknown'));
-  W.setText(real.fact.downloaded, W.fmtSize(x.downloaded || 0) + (known ? ' (' + num(p, 1) + '%)' : ''));
-  W.setText(real.fact.rate, W.state.offline ? '—' : (x.status === 'Downloading' ? speed(x.speed) : '—'));
+  W.setText(real.fact.downloaded, W.fmtSize(x.downloaded || 0) + (known ? ' (' + fmtCount(Math.floor(p * 10 + 1e-6) / 10, 0, 1) + '%)' : ''));
+  W.setText(real.fact.rate, W.state.offline ? '—' : (x.status === 'Downloading' ? W.fmtSpeed(x.speed).replace('/s', '/sec') : '—'));
   W.setText(real.fact.left, W.state.offline ? '—' : eta(x));
   W.setText(real.fact.resume, detailSnapshot && detailSnapshot.resumable != null ? T(detailSnapshot.resumable ? 'Yes' : 'No') : W.t('unknown'));
   var host = '—'; try { host = new URL((detailSnapshot && detailSnapshot.url) || x.url).hostname || '—'; } catch (e) { /* Unknown source. */ }
   W.setText(real.fact.server, host);
+  var torrentInfo = detailSnapshot && detailSnapshot.torrent;
+  var isTorrentRow = !!torrentInfo || /^magnet:/i.test((detailSnapshot && detailSnapshot.url) || x.url || '');
+  if (real.serverFact) { real.serverFact[0].hidden = isTorrentRow; real.serverFact[1].hidden = isTorrentRow; }
+  if (real.peersFact) { real.peersFact[0].hidden = !isTorrentRow; real.peersFact[1].hidden = !isTorrentRow; }
+  if (real.ratioFact) { real.ratioFact[0].hidden = !isTorrentRow; real.ratioFact[1].hidden = !isTorrentRow; }
+  if (isTorrentRow) {
+    var peerCount = torrentInfo && Array.isArray(torrentInfo.peers) ? torrentInfo.peers.length : 0;
+    W.setText(real.fact.peers, String(peerCount));
+    var ratio = torrentInfo && x.downloaded > 0 && torrentInfo.uploaded != null ? (torrentInfo.uploaded / x.downloaded).toFixed(2) : '—';
+    W.setText(real.fact.ratio, ratio);
+  }
   var bar = $('detail-progress');
   if (bar) {
     var fill = bar.querySelector('i'); if (fill) fill.style.width = p + '%';
@@ -542,7 +608,7 @@ function renderDetailProgress(x) {
   if (toggle) {
     var action = x.status === 'Downloading' || x.status === 'Queued' ? T('Pause') : T('Start');
     var done = x.status === 'Complete';
-    toggle.hidden = false; toggle.disabled = done || W.state.offline;
+    toggle.hidden = done; toggle.disabled = done || W.state.offline;
     toggle.setAttribute('aria-label', done ? T('Finished') : action); toggle.title = toggle.getAttribute('aria-label');
     toggle.textContent = done ? T('Finished') : action;
   }
@@ -634,30 +700,111 @@ function renderFileTools(d, x, full) {
   real.checksumActual.hidden = !d.checksum_result?.actual; W.setText(real.checksumActual, d.checksum_result?.actual || '');
 }
 
+function buildTorrentNodes(files) {
+  var root = { children: [], map: {}, dir: true, depth: -1, path: '', parent: null };
+  (files || []).forEach(function (file) {
+    var parts = String(file.path || '').split('/').filter(Boolean);
+    if (!parts.length) parts = [String(file.index)];
+    var node = root, acc = '';
+    parts.forEach(function (part, index) {
+      var isFile = index === parts.length - 1;
+      acc = acc ? acc + '/' + part : part;
+      var child = node.map[part];
+      if (!child) {
+        child = { name: part, path: acc, dir: !isFile, file: isFile ? file : null, children: [], map: {}, depth: index, parent: node, collapsed: false };
+        node.map[part] = child; node.children.push(child);
+      }
+      if (isFile) child.file = file;
+      node = child;
+    });
+  });
+  var nodes = [];
+  (function walk(parent) { parent.children.forEach(function (child) { nodes.push(child); if (child.dir) walk(child); }); })(root);
+  return nodes;
+}
+function torrentLeaves(node) {
+  if (!node.dir) return node.file ? [node] : [];
+  var out = []; (function walk(n) { n.children.forEach(function (c) { if (c.dir) walk(c); else if (c.file) out.push(c); }); })(node); return out;
+}
+function applyTorrentFolders() {
+  var nodes = real.torrentNodes || [];
+  nodes.forEach(function (node) {
+    var hidden = false;
+    for (var p = node.parent; p && p.dir; p = p.parent) if (p.collapsed) { hidden = true; break; }
+    if (node.tr) node.tr.hidden = hidden;
+    if (!node.dir) return;
+    var leaves = torrentLeaves(node);
+    var on = leaves.filter(function (leaf) { return leaf.checkbox.checked; }).length;
+    node.checkbox.checked = leaves.length > 0 && on === leaves.length;
+    node.checkbox.indeterminate = on > 0 && on < leaves.length;
+    var size = leaves.reduce(function (sum, leaf) { return sum + (leaf.file.size || 0); }, 0);
+    var done = leaves.reduce(function (sum, leaf) { return sum + (leaf.file.size ? (leaf.file.downloaded || 0) : 0); }, 0);
+    if (node.sizeCell) W.setText(node.sizeCell, W.fmtSize(size));
+    if (node.doneCell) W.setText(node.doneCell, size ? Math.floor(done / size * 100) + '%' : '—');
+    if (node.chev) {
+      node.chev.setAttribute('aria-expanded', String(!node.collapsed));
+      node.chev.replaceChildren(W.icon(node.collapsed ? 'chevron' : 'chevron-down', 'ic-16'));
+    }
+  });
+}
+function renderTorrentTree(t) {
+  var files = t.files || [];
+  real.torrentBaseline = new Set(files.filter(function (f) { return f.selected; }).map(function (f) { return String(f.index); }));
+  real.torrentOtherBaseline = { order: !!t.in_order, ends: !!t.ends_first, upload: String(t.upload_limit_kb || 0) };
+  real.torrentNodes = buildTorrentNodes(files);
+  var table = W.el('table', { class: 'wtable torrent-file-table' });
+  var cols = W.el('colgroup', null, W.el('col'), W.el('col', { style: 'width:68px' }), W.el('col', { style: 'width:52px' }));
+  var head = W.el('thead', null, W.el('tr', null, W.el('th', { scope: 'col', text: T('File') }), W.el('th', { scope: 'col', class: 'num', text: T('Size') }), W.el('th', { scope: 'col', class: 'num', text: W.t('done_') })));
+  var body = W.el('tbody');
+  real.torrentNodes.forEach(function (node) {
+    var tree = W.el('div', { class: 'tree-name', style: 'padding-inline-start:' + (node.depth * 16) + 'px' });
+    var check = W.el('input', { type: 'checkbox', 'aria-label': F('Select {name}', { name: node.name }) });
+    node.checkbox = check;
+    if (node.dir) {
+      var chev = W.el('button', { type: 'button', class: 'icon-btn', style: 'width:16px;height:16px', 'aria-label': F('Show or hide {name}', { name: node.name }), 'aria-expanded': 'true' }, W.icon('chevron-down'));
+      node.chev = chev;
+      chev.addEventListener('click', function () { node.collapsed = !node.collapsed; applyTorrentFolders(); });
+      tree.append(chev, check, W.icon('folder'), W.el('span', { class: 'label', dir: 'auto', text: node.name, title: node.path }));
+    } else {
+      check.checked = !!node.file.selected;
+      check.dataset.fileIndex = String(node.file.index);
+      tree.append(W.el('span', { style: 'width:16px;flex:none' }), check, W.el('span', { class: 'label', dir: 'auto', text: node.name, title: node.path }));
+    }
+    check.addEventListener('change', function () {
+      if (node.dir) torrentLeaves(node).forEach(function (leaf) { leaf.checkbox.checked = check.checked; });
+      applyTorrentFolders();
+      markDirty(real.torrentForm);
+      paintTorrentSave();
+    });
+    var nameTd = W.el('td'); nameTd.append(tree);
+    var sizeCell = W.el('bdi', { dir: 'ltr' }), doneCell = W.el('bdi', { dir: 'ltr' });
+    if (node.dir) { node.sizeCell = sizeCell; node.doneCell = doneCell; }
+    else {
+      W.setText(sizeCell, W.fmtSize(node.file.size));
+      W.setText(doneCell, node.file.downloaded == null ? '—' : node.file.size ? fmtCount(Math.min(100, Math.max(0, 100 * node.file.downloaded / node.file.size)), 1, 1) + '%' : '—');
+    }
+    node.tr = W.el('tr', null, nameTd, W.el('td', { class: 'num' }, sizeCell), W.el('td', { class: 'num' }, doneCell));
+    body.appendChild(node.tr);
+  });
+  table.append(cols, head, body);
+  real.torrentFiles.replaceChildren(table);
+  applyTorrentFolders();
+}
+
 function renderTorrent(t, full) {
   if (!real.torrentForm) return;
   real.torrentForm.hidden = !owner || !t;
-  var tools = $('torrent-tools'); if (tools) tools.hidden = !owner || !t;
   if (!owner || !t) return;
   W.setText(real.torrentHealth, !t.metadata_available ? T('Torrent metadata is unavailable. Wait for discovery or restore the saved torrent file.') : t.files_truncated ? T('This torrent has too many files to edit here. File selection is read-only.') : t.busy ? T('A torrent operation is running. Wait for its result in Activity.') : t.pieces_total == null ? T('Peer and piece information appears while the torrent session is available.') : F('{complete} of {total} pieces verified', { complete: num(t.pieces_complete), total: num(t.pieces_total) }));
   real.torrentInfo.replaceChildren(...[[T('Torrent info hash'), t.hash], [T('Uploaded'), W.fmtSize(t.uploaded || 0)]].flatMap(function (pair) { return [W.el('dt', { text: pair[0] }), W.el('dd', null, ltr(pair[1] == null ? '—' : pair[1]))]; }));
-  if (full || (!dirty.has('torrent-form') && !real.torrentForm.contains(document.activeElement))) {
+  var canRebuild = full || (!dirty.has('torrent-form') && !real.torrentForm.contains(document.activeElement));
+  if (canRebuild) {
     real.order.checked = !!t.in_order; real.ends.checked = !!t.ends_first; real.upload.value = t.upload_limit_kb || 0;
-    var table = W.el('table', { class: 'wtable torrent-file-table' });
-    var head = W.el('thead', null, W.el('tr', null, ['File', 'Size', 'Done'].map(function (label) { return W.el('th', { scope: 'col', text: T(label) }); })));
-    var body = W.el('tbody');
-    body.append(...(t.files || []).map(function (file) {
-      var label = W.el('label', { class: 'check torrent-file' });
-      var input = W.el('input', { type: 'checkbox', value: String(file.index) }); input.checked = file.selected;
-      var text = W.el('span', { dir: 'auto', text: file.path });
-      label.append(input, text);
-      var nameTd = W.el('td'); nameTd.append(label);
-      var done = file.downloaded == null ? '—' : file.size ? num(Math.min(100, Math.max(0, 100 * file.downloaded / file.size)), 1) + '%' : '—';
-      return W.el('tr', null, nameTd, W.el('td', { class: 'num' }, ltr(W.fmtSize(file.size))), W.el('td', { class: 'num' }, ltr(done)));
-    }));
-    table.append(head, body); real.torrentFiles.replaceChildren(table);
+    renderTorrentTree(t);
   }
-  blockSubmit(real.torrentForm, t.busy || !t.metadata_available || t.files_truncated);
+  real.torrentBlocked = t.busy || !t.metadata_available || t.files_truncated;
+  blockSubmit(real.torrentForm, real.torrentBlocked);
+  paintTorrentSave();
   for (const action of document.querySelectorAll('[data-torrent-action]')) { action.dataset.blocked = String(!!t.busy); action.disabled = !!t.busy; }
   blockSubmit(real.trackersForm, !!t.busy);
   real.torrentTrackers.replaceChildren(...(t.trackers?.length ? t.trackers.map(function (url) { return W.el('li', { dir: 'ltr', text: url }); }) : [W.el('li', { text: T('No trackers listed.') })]));

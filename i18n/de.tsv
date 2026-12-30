@@ -15196,3 +15196,84 @@ updater	{got} of {size}	{got} von {size}
 	Unsaved changes	Nicht gespeicherte Änderungen
 	{n} settings match.	{n} Einstellungen passen.
 	{n} unsaved changes	{n} nicht gespeicherte Änderungen
+	0: automatic	0: automatisch
+	1 to 32, or up to 128 when allowed below.	1 bis 32 oder bis 128, wenn unten erlaubt.
+	Add downloads	Downloads hinzufügen
+	Add {name} to the queue	{name} zur Warteschlange hinzufügen
+	Always	Immer
+	Background updates do not extend the session. Sessions also end after 24 hours.	Hintergrundaktualisierungen verlängern die Sitzung nicht. Sitzungen enden außerdem nach 24 Stunden.
+	Ban a client after consecutive failures	Client nach aufeinanderfolgenden Fehlschlägen sperren
+	Ban duration	Sperrdauer
+	Capture	Erfassung
+	DNS	DNS
+	DNS mode	DNS-Modus
+	Duplicate URL policy	Richtlinie für doppelte URLs
+	Extracting completed archives.	Abgeschlossene Archive entpacken.
+	Extraction	Entpacken
+	Extraction subfolder	Unterordner beim Entpacken
+	Fall back to system DNS	Auf System-DNS zurückfallen
+	File dates, duplicate links and transfer limits.	Dateidaten, doppelte Links und Übertragungslimits.
+	How the server connects when it downloads.	Wie sich der Server beim Herunterladen verbindet.
+	HTTPS	HTTPS
+	hundredths	Hundertstel
+	I understand that a /0 rule trusts every address in that address family	Mir ist klar, dass eine /0-Regel jede Adresse dieser Adressfamilie zulässt.
+	IP and subnet list	IP- und Subnetzliste
+	KB	KB
+	Leave empty to use the default.	Leer lassen, um den Standard zu verwenden.
+	Limit each download	Jeden Download begrenzen
+	Limit the total speed	Gesamtgeschwindigkeit begrenzen
+	Limit the transfer quota	Übertragungskontingent begrenzen
+	Limit upload speed	Upload-Geschwindigkeit begrenzen
+	Manual	Manuell
+	Many servers block clients that open too many.	Viele Server blockieren Clients mit zu vielen Verbindungen.
+	MB	MB
+	Minimum captured file size	Mindestgröße erfasster Dateien
+	Needed behind most routers.	Hinter den meisten Routern erforderlich.
+	Needed to save changes in this section.	Zum Speichern der Änderungen in diesem Bereich erforderlich.
+	Never	Nie
+	No downloads in this queue.	Keine Downloads in dieser Warteschlange.
+	No downloads to add.	Keine Downloads zum Hinzufügen.
+	Numbered copy	Nummerierte Kopie
+	One IPv4 or IPv6 address or CIDR per line. An empty list trusts nobody.	Jeweils eine IPv4-/IPv6-Adresse oder ein CIDR pro Zeile. Eine leere Liste vertraut niemandem.
+	Only these may tell the server the client's real address.	Nur diese dürfen dem Server die echte Client-Adresse mitteilen.
+	Other local users and programs will also be trusted. Reverse-proxy traffic is not direct local traffic.	Auch andere lokale Benutzer und Programme werden vertraut. Reverse-Proxy-Verkehr ist kein direkter lokaler Verkehr.
+	Overwrite	Überschreiben
+	PAC	PAC
+	Peer connections and seeding.	Peer-Verbindungen und Seeding.
+	Plain	Unverschlüsselt
+	Proxy mode	Proxy-Modus
+	Proxy servers and DNS lookup settings.	Proxy-Server und DNS-Auflösungseinstellungen.
+	Quota interval	Kontingentintervall
+	Requests	Anfragen
+	Reuse existing	Vorhandene wiederverwenden
+	Run once on date (blank: repeats)	Einmalig am Datum ausführen (leer: wiederholt)
+	Saving	Speichern
+	Scheduler time zone: {timezone}. Times use the server clock.	Zeitzone des Planers: {timezone}. Zeiten verwenden die Serveruhr.
+	Search downloads to add	Downloads zum Hinzufügen suchen
+	seconds	Sekunden
+	Select {name}	{name} auswählen
+	Shared by every download.	Gilt für alle Downloads gemeinsam.
+	Show or hide {name}	{name} ein- oder ausblenden
+	Sign out after inactivity	Nach Inaktivität abmelden
+	Skip sign-in for clients on this machine	Anmeldung für Clients auf diesem Rechner überspringen
+	Skip sign-in for listed IP subnets	Anmeldung für aufgeführte IP-Subnetze überspringen
+	Smart	Intelligent
+	Speed limits	Geschwindigkeitsbegrenzungen
+	Stop seeding after a time limit	Seeding nach Zeitlimit beenden
+	Stop seeding at a ratio limit	Seeding bei Ratio-Limit beenden
+	Take out	Entfernen
+	Take {name} out of the queue	{name} aus der Warteschlange nehmen
+	TLS	TLS
+	Torrent file · {size} free on the server	Torrent-Datei · {size} frei auf dem Server
+	Torrent listening port	Torrent-Listening-Port
+	Transfer quota	Übertragungskontingent
+	Trusted reverse proxies	Vertrauenswürdige Reverse-Proxys
+	Turn the speed limiter on at startup	Geschwindigkeitsbegrenzung beim Start aktivieren
+	User agent	User-Agent
+	Webmister/1.0	Webmister/1.0
+	What the browser extension captures.	Was die Browsererweiterung erfasst.
+	{n} at a time	{n} gleichzeitig
+	{n} downloads	{n} Downloads
+unit	{n} B	{n} B
+unit	{n} KB/s	{n} KB/s
+unit	{n} MB/s	{n} MB/s

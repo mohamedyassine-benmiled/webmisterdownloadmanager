@@ -48,7 +48,7 @@ function buildAdd() {
       W.el('div', { class: 'add-row' }, choose, W.el('span', { class: 'grow' }), discard),
       detectBox,
       W.el('div', { class: 'grid2' }, W.el('div', { class: 'field' }, W.el('label', { for: 'add-category', text: T('Category') }), cat),
-        W.el('div', { class: 'field' }, W.el('label', { for: 'add-when', text: T('When') }), start))),
+        W.el('div', { class: 'field' }, W.el('label', { for: 'add-when', text: T('Start') }), start))),
     W.el('div', { class: 'dlg-foot' }, cancel, main), fileInput);
   var dlg = W.el('dialog', { class: 'add', id: 'add-panel', 'aria-labelledby': 'add-title' },
     W.el('div', { class: 'dlg-head' }, W.el('h2', { id: 'add-title', text: T('Add download') }), W.iconBtn('close', T('Close'), function () { closeAdd(); })),
@@ -63,17 +63,19 @@ function buildAdd() {
   function syncOptions() {
     var cats = (W.categories || []).map(function (c) { return [c.id, c.name]; });
     selectOptions(cat, [['', T('Automatic (by file type)')]].concat(cats));
-    selectOptions(start, [['', T('Start now')]].concat((W.queues || []).map(function (q) { return [q.id, F('Wait in {queue}', { queue: q.name })]; })));
+    selectOptions(start, [['', T('Now')]].concat((W.queues || []).map(function (q) { return [q.id, F('Wait in {queue}', { queue: q.name })]; })));
   }
-  var on = false;
+  var on = false, lastDet = null;
   function paintButton() {
-    var label = T('Add download'), enabled = on;
+    var torrentKind = lastDet && (lastDet.type === 'torrent' || lastDet.type === 'magnet');
+    var label = T(torrentKind ? 'Add torrent' : 'Add download'), enabled = on;
     if (addBusy) { label = T('Adding...'); enabled = false; }
     main.textContent = label;
     main.disabled = !enabled || W.state.offline;
   }
   function render() {
     var d = detectAdd(area.value, chosenFile);
+    lastDet = d;
     W.clear(detectBox);
     detectBox.hidden = d.type === 'none';
     discard.hidden = !(area.value || chosenFile);
@@ -88,13 +90,16 @@ function buildAdd() {
       on = false;
     } else if (d.type === 'magnet' || d.type === 'link' || d.type === 'torrent') {
       var kind = d.type === 'torrent' ? 'magnet' : d.type === 'magnet' ? 'magnet' : W.kindOf({ name: d.name });
+      var sub = d.type === 'magnet' ? T('Magnet link') : d.type === 'link' ? T('Download link') : T('Torrent file');
+      if (d.type === 'torrent' && W.state.lastSnapshot && W.state.lastSnapshot.free != null) {
+        sub = F('Torrent file · {size} free on the server', { size: W.fmtSize(W.state.lastSnapshot.free) });
+      }
       detectBox.appendChild(W.el('div', { class: 'detect-head' }, d.type === 'magnet' || d.type === 'torrent' ? W.icon('magnet') : W.tile(kind),
         W.el('div', { class: 'grow' },
           W.el('div', { class: 'detect-title', dir: 'auto', text: d.name, title: d.name }),
-          W.el('div', { class: 'detect-sub', text: d.type === 'torrent' ? T('Torrent file') : d.type === 'magnet' ? T('Magnet link') : T('Download link') }))));
+          W.el('div', { class: 'detect-sub', text: sub }))));
       if (d.type === 'torrent' && chosenFile) {
-        detectBox.appendChild(W.el('div', { class: 'add-row' }, W.el('span', { class: 'detect-sub', text: chosenFile.name }),
-          W.el('span', { class: 'grow' }),
+        detectBox.appendChild(W.el('div', { class: 'add-row' }, W.el('span', { class: 'grow' }),
           W.el('button', { type: 'button', class: 'btn-link', text: T('Remove file'), onclick: function () { chosenFile = null; fileInput.value = ''; render(); area.focus(); } })));
       }
       on = true;

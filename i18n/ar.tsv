@@ -13656,3 +13656,84 @@ updater	{got} of {size}	{got} من {size}
 	Unsaved changes	تغييرات غير محفوظة
 	{n} settings match.	{n} إعداد مطابق.
 	{n} unsaved changes	{n} تغييرات غير محفوظة
+	0: automatic	0: تلقائي
+	1 to 32, or up to 128 when allowed below.	من 1 إلى 32، أو حتى 128 عند السماح أدناه.
+	Add downloads	إضافة تنزيلات
+	Add {name} to the queue	إضافة {name} إلى قائمة الانتظار
+	Always	دائما
+	Background updates do not extend the session. Sessions also end after 24 hours.	تحديثات التقدم في الخلفية لا تمدد الجلسة. تنتهي الجلسات أيضا بعد 24 ساعة.
+	Ban a client after consecutive failures	حظر العميل بعد إخفاقات متتالية
+	Ban duration	مدة الحظر
+	Capture	الالتقاط
+	DNS	DNS
+	DNS mode	وضع DNS
+	Duplicate URL policy	سياسة الروابط المكررة
+	Extracting completed archives.	فك ضغط الأرشيفات المكتملة.
+	Extraction	فك الضغط
+	Extraction subfolder	المجلد الفرعي لفك الضغط
+	Fall back to system DNS	الرجوع إلى DNS النظام
+	File dates, duplicate links and transfer limits.	تواريخ الملفات والروابط المكررة وحدود النقل.
+	How the server connects when it downloads.	كيف يتصل الخادم عند التنزيل.
+	HTTPS	HTTPS
+	hundredths	أجزاء من المئة
+	I understand that a /0 rule trusts every address in that address family	أفهم أن قاعدة /0 تثق بكل عنوان في عائلة العناوين تلك
+	IP and subnet list	قائمة عناوين IP والشبكات الفرعية
+	KB	KB
+	Leave empty to use the default.	اتركه فارغا لاستخدام الافتراضي.
+	Limit each download	تحديد سرعة كل تنزيل
+	Limit the total speed	تحديد السرعة الإجمالية
+	Limit the transfer quota	تحديد حصة النقل
+	Limit upload speed	تحديد سرعة الرفع
+	Manual	يدوي
+	Many servers block clients that open too many.	تحظر خوادم كثيرة العملاء الذين يفتحون اتصالات كثيرة.
+	MB	MB
+	Minimum captured file size	الحد الأدنى لحجم الملف الملتقط
+	Needed behind most routers.	مطلوب خلف معظم الموجهات.
+	Needed to save changes in this section.	مطلوب لحفظ التغييرات في هذا القسم.
+	Never	أبدا
+	No downloads in this queue.	لا توجد تنزيلات في قائمة الانتظار هذه.
+	No downloads to add.	لا توجد تنزيلات للإضافة.
+	Numbered copy	نسخة مرقمة
+	One IPv4 or IPv6 address or CIDR per line. An empty list trusts nobody.	عنوان IPv4 أو IPv6 واحد أو CIDR في كل سطر. القائمة الفارغة لا تثق بأحد.
+	Only these may tell the server the client's real address.	هذه فقط يجوز لها إخبار الخادم بعنوان العميل الحقيقي.
+	Other local users and programs will also be trusted. Reverse-proxy traffic is not direct local traffic.	سيتم الوثوق أيضا بالمستخدمين والبرامج المحلية الأخرى. حركة الوسيط العكسي ليست حركة محلية مباشرة.
+	Overwrite	استبدال
+	PAC	PAC
+	Peer connections and seeding.	اتصالات الأقران والتوزيع.
+	Plain	عادي
+	Proxy mode	وضع الوسيط
+	Proxy servers and DNS lookup settings.	خوادم الوسيط وإعدادات بحث DNS.
+	Quota interval	فترة الحصة
+	Requests	الطلبات
+	Reuse existing	إعادة استخدام الموجود
+	Run once on date (blank: repeats)	التشغيل مرة واحدة في التاريخ (فارغ: يتكرر)
+	Saving	الحفظ
+	Scheduler time zone: {timezone}. Times use the server clock.	المنطقة الزمنية للمجدول: {timezone}. تستخدم الأوقات ساعة الخادم.
+	Search downloads to add	ابحث عن تنزيلات لإضافتها
+	seconds	ثوانٍ
+	Select {name}	تحديد {name}
+	Shared by every download.	مشترك بين جميع التنزيلات.
+	Show or hide {name}	إظهار أو إخفاء {name}
+	Sign out after inactivity	تسجيل الخروج بعد عدم النشاط
+	Skip sign-in for clients on this machine	تخطي تسجيل الدخول للعملاء على هذا الجهاز
+	Skip sign-in for listed IP subnets	تخطي تسجيل الدخول لشبكات IP المدرجة
+	Smart	ذكي
+	Speed limits	حدود السرعة
+	Stop seeding after a time limit	إيقاف التوزيع بعد حد زمني
+	Stop seeding at a ratio limit	إيقاف التوزيع عند حد النسبة
+	Take out	إخراج
+	Take {name} out of the queue	إخراج {name} من قائمة الانتظار
+	TLS	TLS
+	Torrent file · {size} free on the server	ملف تورنت · {size} متاح على الخادم
+	Torrent listening port	منفذ استماع التورنت
+	Transfer quota	حصة النقل
+	Trusted reverse proxies	وكلاء عكسيون موثوقون
+	Turn the speed limiter on at startup	تشغيل محدد السرعة عند بدء التشغيل
+	User agent	وكيل المستخدم
+	Webmister/1.0	Webmister/1.0
+	What the browser extension captures.	ما يلتقطه امتداد المتصفح.
+	{n} at a time	{n} في وقت واحد
+	{n} downloads	{n} تنزيلات
+unit	{n} B	{n} بايت
+unit	{n} KB/s	{n} كيلوبايت/ثانية
+unit	{n} MB/s	{n} ميغابايت/ثانية
