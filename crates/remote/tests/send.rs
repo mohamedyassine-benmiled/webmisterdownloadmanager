@@ -458,7 +458,8 @@ async fn browser_token(c: &reqwest::Client, to: &Mdm) -> String {
     let code = to.remote.start_pairing();
     let r: serde_json::Value = c
         .post(format!("{}api/pair", to.base))
-        .json(&serde_json::json!({ "code": code, "name": "Browser" }))
+        // Webmister pairs for capture only unless asked for control.
+        .json(&serde_json::json!({ "code": code, "name": "Browser", "scope": "control" }))
         .send()
         .await
         .unwrap()

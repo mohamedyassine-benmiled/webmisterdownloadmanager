@@ -5015,6 +5015,10 @@ mod limit_tests {
             ("phonekit.rs", "tr(\"KBytes/sec\")"),
             // Log lines (not shown to users).
             ("sharecap.rs", "tracing::"),
+            // The web interface's limit settings (their number is typed in KBytes/sec).
+            ("web.rs", "\"Global speed limit (KB/sec)\""),
+            ("web.rs", "\"Per-download speed limit (KB/sec)\""),
+            ("web.rs", "\"Torrent upload limit (KB/sec)\""),
         ];
         let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let mut files = Vec::new();
