@@ -212,6 +212,7 @@ function fileToolsPanel() {
 function connectionsPanel() {
   var map = W.el('div', { class: 'map', id: 'detail-segments' });
   real.segEmpty = W.el('span', { text: W.t('noConn') });
+  map.appendChild(real.segEmpty);
   var tbody = W.el('tbody', { id: 'detail-connections' });
   var table = W.el('div', { class: 'table-wrap', tabindex: '0', role: 'group', 'aria-label': T('Connections') },
     W.el('table', { class: 'wtable' },
@@ -221,9 +222,43 @@ function connectionsPanel() {
   return { node: [W.el('p', { class: 'map-caption', text: W.t('mapCaption') }), map, table], update: function () {} };
 }
 
+function updateActivityNode(list, log) {
+  var entries = (log || []).slice().reverse();
+  for (var i = 0; i < entries.length; i++) {
+    var li = list.children[i];
+    if (!li) { li = W.el('li', null, W.el('time'), W.el('span')); list.appendChild(li); }
+    W.setText(li.children[0], new Date(entries[i][0] * 1000).toLocaleTimeString(LANG));
+    W.setText(li.children[1], entries[i][1] || '');
+  }
+  while (list.children.length > entries.length) list.lastElementChild.remove();
+}
+function updateConnectionsNode(tbody, conns) {
+  var list = conns.length ? conns.map(function (c) { return { kind: 'conn', c: c }; }) : [{ kind: 'empty' }];
+  for (var i = 0; i < list.length; i++) {
+    var item = list[i];
+    var tr = tbody.children[i];
+    if (!tr) { tr = W.el('tr'); tbody.appendChild(tr); }
+    if (tr.dataset.kind !== item.kind) {
+      W.clear(tr); tr.dataset.kind = item.kind;
+      if (item.kind === 'conn') {
+        tr.append(W.el('td'), W.el('td', null, W.el('bdi', { dir: 'ltr' })), W.el('td', { class: 'wrap' }, W.el('bdi', { dir: 'ltr' })));
+      } else {
+        tr.append(W.el('td', { colspan: '3', class: 'muted' }));
+      }
+    }
+    if (item.kind === 'empty') W.setText(tr.firstChild, W.t('noConn'));
+    else {
+      W.setText(tr.children[0], num(item.c.id));
+      W.setText(tr.children[1].firstChild, W.fmtSize(item.c.downloaded));
+      W.setText(tr.children[2].firstChild, T(item.c.status));
+    }
+  }
+  while (tbody.children.length > list.length) tbody.lastElementChild.remove();
+}
 function activityPanel() {
   var list = W.el('ul', { class: 'activity', id: 'detail-log' });
-  return { node: W.el('div', { class: 'table-wrap', tabindex: '0', role: 'group', 'aria-label': W.t('w_activity') }, list), update: function () {} };
+  return { node: W.el('div', { class: 'table-wrap', tabindex: '0', role: 'group', 'aria-label': W.t('w_activity') }, list),
+    update: function () { updateActivityNode(list, detailSnapshot && detailSnapshot.log); } };
 }
 
 function torrentFilesPanel() {
@@ -470,7 +505,7 @@ async function loadDetails(id, full) {
   try { d = owner ? await manage({ op: 'details', id: id }) : { url: x.url, path: T('Owner login required'), connections: [], log: [] }; }
   finally { if (sequence === detailRequestSequence) detailLoading = false; }
   if (detailId !== id || sequence !== detailRequestSequence) return;
-  if (!current || current.dlg.id !== 'details' || current.id !== id) { if (!current) return; }
+  if (!current) return;
   applyDetails(id, byId(id) || x, d, full);
   if (owner) MDMLive.watch(id);
 }
@@ -479,7 +514,6 @@ function renderDetailProgress(x) {
   if (!current || !real.fact) return;
   var known = !!x.size || x.status === 'Complete';
   var p = x.status === 'Complete' ? 100 : x.size ? Math.max(0, Math.min(100, 100 * x.downloaded / x.size)) : 0;
-  var mapped = W.mapDownload ? W.mapDownload(x) : null;
   W.setText(current.dlg.querySelector('.win-pct'), known ? Math.floor(p + 1e-6) + '%' : '');
   if (real.address) W.setText(real.address, (detailSnapshot && detailSnapshot.url) || x.url || '');
   if (real.fact.status) {
@@ -512,7 +546,6 @@ function renderDetailProgress(x) {
     toggle.setAttribute('aria-label', done ? T('Finished') : action); toggle.title = toggle.getAttribute('aria-label');
     toggle.textContent = done ? T('Finished') : action;
   }
-  if (mapped) { /* keep row math shared */ }
 }
 
 function applyDetails(id, x, d, full) {
@@ -549,33 +582,36 @@ function applyDetails(id, x, d, full) {
   }
 
   /* connections */
-  if (real.segEmpty) {
-    var map = $('detail-segments');
-    W.clear(map);
+  var map = $('detail-segments');
+  if (map && real.segEmpty) {
     var segs = d.segments || [];
-    if (x.size && segs.length) {
-      segs.forEach(function (seg) {
-        var bar = W.el('span', { class: 'seg-fill' });
-        bar.style.insetInlineStart = Math.max(0, Math.min(100, seg.start / x.size * 100)) + '%';
-        bar.style.width = Math.max(0.5, Math.min(100, (seg.end - seg.start) / x.size * 100)) + '%';
-        var inner = W.el('i');
-        inner.style.width = Math.max(0, Math.min(100, (seg.end ? (seg.cursor - seg.start) / Math.max(1, seg.end - seg.start) * 100 : 0))) + '%';
-        bar.appendChild(inner);
-        map.appendChild(bar);
+    var size = x.size || 0;
+    var marks = map.querySelectorAll('.seg-mark'), fills = map.querySelectorAll('.seg-fill');
+    for (var i = marks.length - 1; i >= segs.length; i--) { marks[i].remove(); fills[i].remove(); }
+    for (var j = marks.length; j < segs.length; j++) {
+      map.appendChild(W.el('span', { class: 'seg-mark' }));
+      map.appendChild(W.el('span', { class: 'seg-fill' }));
+    }
+    marks = map.querySelectorAll('.seg-mark'); fills = map.querySelectorAll('.seg-fill');
+    var liveMap = !!(size && segs.length);
+    map.classList.toggle('empty', !liveMap);
+    real.segEmpty.hidden = liveMap;
+    if (!liveMap) W.setText(real.segEmpty, W.t('noConn'));
+    if (liveMap) {
+      segs.forEach(function (seg, index) {
+        var start = Math.max(0, Math.min(100, seg.start / size * 100));
+        var width = Math.max(0, Math.min(100 - start, (seg.cursor - seg.start) / size * 100));
+        marks[index].hidden = false; fills[index].hidden = false;
+        marks[index].style.insetInlineStart = start + '%';
+        fills[index].style.insetInlineStart = start + '%';
+        fills[index].style.width = width + '%';
       });
-    } else { map.classList.add('empty'); map.appendChild(real.segEmpty); }
-    if (segs.length) map.classList.remove('empty');
-    var conns = d.connections || [];
-    $('detail-connections').replaceChildren(...(conns.length ? conns.map(function (c) {
-      return W.el('tr', null, W.el('td', { text: num(c.id) }), W.el('td', null, ltr(W.fmtSize(c.downloaded))), W.el('td', { class: 'wrap' }, ltr(T(c.status))));
-    }) : [W.el('tr', null, W.el('td', { colspan: '3', class: 'muted', text: W.t('noConn') }))]));
+    }
   }
-  /* activity log */
-  if ($('detail-log')) {
-    $('detail-log').replaceChildren(...(d.log || []).slice().reverse().map(function (entry) {
-      return W.el('li', null, W.el('time', { text: new Date(entry[0] * 1000).toLocaleTimeString(LANG) }), W.el('span', { text: entry[1] }));
-    }));
-  }
+  var connBody = $('detail-connections');
+  if (connBody) updateConnectionsNode(connBody, d.connections || []);
+  var logList = $('detail-log');
+  if (logList) updateActivityNode(logList, d.log || []);
 }
 
 function renderFileTools(d, x, full) {

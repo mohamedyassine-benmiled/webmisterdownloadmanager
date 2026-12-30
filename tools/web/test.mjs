@@ -131,8 +131,8 @@ try {
   assert.equal(await page.locator('[data-setting]').count(), preview.state().definitions.length);
   await screenshot('application-settings');
   await page.locator('[data-setting="max_connections"]').fill('13');
-  await page.locator('#sidebar .side-back').click(); await page.locator('#view-list').waitFor({ state: 'visible' });
-  await page.locator('#btn-settings').click(); await page.locator('#settings-form').waitFor({ state: 'visible' });
+  await page.locator('#sidebar [data-section="queues"]').click(); await page.locator('#new-queue').waitFor({ state: 'visible' });
+  await page.locator('#sidebar [data-section="settings"]').click(); await page.locator('#settings-form').waitFor({ state: 'visible' });
   assert.equal(await page.locator('[data-setting="max_connections"]').inputValue(), '13');
   await page.locator('#settings-save').click();
   await eventually(() => preview.state().values.max_connections === 13);
@@ -564,6 +564,147 @@ try {
   liveRoutes.at(-1).close({ code: 4401, reason: 'login-required' });
   await page.locator('#login-panel').waitFor({ state: 'visible' });
   check('4401 signs out when the API says login-required');
+
+  /* ---------- Review round 1: bug regression checks ---------- */
+  liveAutoFull = true;
+  const openLive = async () => {
+    const before = liveFullSent;
+    await page.goto(preview.url); await loaded();
+    await eventually(() => liveFullSent > before);
+    await sleep(120);
+    return liveRoutes.at(-1);
+  };
+
+  // A1: connection map shows each segment as a start mark and a fill of only the received part.
+  let liveSocket = await openLive();
+  await rowFor('sample-debian').locator('.filename').click();
+  await page.locator('#details').waitFor({ state: 'visible' });
+  await eventually(async () => await page.locator('#detail-connections tr').count() === 6);
+  const mapStats = await page.evaluate(() => {
+    const map = document.getElementById('detail-segments');
+    const fills = [...map.querySelectorAll('.seg-fill')];
+    const marks = [...map.querySelectorAll('.seg-mark')];
+    const width = map.clientWidth || 1;
+    return {
+      fills: fills.length, marks: marks.length,
+      cover: fills.reduce((sum, node) => sum + node.getBoundingClientRect().width, 0) / width * 100,
+      starts: marks.map((node) => parseFloat(node.style.insetInlineStart || 'NaN'))
+    };
+  });
+  assert.equal(mapStats.fills, 6, 'six segment fills');
+  assert.equal(mapStats.marks, 6, 'six segment start marks');
+  assert.ok(Math.abs(mapStats.cover - 59.5) < 2.5, `fills cover about 59% (got ${mapStats.cover.toFixed(1)}%)`);
+  assert.deepEqual(mapStats.starts.map((v) => Math.round(v)), [0, 17, 33, 50, 67, 83]);
+  await page.locator('#close-details').click();
+  await page.locator('#details').waitFor({ state: 'hidden' });
+  check('A1 connection map draws six start marks and fills that cover only the received 59%');
+
+  // A2: live snapshots do not rebuild the settings sidebar or steal its focus.
+  liveSocket = await openLive();
+  await page.locator('#btn-settings').click();
+  await page.locator('#settings-form').waitFor({ state: 'visible' });
+  await page.locator('#sidebar [data-section="queues"]').click();
+  await page.locator('#new-queue').waitFor({ state: 'visible' });
+  await page.evaluate(() => { const b = document.querySelector('#sidebar [data-section="queues"]'); b.focus(); window.__a2Button = b; });
+  for (let i = 0; i < 5; i++) {
+    liveSocket.send(JSON.stringify({ type: 'changes', set: [{ id: 1, downloaded: 2380000000 + i * 1000 }] }));
+    await sleep(50);
+  }
+  await sleep(150);
+  const a2Kept = await page.evaluate(() => window.__a2Button.isConnected && document.activeElement === window.__a2Button);
+  assert.equal(a2Kept, true, 'settings sidebar button keeps focus across live changes');
+  check('A2 live snapshots leave the focused settings sidebar node in place');
+
+  // A3: partial live updates only map what changed and stay under 8 ms median with 3000 rows.
+  liveSocket = await openLive();
+  const bulk = Array.from({ length: 3000 }, (_, i) => ({ id: i + 1, file: 'sample-' + i + '.bin', url: 'https://downloads.example.test/' + i, status: 'Downloading', size: 1000000000, downloaded: 1000000, speed: 1024, category: 'General', source: 'web' }));
+  liveSocket.send(JSON.stringify({ type: 'full', downloads: bulk, categories: [], queues: [], speed: 1024, free: 1000000000 }));
+  await eventually(async () => await page.locator('#tbody tr').count() === 3000);
+  await page.evaluate(() => {
+    window.__a3Times = [];
+    window.__a3Orig = window.WM.applySnapshot;
+    window.WM.applySnapshot = function (...args) {
+      const started = performance.now();
+      const result = window.__a3Orig.apply(this, args);
+      window.__a3Times.push(performance.now() - started);
+      return result;
+    };
+  });
+  for (let i = 0; i < 20; i++) {
+    liveSocket.send(JSON.stringify({ type: 'changes', set: [{ id: (i % 3000) + 1, downloaded: 1000000 + (i + 1) * 2000 }] }));
+    await sleep(40);
+  }
+  await sleep(200);
+  const a3Times = await page.evaluate(() => { const t = window.__a3Times; window.WM.applySnapshot = window.__a3Orig; return t; });
+  assert.equal(a3Times.length, 20, 'twenty live handlers measured');
+  const a3Sorted = a3Times.slice().sort((a, b) => a - b);
+  const a3Median = a3Sorted[Math.floor(a3Sorted.length / 2)], a3Worst = Math.max(...a3Times);
+  console.log(`A3 3000 rows, 20 progress changes: median ${a3Median.toFixed(2)} ms, worst ${a3Worst.toFixed(2)} ms`);
+  assert.ok(a3Median < 8, `median live snapshot handler under 8 ms (got ${a3Median.toFixed(2)} ms)`);
+  check('A3 a 3000-row progress change maps only changed items and stays under 8 ms median');
+
+  // A4: activity log rows update in place so selected log text survives live details.
+  liveSocket = await openLive();
+  await rowFor('sample-debian').locator('.filename').click();
+  await page.locator('#details').waitFor({ state: 'visible' });
+  await page.locator('#detail-tab-activity').click();
+  await page.locator('#detail-log li span').first().waitFor({ state: 'visible' });
+  await page.evaluate(() => {
+    const span = document.querySelector('#detail-log li span');
+    window.__a4Node = span.firstChild;
+    window.__a4Text = span.textContent;
+    const range = document.createRange();
+    range.setStart(span.firstChild, 0);
+    range.setEnd(span.firstChild, Math.min(12, span.textContent.length));
+    const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range);
+  });
+  for (let i = 0; i < 3; i++) {
+    liveSocket.send(JSON.stringify({ type: 'details', id: 1, details: fixtureDetails(1, '/downloads/live-log-' + i + '.bin') }));
+    await sleep(150);
+  }
+  const a4Kept = await page.evaluate(() => {
+    const selection = getSelection();
+    const span = document.querySelector('#detail-log li span');
+    return !!span && span.firstChild === window.__a4Node && window.__a4Node.isConnected
+      && selection.rangeCount === 1 && selection.anchorNode === window.__a4Node
+      && selection.toString() === window.__a4Text.slice(0, 12);
+  });
+  assert.equal(a4Kept, true, 'activity log text selection survives live details');
+  await page.locator('#close-details').click();
+  await page.locator('#details').waitFor({ state: 'hidden' });
+  check('A4 activity log rows update in place and keep their text selection');
+
+  // A6: a Complete download is always 100%, even when the stored byte count is one short.
+  liveSocket = await openLive();
+  const completed = preview.state().downloads.find((d) => d.id === 3);
+  completed.downloaded = completed.size - 1;
+  liveSocket.send(JSON.stringify(fullSnapshot()));
+  await eventually(async () => (await rowFor('sample-documentation').locator('.pct').textContent()) === '100%');
+  const phoneMeta = await rowFor('sample-documentation').locator('.phone-meta').textContent();
+  assert.ok(phoneMeta.includes('100%'), `phone card shows 100% (got ${phoneMeta})`);
+  check('A6 a finished download reads 100% in the list and on the phone card');
+
+  // A5: settings drafts ask before leaving and sign out, and are cleared by leaving and signedOut().
+  liveSocket = await openLive();
+  await page.locator('#btn-settings').click();
+  await page.locator('#settings-form').waitFor({ state: 'visible' });
+  await page.locator('[data-setting="max_connections"]').fill('9');
+  assert.ok(await page.evaluate(() => Object.keys(window.settingsDraft).length) > 0, 'settings draft recorded');
+  const beforeLeave = discardPrompts;
+  await page.locator('#sidebar .side-back').click();
+  await page.locator('#view-list').waitFor({ state: 'visible' });
+  assert.equal(discardPrompts, beforeLeave + 1, 'leaving settings with a draft asks first');
+  assert.equal(await page.evaluate(() => Object.keys(window.settingsDraft).length), 0, 'leaving discards the settings draft');
+  await page.locator('#btn-settings').click();
+  await page.locator('#settings-form').waitFor({ state: 'visible' });
+  await page.locator('[data-setting="max_connections"]').fill('10');
+  const beforeLogout = discardPrompts;
+  await page.locator('#btn-account').click(); await menuItem('Sign out').click();
+  await page.locator('#login-panel').waitFor({ state: 'visible' });
+  assert.equal(discardPrompts, beforeLogout + 1, 'signing out with a settings draft asks first');
+  assert.equal(await page.evaluate(() => Object.keys(window.settingsDraft || {}).length), 0, 'signedOut clears the settings draft');
+  check('A5 settings drafts prompt before leaving or signing out and are cleared afterwards');
+
   assert.deepEqual(errors, [], 'no uncaught browser errors');
   console.log(`web: ${checks} checks passed; screenshots in target/web-shots`);
 } finally { await context.close(); await browser.close(); await preview.close(); }

@@ -285,6 +285,15 @@ function viewItems() {
   return list;
 }
 
+W.updateLiveRows = function (ids) {
+  for (const id of ids) {
+    var row = rows[id];
+    if (!row || shown.indexOf(id) < 0) continue;
+    var item = W.item(id);
+    if (item) updateRow(row, item);
+  }
+};
+
 W.viewTitle = function () {
   var v = W.state.view;
   if (v.type === 'category') return W.categoryName(v.id);

@@ -128,6 +128,7 @@ function signedOut() {
   W.items = []; W.categories = []; W.queues = []; pendingAdditions.clear(); renderAdditionResults();
   for (const input of document.querySelectorAll('input[type="password"]')) input.value = '';
   dirty.clear(); managementCache.clear();
+  if (W.clearSettingsDrafts) W.clearSettingsDrafts();
   for (const dialog of document.querySelectorAll('dialog[open]')) { try { dialog.close('cancel'); } catch { /* already closed */ } }
   if (W.onSignedOut) W.onSignedOut();
   showLogin();
@@ -153,7 +154,7 @@ $('login-form').addEventListener('submit', async (e) => {
   finally { $('login-submit').disabled = false; }
 });
 $('logout').addEventListener('click', async () => {
-  if (dirty.size && !confirm(T('Discard unsaved changes?'))) return;
+  if ((dirty.size || hasSettingsDraft()) && !confirm(T('Discard unsaved changes?'))) return;
   try { await api('v1/auth/logout', { post: true }); signedOut(); } catch (e) { W.toast(message(e), true); }
 });
 $('owner-login').addEventListener('click', () => showLogin());
@@ -165,7 +166,7 @@ let lastLiveRender = 0, liveRevision = 0;
 function onData(next, info) {
   if (!authenticated) return;
   liveRevision++;
-  data = next; W.state.offline = false; failures = 0; W.setOffline(false);
+  data = next; failures = 0; W.setOffline(false);
   if (W.applySnapshot) W.applySnapshot(next, info);
 }
 function onDetails(id, d, error) {
@@ -198,7 +199,7 @@ function refresh() {
       if (!Array.isArray(next.downloads) || !Array.isArray(next.queues) || !Array.isArray(next.categories)) throw new Error('Invalid snapshot');
       if (!authenticated) return;
       if (liveRevision === liveRevisionAt) {
-        data = next; failures = 0; W.state.offline = false; W.state.failed = false; W.setOffline(false);
+        data = next; failures = 0; W.setOffline(false);
         if (W.applySnapshot) W.applySnapshot(next, { structure: true });
         else W.refresh();
       }
@@ -309,8 +310,11 @@ function askDuplicate(result) {
 
 /* ---------- offline and connection state ---------- */
 W.setOffline = function (offline, hasSnapshot, reason) {
-  W.state.offline = !!offline;
-  W.state.failed = !!offline && !!hasSnapshot;
+  offline = !!offline;
+  const failed = offline && !!hasSnapshot;
+  if (W.state.offline === offline && W.state.failed === failed) return;
+  W.state.offline = offline;
+  W.state.failed = failed;
   const strip = $('offline-strip'), fail = $('failbar');
   if (strip) { strip.hidden = !(offline && !hasSnapshot); const text = $('offline-text'); if (text) W.setText(text, T('Waiting for the server. Retrying automatically...')); }
   if (fail) {
@@ -330,7 +334,7 @@ for (const name of ['pointerdown', 'keydown']) document.addEventListener(name, (
   lastActivity = Date.now(); api('v1/auth/activity', { post: true }).catch(() => {});
 }, { passive: true });
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') { refresh(); if (typeof MDMLive !== 'undefined' && MDMLive.resume) MDMLive.resume(); }
+  if (document.visibilityState === 'visible') refresh();
   else stopPolling();
 });
 window.addEventListener('pageshow', (e) => { if (e.persisted) restoreSession().catch(() => signedOut()); });

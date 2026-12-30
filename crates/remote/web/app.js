@@ -41,10 +41,44 @@ function categoryKind(c) {
 W.applySnapshot = function (next, info) {
   if (!next) return;
   var wasLoading = W.state.loading;
+  var partial = info && info.structure === false && Array.isArray(info.ids);
+  if (partial) {
+    for (const id of info.ids) {
+      var raw = null;
+      for (const candidate of next.downloads || []) if (String(candidate.id) === String(id)) { raw = candidate; break; }
+      var existing = W.itemById && W.itemById.get(String(id));
+      if (!raw || !existing) { partial = false; break; }
+      var mapped = W.mapDownload(raw);
+      mapped._order = existing._order;
+      Object.assign(existing, mapped);
+    }
+    if (partial) {
+      W.state.loading = false;
+      W.state.lastSnapshot = { speed: next.speed || 0, free: next.free };
+      W.state.speedSamples.push(next.speed || 0);
+      if (W.state.speedSamples.length > 60) W.state.speedSamples.shift();
+      if (W.state.page === 'list') {
+        W.updateLiveRows(info.ids);
+        var sortKey = W.state.sort.key;
+        if (sortKey === 'progress' || sortKey === 'size' || sortKey === 'eta') {
+          var now = Date.now();
+          if (now - lastLiveRender >= 1000) { lastLiveRender = now; W.refresh(); }
+        }
+      }
+      W.updateHeader();
+      if (detailId && byId(detailId) && info.ids.some(function (id) { return String(id) === String(detailId); })) {
+        renderDetailProgress(byId(detailId));
+        var partialWindow = W.currentWindow && W.currentWindow(); if (partialWindow) partialWindow.update();
+      }
+      return;
+    }
+  }
   W.state.loading = false;
   W.categories = (next.categories || []).map(function (c) { return { id: c.key, name: T(c.name), folder: c.folder || '', types: c.types || '', kind: categoryKind(c), custom_id: c.custom_id }; });
   W.queues = (next.queues || []).map(function (q) { return { id: q.name, name: T(q.name), running: !!q.running, concurrent: q.files_at_once || 1, ids: q.ids || [], schedule: q.schedule || {} }; });
-  W.items = (next.downloads || []).map(function (x, index) { var m = W.mapDownload(x); if (m._order === undefined) m._order = index; return m; });
+  var itemById = new Map();
+  W.items = (next.downloads || []).map(function (x, index) { var m = W.mapDownload(x); if (m._order === undefined) m._order = index; itemById.set(String(m.id), m); return m; });
+  W.itemById = itemById;
   W.state.lastSnapshot = { speed: next.speed || 0, free: next.free };
   var sidebarSig = JSON.stringify(W.categories) + JSON.stringify(W.queues.map(function (q) { return [q.id, q.name, q.running]; }));
   var sidebarChanged = sidebarSig !== lastSidebarSig;
@@ -53,19 +87,15 @@ W.applySnapshot = function (next, info) {
   if (W.state.speedSamples.length > 60) W.state.speedSamples.shift();
   for (const id of Object.keys(W.state.selected)) if (!W.item(id)) delete W.state.selected[id];
   if (W.state.page === 'list') {
-    var sort = W.state.sort.key;
-    var hold = !info || !info.structure ? (sort !== 'progress' && sort !== 'size' && sort !== 'eta') && !wasLoading : false;
-    if (!W.rebuildList) { /* before init */ }
-    else if (hold && !wasLoading) W.refresh({ soft: true });
+    var hold = !info || !info.structure ? (W.state.sort.key !== 'progress' && W.state.sort.key !== 'size' && W.state.sort.key !== 'eta') && !wasLoading : false;
+    if (hold && !wasLoading) W.refresh({ soft: true });
     else W.refresh();
     if (sidebarChanged) W.buildSidebar(); else W.updateSidebar();
-  } else if (W.state.page === 'settings') {
-    W.buildSidebar();
   }
   W.updateHeader();
   if (detailId && byId(detailId)) {
     var raw = byId(detailId);
-    if (info && Array.isArray(info.ids) && info.ids.indexOf(detailId) < 0) { /* untouched download */ }
+    if (info && Array.isArray(info.ids) && !info.ids.some(function (id) { return String(id) === String(detailId); })) { /* untouched download */ }
     else { renderDetailProgress(raw); var win = W.currentWindow && W.currentWindow(); if (win) win.update(); }
   }
   if (W.syncAdd) W.syncAdd();
@@ -91,8 +121,9 @@ W.setSpeedSamples = function () {};
 
 /* ---------- pages ---------- */
 var listScroll = 0;
+function hasSettingsDraft() { return typeof settingsDraft !== 'undefined' && settingsDraft && Object.keys(settingsDraft).length > 0; }
 function confirmDiscardDetails() {
-  if (!detailForms.some(function (f) { return dirty.has(f); })) return true;
+  if (!detailForms.some(function (f) { return dirty.has(f); }) && !hasSettingsDraft()) return true;
   if (!confirm(T('Discard unsaved changes?'))) return false;
   return true;
 }
@@ -113,6 +144,7 @@ W.showPage = function (page) {
 W.backToList = function () {
   if (!confirmDiscardDetails()) return;
   if (detailForms.some(function (f) { return dirty.has(f); })) closeDetails();
+  if (hasSettingsDraft()) W.clearSettingsDrafts();
   W.showPage('list');
   W.closeDrawer();
   refresh();
@@ -305,7 +337,7 @@ function init() {
     W.closeMenu(); W.closeDrawer();
     if (W.state.page === 'list') W.rebuildList();
   });
-  window.addEventListener('beforeunload', function (e) { if (dirty.size) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', function (e) { if (dirty.size || hasSettingsDraft()) { e.preventDefault(); e.returnValue = ''; } });
 
   /* register every real form for dirty tracking */
   for (const form of document.querySelectorAll('form')) {

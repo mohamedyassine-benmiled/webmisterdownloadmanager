@@ -178,7 +178,6 @@ function renderQueues(wrap) {
 }
 function queuesForm() {
   var form = W.el('form', { id: 'queue-form', class: 'editor', hidden: true });
-  form.innerHTML = '';
   form.append(
     W.el('h4', { text: T('Edit queue') }),
     W.el('input', { id: 'queue-old-name', type: 'hidden' }),

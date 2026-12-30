@@ -119,15 +119,6 @@
 #server-url { width: 100%; max-width: 520px; height: 30px; }
 #device-pair-form { display: grid; grid-template-columns: minmax(0, 260px) auto; gap: 12px; align-items: end; margin-top: 12px; }
 #device-list { margin-top: 16px; }
-.btn, .tb-btn, .icon-btn, .btn-link { font: inherit; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 32px; padding: 0 12px; border: 1px solid var(--control-line); border-radius: 3px; background: var(--surface); color: var(--text); cursor: pointer; white-space: nowrap; font-size: 13px; }
-.btn:hover:not(:disabled) { background: var(--hover); }
-.btn:disabled { opacity: .5; cursor: default; }
-.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-.btn-primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
-.btn-small { height: 28px; padding: 0 8px; }
-.btn-quiet { border-color: transparent; background: transparent; }
-.btn-danger { color: var(--bad); }
 
 /* addition results host inside dialogs/toasts */
 dialog .toasts { position: fixed; z-index: 40; }

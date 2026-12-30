@@ -107,8 +107,15 @@ W.fmtDate = function (t) {
 };
 
 /* ---------- item facts ---------- */
-W.item = function (id) { return (W.items || []).filter(function (i) { return String(i.id) === String(id); })[0] || null; };
-W.pct = function (it) { return it.size ? Math.min(100, it.done / it.size * 100) : null; };
+W.item = function (id) {
+  var mapped = W.itemById && W.itemById.get(String(id));
+  if (mapped) return mapped;
+  return (W.items || []).filter(function (i) { return String(i.id) === String(id); })[0] || null;
+};
+W.pct = function (it) {
+  if (it.state === 'finished' || it.status === 'Complete') return 100;
+  return it.size ? Math.min(100, it.done / it.size * 100) : null;
+};
 W.pctText = function (it) {
   var p = W.pct(it);
   return p === null ? '' : Math.floor(p + 1e-6) + '%';
