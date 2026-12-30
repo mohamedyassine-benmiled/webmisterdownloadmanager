@@ -34,6 +34,20 @@ runtime verification; it is not a completed-feature announcement.
 - `misterdownloadmanager-cli health` checks the application loop, listener state and auth storage;
   the Docker image declares it as its healthcheck. This is not an external TLS reachability probe.
 
+## Live updates
+
+The Web UI connects to `/api/v1/live` over WebSocket (owner cookie only; no device tokens).
+The server sends a `full` snapshot first, then `changes` with `set`, `new`, `gone`, `order`
+and `rest` where only differences appear, plus `beat` heartbeats. `visible` pauses updates
+when no page is visible; `watch` subscribes to a download's `details` (every 0.5 s, or 1 s
+for torrents); `sync` returns a numbered `full`.
+The producer asks the app for the list once for all pages: every 250 ms while a download is
+running (speeds updated on every second tick), otherwise every 1 s. Details and session checks
+run every 0.5/1 s and 2 s; WebSocket pings are sent every 20 s, a silent connection (60 s) ends.
+Limits: 32 live connections, 4096-byte messages/frames, 10 s sends; excess pages get 503 `busy`.
+Connections close with 1008 on invalid messages and 4401 when the session ends.
+Without WebSocket upgrades the page falls back to polling `/api/v1/downloads` every 1.5 s.
+
 ## Verification
 
 ### Build prerequisites after the upstream 0.5.2 merge

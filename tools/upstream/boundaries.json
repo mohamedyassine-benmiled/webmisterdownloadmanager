@@ -10,6 +10,8 @@
     "crates/remote/src/auth.rs",
     "crates/remote/src/web_auth.rs",
     "crates/remote/src/http/web.rs",
+    "crates/remote/src/http/live.rs",
+    "crates/remote/tests/live.rs",
     "extension/remote.js",
     "tools/extension/remote.test.mjs",
     "tools/extension/preview.mjs",

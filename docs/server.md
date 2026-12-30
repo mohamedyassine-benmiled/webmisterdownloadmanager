@@ -272,6 +272,9 @@ reply is lost can still have been accepted by the server; the extension does not
 retry it. Check the web list before sending again. Torrent metadata requests still use the
 existing `pending` acknowledgment; persistent job IDs and durable capture acceptance are planned.
 
+Put a reverse proxy that passes WebSocket upgrades for `/api/v1/live` in front of the server.
+Without them the page still works, asking `/api/v1/downloads` every 1.5 seconds.
+
 ## What a server doesn't do
 
 - Video pages (yt-dlp) and image galleries need their helpers, which the image doesn't include.
