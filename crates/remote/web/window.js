@@ -263,7 +263,7 @@ function fileToolsPanel() {
 /* ---------- lower panels ---------- */
 function connectionsPanel() {
   var map = W.el('div', { class: 'map', id: 'detail-segments' });
-  real.segEmpty = W.el('span', { text: W.t('noConn') });
+  real.segEmpty = W.el('span', { text: T('No active connections') });
   map.appendChild(real.segEmpty);
   var tbody = W.el('tbody', { id: 'detail-connections' });
   var table = W.el('div', { class: 'table-wrap', tabindex: '0', role: 'group', 'aria-label': T('Connections') },
@@ -285,25 +285,18 @@ function updateActivityNode(list, log) {
   while (list.children.length > entries.length) list.lastElementChild.remove();
 }
 function updateConnectionsNode(tbody, conns) {
-  var list = conns.length ? conns.map(function (c) { return { kind: 'conn', c: c }; }) : [{ kind: 'empty' }];
+  var list = conns.map(function (c) { return { kind: 'conn', c: c }; });
   for (var i = 0; i < list.length; i++) {
     var item = list[i];
     var tr = tbody.children[i];
     if (!tr) { tr = W.el('tr'); tbody.appendChild(tr); }
     if (tr.dataset.kind !== item.kind) {
       W.clear(tr); tr.dataset.kind = item.kind;
-      if (item.kind === 'conn') {
-        tr.append(W.el('td'), W.el('td', null, W.el('bdi', { dir: 'ltr' })), W.el('td', { class: 'wrap' }, W.el('bdi', { dir: 'ltr' })));
-      } else {
-        tr.append(W.el('td', { colspan: '3', class: 'muted' }));
-      }
+      tr.append(W.el('td'), W.el('td', null, W.el('bdi', { dir: 'ltr' })), W.el('td', { class: 'wrap' }, W.el('bdi', { dir: 'ltr' })));
     }
-    if (item.kind === 'empty') W.setText(tr.firstChild, W.t('noConn'));
-    else {
-      W.setText(tr.children[0], num(item.c.id));
-      W.setText(tr.children[1].firstChild, W.fmtSize(item.c.downloaded));
-      W.setText(tr.children[2].firstChild, T(item.c.status));
-    }
+    W.setText(tr.children[0], num(item.c.id));
+    W.setText(tr.children[1].firstChild, W.fmtSize(item.c.downloaded));
+    W.setText(tr.children[2].firstChild, T(item.c.status));
   }
   while (tbody.children.length > list.length) tbody.lastElementChild.remove();
 }
@@ -314,15 +307,15 @@ function activityPanel() {
 }
 
 function torrentFilesPanel() {
-  return { node: real.torrentForm, update: function () {} };
+  return { node: real.torrentForm, update: function () {}, framed: true };
 }
 
 function peersPanel() {
-  return { node: W.el('div', { class: 'table-wrap', tabindex: '0', role: 'group', 'aria-label': W.t('w_peers') }, real.torrentPeers), update: function () {} };
+  return { node: W.el('div', { class: 'table-wrap', tabindex: '0', role: 'group', 'aria-label': W.t('w_peers') }, real.torrentPeers), update: function () {}, framed: true };
 }
 
 function trackersPanel() {
-  return { node: [W.el('h3', { text: T('Trackers') }), real.torrentTrackers, real.trackersForm], update: function () {} };
+  return { node: [W.el('h3', { text: T('Trackers') }), real.torrentTrackers, real.trackersForm], update: function () {}, framed: true };
 }
 
 function generalPanel() {
@@ -343,7 +336,7 @@ function generalPanel() {
     W.el('label', { class: 'check' }, real.ends, W.el('span', { text: T('First and last pieces first') })),
     W.el('div', { class: 'save-row' }, W.el('button', { type: 'submit', form: 'torrent-form', class: 'win-btn', text: T('Save torrent changes') })),
     actions);
-  return { node: node, update: function () {} };
+  return { node: node, update: function () {}, framed: true };
 }
 
 /* ---------- open / update / close ---------- */
@@ -412,16 +405,18 @@ W.openWindow = function (id, opener, tab, ltab) {
 
   /* Panels stay in the DOM and only toggle hidden, so shared real forms keep their form association. */
   var upperCache = {}, lowerCache = {};
+  function panelNodes(container, view) {
+    var nodes = (Array.isArray(view.node) ? view.node : [view.node]).filter(Boolean);
+    nodes.forEach(function (node) { container.appendChild(node); });
+    return nodes;
+  }
   function showUpper(tab) {
     activeUpper = tab;
     if (!upperCache[tab]) {
       var view = (UPPER[tab] || UPPER.status)();
-      var node = W.el('div', { class: 'panel-content', 'data-panel': tab });
-      W.append(node, view.node);
-      upperPanel.appendChild(node);
-      upperCache[tab] = { node: node, view: view };
+      upperCache[tab] = { nodes: panelNodes(upperPanel, view), view: view };
     }
-    Object.keys(upperCache).forEach(function (k) { upperCache[k].node.hidden = k !== tab; });
+    Object.keys(upperCache).forEach(function (k) { upperCache[k].nodes.forEach(function (n) { n.hidden = k !== tab; }); });
     up = upperCache[tab].view;
     upperPanel.setAttribute('aria-labelledby', 'win-upper-' + tab);
     if (up.update) up.update();
@@ -430,14 +425,11 @@ W.openWindow = function (id, opener, tab, ltab) {
     activeLower = tab;
     if (!lowerCache[tab]) {
       var view = (LOWER[tab] || LOWER.connections)();
-      var node = W.el('div', { class: 'panel-content', 'data-panel': tab });
-      W.append(node, view.node);
-      lowerPanel.appendChild(node);
-      lowerCache[tab] = { node: node, view: view };
+      lowerCache[tab] = { nodes: panelNodes(lowerPanel, view), view: view };
     }
-    Object.keys(lowerCache).forEach(function (k) { lowerCache[k].node.hidden = k !== tab; });
+    Object.keys(lowerCache).forEach(function (k) { lowerCache[k].nodes.forEach(function (n) { n.hidden = k !== tab; }); });
     low = lowerCache[tab].view;
-    lowerPanel.classList.toggle('framed', tab !== 'activity');
+    lowerPanel.classList.toggle('framed', !!low.framed);
     lowerPanel.setAttribute('aria-labelledby', 'win-lower-' + tab);
     if (low.update) low.update();
   }
@@ -655,14 +647,14 @@ function applyDetails(id, x, d, full) {
     var marks = map.querySelectorAll('.seg-mark'), fills = map.querySelectorAll('.seg-fill');
     for (var i = marks.length - 1; i >= segs.length; i--) { marks[i].remove(); fills[i].remove(); }
     for (var j = marks.length; j < segs.length; j++) {
-      map.appendChild(W.el('span', { class: 'seg-mark' }));
       map.appendChild(W.el('span', { class: 'seg-fill' }));
+      map.appendChild(W.el('span', { class: 'seg-mark' }));
     }
     marks = map.querySelectorAll('.seg-mark'); fills = map.querySelectorAll('.seg-fill');
     var liveMap = !!(size && segs.length);
     map.classList.toggle('empty', !liveMap);
     real.segEmpty.hidden = liveMap;
-    if (!liveMap) W.setText(real.segEmpty, W.t('noConn'));
+    if (!liveMap) W.setText(real.segEmpty, T('No active connections'));
     if (liveMap) {
       segs.forEach(function (seg, index) {
         var start = Math.max(0, Math.min(100, seg.start / size * 100));
@@ -781,7 +773,7 @@ function renderTorrentTree(t) {
     if (node.dir) { node.sizeCell = sizeCell; node.doneCell = doneCell; }
     else {
       W.setText(sizeCell, W.fmtSize(node.file.size));
-      W.setText(doneCell, node.file.downloaded == null ? '—' : node.file.size ? fmtCount(Math.min(100, Math.max(0, 100 * node.file.downloaded / node.file.size)), 1, 1) + '%' : '—');
+      W.setText(doneCell, node.file.downloaded == null ? '—' : node.file.size ? fmtCount(Math.min(100, Math.max(0, 100 * node.file.downloaded / node.file.size)), 0, 1) + '%' : '—');
     }
     node.tr = W.el('tr', null, nameTd, W.el('td', { class: 'num' }, sizeCell), W.el('td', { class: 'num' }, doneCell));
     body.appendChild(node.tr);

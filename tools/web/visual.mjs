@@ -3,7 +3,7 @@
 // Usage: node tools/web/visual.mjs <reference-folder>
 import { readFileSync, readdirSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { startPreview } from './preview.mjs';
 
@@ -40,8 +40,8 @@ function torrentFor(it) {
   ];
   return {
     hash: '0123456789012345678901234567890123456789', metadata_available: true, files_truncated: false, busy: false,
-    uploaded: Math.round(it.up || 0), upload_limit_kb: 0, in_order: false, ends_first: false, files,
-    peers: it.peers ? Array.from({ length: Math.min(it.peers, 6) }, (_, i) => ({ address: (i % 2 ? '198.51.100.' : '192.0.2.') + (14 + i * 7) + ':' + (50000 + i * 137), client: 'Sample client 3.' + (i % 7), downloaded: 2048 * (i + 1), uploaded: 1024 * (i + 1) })) : [],
+    uploaded: Math.round((it.done || 0) * (it.seeding ? 1.84 : 0.12)), upload_limit_kb: 0, in_order: false, ends_first: false, files,
+    peers: it.peers ? Array.from({ length: it.peers }, (_, i) => ({ address: (i % 2 ? '198.51.100.' : '192.0.2.') + (14 + i * 7) + ':' + (50000 + i * 137), client: 'Sample client 3.' + (i % 7), downloaded: 2048 * (i + 1), uploaded: 1024 * (i + 1) })) : [],
     trackers: ['udp://tracker.example.test:6969/announce', 'https://backup-tracker.example.test/announce'],
     pieces_complete: 140, pieces_total: 240
   };
@@ -109,6 +109,7 @@ const RECIPES = {
     await page.locator('[data-setting="many_connections"]').check();
     await page.locator('[data-setting="global_limit_on"]').check();
     await page.locator('[data-setting="global_limit_kb"]').fill('4096');
+    await page.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
     await page.waitForTimeout(250);
   } },
   '13-settings-queues.png': { setup: async (page) => {
@@ -141,7 +142,7 @@ const RECIPES = {
   '26-stats.png': { blocked: 'Statistics are a Stage 6 backend feature.' },
   '27-files.png': { blocked: 'Server file browser is a Stage 5 backend feature.' },
   '28-phone-selection.png': { setup: async (page) => { await ready(page); await page.locator('#btn-list').click(); await page.locator('dialog.menu .mi').filter({ hasText: 'Select' }).click(); const rows = page.locator('#tbody tr td.c-name'); await rows.nth(0).click(); await rows.nth(1).click(); await page.locator('#selbar').waitFor({ state: 'visible' }); await page.waitForTimeout(200); } },
-  '29-phone-add.png': { setup: async (page) => { await ready(page); await page.locator('#bottombar [data-k="add"]').click(); await page.locator('#add-panel').waitFor({ state: 'visible' }); await page.locator('#add-text').fill('https://files.example.test/sample-big.iso'); await page.waitForTimeout(250); } },
+  '29-phone-add.png': { setup: async (page) => { await ready(page); await page.locator('#bottombar [data-k="add"]').click(); await page.locator('#add-panel').waitFor({ state: 'visible' }); await page.locator('#add-text').fill('https://files.example.test/sample-big.iso'); await page.mouse.move(1, 1); await page.waitForTimeout(250); } },
   '30-phone-drawer.png': { theme: 'dark', setup: async (page) => { await ready(page); await page.locator('#pb-view').click(); await page.locator('#sidebar .side-item').first().waitFor({ state: 'visible' }); await page.waitForTimeout(250); } },
   '31-phone-settings.png': { setup: async (page) => {
     await ready(page); await page.locator('#bottombar [data-k="settings"]').click();
@@ -152,6 +153,7 @@ const RECIPES = {
     await page.locator('[data-setting="many_connections"]').check();
     await page.locator('[data-setting="global_limit_on"]').check();
     await page.locator('[data-setting="global_limit_kb"]').fill('4096');
+    await page.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
     await page.waitForTimeout(250);
   } },
   '32-window-error.png': { setup: async (page) => { await ready(page); await openRow(page, 'sample-dataset-mirror'); await page.waitForTimeout(250); } },
@@ -173,7 +175,7 @@ const NOTES = {
   '10-add-torrent.png': 'Top position, Start/Now, Add torrent and free space match; mock file checklist, Folder on the server and More options are unavailable in the real Add API, so the dialog is shorter.',
   '12-settings-connection.png': 'Sidebar sections, rows, paired speed limits and 3 unsaved changes match; real schema has fewer Connection fields (no simultaneous downloads/retries/timeout or per-download limiter UI beyond real fields).',
   '13-settings-queues.png': 'List, editing highlight, subtitle and editor layout match; server has no queue reorder operation so drag handle/up/down are omitted; Delete queue is kept inside the editor.',
-  '14-settings-security.png': 'Real security rows match layout; password Replace/Remove remains the separate real credentials form, and real ban/credential sections add differences.',
+  '14-settings-security.png': 'Real security rows match layout; Password Replace jumps to the real credentials form (no Remove), and real ban/credential sections add differences below.',
   '15-settings-search.png': 'Real labels searched; number of matches differs from mock Placeholder fields.',
   '17-rtl.png': 'Real RTL is Arabic (lang=ar) because the shipped app follows the server language; mock used English labels with forced dir=rtl.',
   '18-rtl-window.png': 'Same Arabic RTL note as 17.',
@@ -237,6 +239,7 @@ const files = readdirSync(refDir).filter((f) => f.toLowerCase().endsWith('.png')
 const results = [];
 let captured = 0, blocked = 0, perfect = 0;
 for (const file of files) {
+  if (process.env.GEOMETRY_ONLY === '1') break;
   const spec = RECIPES[file];
   const refPath = join(refDir, file);
   const size = pngSize(refPath);
@@ -280,6 +283,96 @@ for (const file of files) {
     await context.close();
   }
 }
+
+/* ---------- geometry check: same states in the mock-up (M) and the shipped page ---------- */
+const GEOMETRY = {
+  '05-window-light.png': { hash: '#open=1&freeze=1&note=0', elements: [
+    ['dialog', 'dialog.dlwin', 'dialog.dlwin'], ['tabs', 'dialog.dlwin .tabs', 'dialog.dlwin .tabs'], ['map', '.map', '.map'],
+    ['table', '.lower-panel .table-wrap', '.lower-panel .table-wrap'], ['firstButton', '.win-actions .win-btn', '.win-actions .win-btn'],
+    ['lowerPanel', '.lower-panel', '.lower-panel']
+  ] },
+  '07-torrent-window.png': { hash: '#open=2&freeze=1&note=0', elements: [
+    ['dialog', 'dialog.dlwin', 'dialog.dlwin'], ['tabs', 'dialog.dlwin .tabs', 'dialog.dlwin .tabs'],
+    ['lowerPanel', '.lower-panel', '.lower-panel'], ['table', '.lower-panel .table-wrap', '.lower-panel .table-wrap'],
+    ['firstButton', '.lower-panel .save-row .win-btn', '.lower-panel .save-row .win-btn']
+  ] },
+  '10-add-torrent.png': { hash: '#add=torrent&freeze=1&note=0', elements: [
+    ['dialog', 'dialog.add', 'dialog.add'], ['firstRow', 'dialog.add .detect-head', 'dialog.add .detect-head'],
+    ['firstButton', 'dialog.add .dlg-foot .btn-primary', 'dialog.add .dlg-foot .btn-primary'], ['footer', 'dialog.add .dlg-foot', 'dialog.add .dlg-foot']
+  ] },
+  '12-settings-connection.png': { hash: '#view=settings&section=connection&dirty=1&freeze=1&note=0', elements: [
+    ['heading', '#set-wrap .set-group h3', '#set-wrap .set-group h3'], ['firstRow', '#set-wrap .set-group .set-row', '#set-wrap .set-group .set-row'],
+    ['firstButton', '#savebar .btn-primary', '#savebar .btn-primary'], ['savebar', '#savebar', '#savebar']
+  ] },
+  '13-settings-queues.png': { hash: '#view=settings&section=queues&edit=1&freeze=1&note=0', elements: [
+    ['heading', '#set-wrap .set-group h3', '#set-wrap .set-group h3'],
+    ['list', '#set-wrap .set-group .set-row .items', '#queue-list'], ['firstRow', '#set-wrap .set-group .set-row .items .item', '#queue-list .item'],
+    ['firstButton', '#set-wrap .set-group .set-row .items .item button', '#queue-list .item button'],
+    ['newQueue', '#set-wrap .set-row > .btn', '#new-queue'], ['editor', '#set-wrap .editor', '#queue-form'],
+    ['formTitle', '#set-wrap .editor h4', '#queue-form h4'], ['fields', '#set-wrap .editor .grid2', '#queue-form .grid2'],
+    ['days', '#set-wrap .editor .days', '#queue-form #queue-days'], ['startup', '#set-wrap .editor > .check', '#queue-form > .check'],
+    ['membersLabel', '#set-wrap .editor .field .flabel', '#queue-form .flabel'],
+    ['member', '#set-wrap .editor .items .item', '#queue-members .item']
+  ] },
+  '14-settings-security.png': { hash: '#theme=dark&view=settings&section=security&freeze=1&note=0', elements: [
+    ['heading', '#set-wrap .set-group h3', '#set-wrap .set-group h3'], ['firstRow', '#set-wrap .set-group .set-row', '#set-wrap .set-group .set-row'],
+    ['firstButton', '#set-wrap .set-row button', '#set-wrap .set-row button'], ['subnets', '#set-subnets', '#auth-subnets'],
+    ['proxies', '#set-proxies', '#trusted-proxies']
+  ] },
+  '31-phone-settings.png': { hash: '#view=settings&section=connection&dirty=1&freeze=1&note=0', elements: [
+    ['heading', '#set-wrap .set-group h3', '#set-wrap .set-group h3'], ['firstRow', '#set-wrap .set-group .set-row', '#set-wrap .set-group .set-row'],
+    ['limitRow', '#row-globallimit', '[data-row="global_limit_on global_limit_kb"]'],
+    ['firstButton', '#savebar .btn-primary', '#savebar .btn-primary'], ['savebar', '#savebar', '#savebar']
+  ] },
+  '33-window-finished.png': { hash: '#theme=dark&open=5&tab=filetools&freeze=1&note=0', elements: [
+    ['dialog', 'dialog.dlwin', 'dialog.dlwin'], ['tabs', 'dialog.dlwin .tabs', 'dialog.dlwin .tabs'],
+    ['lowerPanel', '.lower-panel', '.lower-panel'], ['map', '.map', '.map'], ['table', '.lower-panel .table-wrap', '.lower-panel .table-wrap'],
+    ['firstButton', '.tool-buttons button', '.tool-buttons button']
+  ] }
+};
+const mockIndex = pathToFileURL(join(dirname(refDir), 'index.html')).href;
+const rectOf = (page, selector) => page.evaluate((sel) => {
+  const node = document.querySelector(sel);
+  if (!node) return null;
+  const r = node.getBoundingClientRect();
+  return { x: +r.x.toFixed(1), y: +r.y.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) };
+}, selector);
+const geometryResults = [];
+for (const [file, geo] of Object.entries(GEOMETRY)) {
+  const spec = RECIPES[file];
+  const size = pngSize(join(refDir, file));
+  const theme = spec.theme || 'light';
+  /* Mock-up page (M), test-only local file with its own hash state. */
+  const mctx = await browser.newContext({ viewport: size, colorScheme: theme === 'dark' ? 'dark' : 'light' });
+  const mpage = await mctx.newPage();
+  await mpage.goto(mockIndex + geo.hash, { waitUntil: 'load' });
+  await mpage.waitForTimeout(500);
+  /* Real page */
+  const rctx = await browser.newContext({ viewport: size, colorScheme: theme === 'dark' ? 'dark' : 'light' });
+  await rctx.addInitScript((t) => { try { localStorage.setItem('mdm-ui-theme', t); } catch (e) { /* about:blank */ } }, theme);
+  const rpage = await rctx.newPage();
+  await rpage.goto(preview.url.replace(/\/$/, '/') + setupQuery(file, spec), { waitUntil: 'domcontentloaded' });
+  await spec.setup(rpage);
+  await rpage.waitForTimeout(250);
+  for (const [name, mSel, rSel] of geo.elements) {
+    const mRect = await rectOf(mpage, mSel), rRect = await rectOf(rpage, rSel);
+    const diff = mRect && rRect ? { x: +(rRect.x - mRect.x).toFixed(1), y: +(rRect.y - mRect.y).toFixed(1), w: +(rRect.w - mRect.w).toFixed(1), h: +(rRect.h - mRect.h).toFixed(1) } : null;
+    const over = diff ? ['x', 'y', 'w', 'h'].some((k) => Math.abs(diff[k]) > 1) : true;
+    const entry = { file, element: name, mock: mRect, real: rRect, diff, over };
+    geometryResults.push(entry);
+    console.log(`geometry ${file.slice(0, 2)} ${name}: M=${mRect ? `${mRect.x},${mRect.y} ${mRect.w}x${mRect.h}` : 'missing'} R=${rRect ? `${rRect.x},${rRect.y} ${rRect.w}x${rRect.h}` : 'missing'} d=${diff ? `x${diff.x} y${diff.y} w${diff.w} h${diff.h}` : 'n/a'}${over ? ' **OVER 1px**' : ''}`);
+  }
+  await mctx.close(); await rctx.close();
+}
+const geoLines = ['# Web UI geometry differences (M vs shipped page)', '', 'Rects are x,y width x height in CSS px. Only rows whose x, y, w or h differs by more than 1 px are listed.', '',
+  '| Ref | Element | Mock-up (M) | Real | d x / y / w / h |', '|---|---|---|---|---|'];
+for (const g of geometryResults.filter((x) => x.over)) {
+  const fmt = (r) => r ? `${r.x},${r.y} ${r.w}x${r.h}` : 'missing';
+  geoLines.push(`| ${g.file} | ${g.element} | ${fmt(g.mock)} | ${fmt(g.real)} | ${g.diff ? `${g.diff.x} / ${g.diff.y} / ${g.diff.w} / ${g.diff.h}` : 'n/a'} |`);
+}
+writeFileSync(join(out, 'geometry.md'), geoLines.join('\n'));
+writeFileSync(join(out, 'geometry.json'), JSON.stringify(geometryResults, null, 2));
+console.log(`geometry: ${geometryResults.filter((g) => g.over).length} of ${geometryResults.length} element rects differ by more than 1 px; details in target/web-redesign/geometry.md`);
 
 const lines = [
   '# Web UI visual comparison report',

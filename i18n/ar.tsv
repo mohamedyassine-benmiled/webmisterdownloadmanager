@@ -13737,3 +13737,6 @@ updater	{got} of {size}	{got} من {size}
 unit	{n} B	{n} بايت
 unit	{n} KB/s	{n} كيلوبايت/ثانية
 unit	{n} MB/s	{n} ميغابايت/ثانية
+	I understand that a /0 rule trusts every address in that family	أفهم أن قاعدة /0 تثق بكل عنوان في تلك العائلة
+	No active connections	لا توجد اتصالات نشطة
+	Replace	استبدال

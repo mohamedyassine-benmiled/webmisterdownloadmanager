@@ -3,16 +3,12 @@
 /* ---------- Add dialog layout: same top as the mock-up, footer at the phone bottom ---------- */
 #add-form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 @media (min-width: 641px) {
-  dialog.add { margin-block-start: 150px; margin-block-end: auto; }
+  dialog.add { margin-block-start: 147.5px; margin-block-end: auto; }
 }
 
 /* ---------- settings layout additions ---------- */
 .view-head .set-search { margin: 0; width: 280px; max-width: 60%; }
-.set-group-title { font-size: 14px; line-height: 20px; font-weight: 600; padding-bottom: 4px; border-bottom: 1px solid var(--line); margin-top: 16px; }
 #set-wrap .set-group > h3 { font-weight: 600; }
-#set-wrap .set-group-title { margin-bottom: 0; }
-#set-wrap .editor { margin-top: 16px; }
-#set-wrap .editor input[type="search"] { height: 30px; }
 #queue-member-options { margin-top: 4px; }
 #queue-member-options:empty { display: none; }
 #queue-member-search { width: 100%; max-width: 420px; }
@@ -98,36 +94,26 @@
 #detail-progress { display: block; }
 
 /* ---------- settings real forms ---------- */
-#set-wrap form { display: flex; flex-direction: column; }
-#settings-form { gap: 0; }
 #settings-form .set-ctl input[type="checkbox"] { margin-top: 0; }
-#set-wrap .editor { margin-top: 16px; }
-#set-wrap .editor h2 { font-size: 16px; line-height: 22px; margin-top: 16px; }
 #set-wrap .editor .field { display: flex; flex-direction: column; gap: 4px; }
 #set-wrap .editor .field > label { font-weight: 600; font-size: 13px; }
 #set-wrap .editor .muted { color: var(--muted); }
 #set-wrap .editor .field-help, #set-wrap .field-help { color: var(--muted); font-size: 12px; line-height: 17px; }
-#set-wrap .editor input, #set-wrap .editor select, #set-wrap .editor textarea { min-height: 0; }
-#set-wrap .editor input:not([type="checkbox"]):not([type="radio"]), #set-wrap .editor select { height: 30px; }
 #set-wrap .editor .field > textarea { min-height: 68px; }
 #set-wrap .editor .save-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
 #set-wrap .editor .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 #set-wrap .editor .grid2 > .wide { grid-column: 1 / -1; }
-#set-wrap .item .row-buttons { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 #set-wrap .item .member-row { gap: 6px; }
 #set-wrap .item .member-row .check { flex: 1; display: flex; align-items: center; gap: 6px; font-weight: 400; }
 #set-wrap .item .member-row .check span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#set-wrap .item .row-buttons .btn, #set-wrap .item > .btn { height: 26px; padding: 0 8px; font-size: 12px; }
-#set-wrap .row-buttons .btn { display: inline-flex; }
 #set-wrap .pair-code { font-family: Consolas, monospace; font-size: 18px; letter-spacing: 1px; }
 #set-wrap #auth-result { color: var(--good); font-size: 13px; }
 #set-wrap .results button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-#set-wrap .set-ctl textarea { width: 260px; min-height: 72px; }
-#set-wrap .set-ctl { align-items: flex-end; }
-#set-wrap .set-row .set-ctl .check { display: flex; align-items: center; gap: 6px; font-weight: 400; }
-#server-url { width: 100%; max-width: 520px; height: 30px; }
+#server-url { width: 100%; max-width: 520px; height: 32px; }
 #device-pair-form { display: grid; grid-template-columns: minmax(0, 260px) auto; gap: 12px; align-items: end; margin-top: 12px; }
 #device-list { margin-top: 16px; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 /* addition results host inside dialogs/toasts */
 dialog .toasts { position: fixed; z-index: 40; }
@@ -135,6 +121,9 @@ dialog .toasts { position: fixed; z-index: 40; }
 @media (max-width: 640px) {
   #set-wrap { padding: 12px 12px 48px; }
   #set-wrap .editor .grid2, #device-pair-form { grid-template-columns: 1fr; }
+  .set-row.limit-row { flex-wrap: wrap; }
+  .set-row.limit-row .set-label { flex: 1 1 100%; }
+  .set-row.limit-row .set-ctl { width: 100%; align-items: flex-start; }
   .dlwin .win-form { grid-template-columns: 1fr; }
   #notices .notice { margin: 4px 8px 0; }
 }

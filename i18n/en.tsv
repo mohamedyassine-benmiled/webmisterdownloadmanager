@@ -3617,7 +3617,7 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	I download with Mister Download Manager: fast, free, and it looks like the download manager you already know. {link}	I download with Mister Download Manager: fast, free, and it looks like the download manager you already know. {link}
 #. web interface text in remote/web/settings.js
-	I understand that a /0 rule trusts every address in that address family	I understand that a /0 rule trusts every address in that address family
+	I understand that a /0 rule trusts every address in that family	I understand that a /0 rule trusts every address in that family
 #. web interface text in remote/web/index.html
 	I understand that nonmatching data at these paths may be replaced.	I understand that nonmatching data at these paths may be replaced.
 #. text in countries.rs
@@ -5039,6 +5039,8 @@
 	No accounts yet	No accounts yet
 #. web interface text in remote/web/core.js
 	No active connection details.	No active connection details.
+#. web interface text in remote/web/window.js
+	No active connections	No active connections
 #. web interface text in remote/web/settings.js
 	No active login bans.	No active login bans.
 #. text in a dialog box
@@ -6213,7 +6215,7 @@
 #. text in remote.rs; web interface text in remote/web/core.js
 #. remote control page (on a phone): a download's state: added, waiting to start
 	Queued	Queued
-#. item in the Categories tree in the main window; text in phone.rs; text in the Scheduler window; web interface text in remote/web/core.js; web interface text in remote/web/settings.js
+#. item in the Categories tree in the main window; text in phone.rs; text in the Scheduler window; web interface text in remote/web/core.js
 #. plural noun: the download queues
 	Queues	Queues
 #. web interface text in remote/web/settings.js
@@ -6432,6 +6434,8 @@
 #. event log entry: a file or folder inside a torrent was renamed (Torrent → Files..., Rename); {name} its new name
 #. {name} = a file name (keep the braces as they are)
 	Renamed to {name}	Renamed to {name}
+#. web interface text in remote/web/settings.js
+	Replace	Replace
 #. web interface text in remote/web/window.js
 	Replace address	Replace address
 #. text in the Batch download window

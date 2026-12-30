@@ -15277,3 +15277,6 @@ updater	{got} of {size}	{got} von {size}
 unit	{n} B	{n} B
 unit	{n} KB/s	{n} KB/s
 unit	{n} MB/s	{n} MB/s
+	I understand that a /0 rule trusts every address in that family	Mir ist klar, dass eine /0-Regel jede Adresse in dieser Adressfamilie zulässt.
+	No active connections	Keine aktiven Verbindungen
+	Replace	Ersetzen

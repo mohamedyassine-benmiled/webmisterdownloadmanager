@@ -300,8 +300,10 @@ function renderConfigRow(row) {
     if (!toggle || !valueField) return null;
     var box = makeControl(toggle, {}, true), value = makeControl(valueField, {}, true);
     value.setAttribute('aria-label', T(row.label) + (row.unit ? ' ' + T(row.unit) : ''));
+    value.disabled = !box.checked;
+    box.addEventListener('change', function () { value.disabled = !box.checked; });
     var line = W.el('span', { class: 'set-line' }, box, value, W.el('span', { text: row.unit ? T(row.unit) : '' }));
-    return rowNode(T(row.label), row.help ? T(row.help) : null, line, box.id, null, row.limit.join(' '));
+    return rowNode(T(row.label), row.help ? T(row.help) : null, line, box.id, 'limit-row', row.limit.join(' '));
   }
   var field = fieldDef(row.key || row.select); if (!field) return null;
   var control = makeControl(field, row);
@@ -351,7 +353,7 @@ function discardSettingsDraft() { settingsDraft = {}; renderSettingsBody(); W.to
 function dataRow(title, subtitle, buttons) {
   var row = W.el('div', { class: 'item' });
   row.appendChild(W.el('div', { class: 'info' }, W.el('b', { text: title }), W.el('span', { class: 'set-help', text: subtitle })));
-  if (buttons && buttons.length) row.appendChild(W.el('span', { class: 'row-buttons' }, buttons));
+  if (buttons && buttons.length) row.append(...buttons);
   return row;
 }
 function realButton(label, action, cls) { return actionButton(label, action, cls); }
@@ -376,7 +378,7 @@ function renderQueues(wrap) {
     list.appendChild(row);
   });
   wrap.appendChild(list);
-  wrap.appendChild(W.el('button', { type: 'button', id: 'new-queue', class: 'btn', style: 'margin-top:10px;align-self:flex-start', onclick: function () { editQueue(); } }, W.icon('add', 'ic-16'), W.el('span', { text: T('New queue') })));
+  wrap.appendChild(W.el('button', { type: 'button', id: 'new-queue', class: 'btn', style: 'margin-top:8px;align-self:flex-start', onclick: function () { editQueue(); } }, W.icon('add', 'ic-16'), W.el('span', { text: T('New queue') })));
   wrap.appendChild(queuesForm());
   if (queueEditing != null) {
     var form = $('queue-form'); if (form) form.hidden = false;
@@ -448,6 +450,8 @@ function paintQueueMembers() {
 function paintQueueMemberOptions(query) {
   var host = $('queue-member-options'); if (!host) return;
   var q = (query || '').trim().toLocaleLowerCase(LANG);
+  if (!q) { host.hidden = true; host.replaceChildren(); return; }
+  host.hidden = false;
   var options = (data?.downloads || []).filter(function (x) { return queueMembersDraft.indexOf(x.id) < 0 && (!q || String(x.file).toLocaleLowerCase(LANG).indexOf(q) >= 0); });
   if (!options.length) { host.replaceChildren(W.el('div', { class: 'item' }, W.el('span', { class: 'muted', text: T('No downloads to add.') }))); return; }
   host.replaceChildren(...options.slice(0, 50).map(function (x) {
@@ -506,7 +510,7 @@ function renderCategories(wrap) {
       c.custom_id ? [realButton(T('Edit'), function () { editCategory(c); }), realButton(T('Delete category'), async function () { if (!confirm(T('Delete this category? Its files will be kept.'))) return; config = await manage({ op: 'category.delete', revision: config.revision, id: c.custom_id }); renderCategoriesRefresh(); await refresh(); })] : []));
   });
   wrap.appendChild(list);
-  wrap.appendChild(W.el('button', { type: 'button', id: 'new-category', class: 'btn', style: 'margin-top:10px;align-self:flex-start', onclick: function () { editCategory(); } }, W.icon('add', 'ic-16'), W.el('span', { text: T('New category') })));
+  wrap.appendChild(W.el('button', { type: 'button', id: 'new-category', class: 'btn', style: 'margin-top:8px;align-self:flex-start', onclick: function () { editCategory(); } }, W.icon('add', 'ic-16'), W.el('span', { text: T('New category') })));
   var form = W.el('form', { id: 'category-form', class: 'editor', hidden: true },
     W.el('h4', { text: T('Edit category') }),
     W.el('input', { id: 'category-id', type: 'hidden' }),
@@ -554,7 +558,10 @@ function renderSecurity(wrap) {
   form.appendChild(W.el('div', { class: 'set-group' },
     W.el('h3', { text: T('Sign-in') }),
     securityRow(T('Username'), null, username, 'current-username'),
-    securityRow(T('Password'), null, W.el('span', { class: 'muted', text: T('Saved') }), null),
+    securityRow(T('Password'), null, W.el('span', { class: 'set-line' }, W.el('span', { class: 'muted', text: T('Saved') }),
+      W.el('button', { type: 'button', class: 'btn btn-small', id: 'security-password-replace', text: T('Replace'), onclick: function () {
+        var cred = $('credentials-form'); if (cred) { cred.scrollIntoView({ block: 'center' }); var field = $('new-password'); if (field) field.focus({ preventScroll: true }); }
+      } })), null),
     securityRow(T('Skip sign-in for clients on this machine'), T('Other local users and programs will also be trusted. Reverse-proxy traffic is not direct local traffic.'), bypassLocal, 'bypass-localhost')));
   form.appendChild(W.el('div', { class: 'set-group' },
     W.el('h3', { text: T('Trusted networks') }),
@@ -563,12 +570,12 @@ function renderSecurity(wrap) {
       return securityRow(T('Skip sign-in for listed IP subnets'), null, bypassSub, 'bypass-subnets');
     })(),
     (function () {
-      var subnets = W.el('textarea', { id: 'auth-subnets', dir: 'ltr', rows: '4', placeholder: '192.168.1.0/24\nfd00::/64' }); subnets.value = p.subnets.join('\n');
+      var subnets = W.el('textarea', { id: 'auth-subnets', dir: 'ltr', rows: '3', placeholder: '192.168.1.0/24\nfd00::/64' }); subnets.value = p.subnets.join('\n');
       return securityRow(T('IP and subnet list'), T('One IPv4 or IPv6 address or CIDR per line. An empty list trusts nobody.'), subnets, 'auth-subnets', true);
     })(),
     (function () {
       var unsafe = W.el('input', { id: 'confirm-unsafe', type: 'checkbox' });
-      return securityRow(T('I understand that a /0 rule trusts every address in that address family'), null, unsafe, 'confirm-unsafe');
+      return securityRow(T('I understand that a /0 rule trusts every address in that family'), null, unsafe, 'confirm-unsafe');
     })()));
   var g3 = W.el('div', { class: 'set-group' }, W.el('h3', { text: T('Failed sign-ins and sessions') }));
   var mf = W.el('input', { id: 'max-failures', type: 'number', min: '1', max: '100', required: true }); mf.value = p.max_failures;
@@ -710,8 +717,12 @@ function renderSettingsBody() {
   wrap.appendChild(W.el('h2', { class: 'set-title', text: sectionName(sec) }));
   wrap.appendChild(W.el('p', { class: 'set-intro', text: sectionIntro(sec) }));
   if (sec.kind === 'config') renderConfigSection(wrap, sec);
-  else if (sec.kind === 'queues') { wrap.appendChild(W.el('h3', { class: 'set-group-title', text: T('Queues') })); renderQueues(wrap); }
-  else if (sec.kind === 'categories') { wrap.appendChild(W.el('h3', { class: 'set-group-title', text: T('Categories') })); renderCategories(wrap); }
+  else if (sec.kind === 'queues' || sec.kind === 'categories') {
+    var group = W.el('div', { class: 'set-group' }, W.el('h3', { text: T(sec.kind === 'queues' ? 'Queues' : 'Categories') }));
+    var row = W.el('div', { class: 'set-row stack' });
+    if (sec.kind === 'queues') renderQueues(row); else renderCategories(row);
+    group.appendChild(row); wrap.appendChild(group);
+  }
   else if (sec.kind === 'security') renderSecurity(wrap);
   else if (sec.kind === 'devices') renderDevices(lastDevices);
   paintSettingsBar();

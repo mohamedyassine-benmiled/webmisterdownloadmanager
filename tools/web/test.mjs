@@ -109,6 +109,13 @@ try {
   check('add dialog dismisses on backdrop and Escape, preserves drafts and submits through the versioned API');
 
   await nav('security'); await page.locator('#session-timeout').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#security-password-replace').isVisible(), true);
+  assert.equal(await page.locator('#auth-settings-form button').filter({ hasText: 'Remove' }).count(), 0);
+  assert.equal(await page.locator('label[for="confirm-unsafe"]').textContent(), 'I understand that a /0 rule trusts every address in that family');
+  const secW = await page.locator('#auth-subnets').evaluate((n) => n.getBoundingClientRect().width);
+  assert.ok(secW > 600, `security textareas are full width (${secW})`);
+  await page.locator('#security-password-replace').click();
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'new-password');
   assert.equal(await page.locator('#max-failures').inputValue(), '5'); assert.equal(await page.locator('#ban-seconds').inputValue(), '3600');
   assert.equal(await page.locator('#session-timeout').inputValue(), '3600'); assert.equal(await page.locator('#bypass-localhost').isChecked(), false);
   await page.locator('#bypass-subnets').check(); await page.locator('#auth-subnets').fill('192.168.1.0/24\nfd00::/64');
@@ -148,6 +155,7 @@ try {
   check('allowlisted application settings are rendered from and saved through the server schema');
   await nav('queues'); await page.locator('#new-queue').click(); await page.locator('#queue-name').fill('Night downloads'); await page.locator('#queue-concurrency').fill('2');
   await page.locator('#queue-start').fill('23:30'); await page.locator('#queue-stop').fill('06:30'); await page.locator('#queue-retries').fill('4');
+  await page.locator('#queue-member-search').fill('sample');
   await page.locator('#queue-member-options button').first().click();
   await page.locator('#queue-members .item').first().waitFor({ state: 'visible' });
   await page.locator('#queue-form [type="submit"]').click();
@@ -601,16 +609,27 @@ try {
     const fills = [...map.querySelectorAll('.seg-fill')];
     const marks = [...map.querySelectorAll('.seg-mark')];
     const width = map.clientWidth || 1;
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--segment-start)'; document.body.appendChild(probe);
+    const expectedColor = getComputedStyle(probe).color; probe.remove();
+    const markHits = marks.map((node) => {
+      const r = node.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { onTop: hit === node, colour: getComputedStyle(node).backgroundColor === expectedColor, colourValue: getComputedStyle(node).backgroundColor, expectedColor };
+    });
     return {
       fills: fills.length, marks: marks.length,
       cover: fills.reduce((sum, node) => sum + node.getBoundingClientRect().width, 0) / width * 100,
-      starts: marks.map((node) => parseFloat(node.style.insetInlineStart || 'NaN'))
+      starts: marks.map((node) => parseFloat(node.style.insetInlineStart || 'NaN')),
+      markHits
     };
   });
   assert.equal(mapStats.fills, 6, 'six segment fills');
   assert.equal(mapStats.marks, 6, 'six segment start marks');
   assert.ok(Math.abs(mapStats.cover - 59.5) < 2.5, `fills cover about 59% (got ${mapStats.cover.toFixed(1)}%)`);
   assert.deepEqual(mapStats.starts.map((v) => Math.round(v)), [0, 17, 33, 50, 67, 83]);
+  assert.equal(mapStats.markHits.every((h) => h.onTop), true, 'every start mark is on top and not covered by its fill');
+  assert.equal(mapStats.markHits.every((h) => h.colour), true, `every start mark paints --segment-start (${mapStats.markHits[0].colourValue} vs ${mapStats.markHits[0].expectedColor})`);
   await page.locator('#close-details').click();
   await page.locator('#details').waitFor({ state: 'hidden' });
   check('A1 connection map draws six start marks and fills that cover only the received 59%');
@@ -753,6 +772,9 @@ try {
   await page.locator('#detail-tab-torrent').click();
   await page.locator('#torrent-files').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#torrent-files th').allTextContents().then((v) => v.some((x) => /priority/i.test(x))), false);
+  const fileDone = await page.locator('#torrent-files tbody td:last-child').allTextContents();
+  assert.ok(fileDone.includes('100%') && fileDone.includes('12.5%'), `torrent percentages trim .0 (${fileDone.join(', ')})`);
+  assert.equal(fileDone.some((t) => /\.0%$/.test(t)), false);
   const folderBox = page.locator('#torrent-files tbody tr').first().locator('input[type="checkbox"]');
   assert.equal(await folderBox.isChecked(), true);
   assert.equal(await page.locator('#torrent-form button[type="submit"]').first().isDisabled(), true);
@@ -775,6 +797,8 @@ try {
   await rowFor('sample-documentation').locator('.filename').click();
   await page.locator('#detail-tab-files').click(); await page.locator('#file-tools').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#detail-toggle').isVisible(), false);
+  assert.equal((await page.locator('#detail-segments').textContent()).trim(), 'No active connections');
+  assert.equal(await page.locator('#detail-connections tr').count(), 0);
   await page.locator('#close-details').click(); await page.locator('#details').waitFor({ state: 'hidden' });
   check('B5 file tools are a button grid with in-place forms and finished hides its main button');
 
@@ -806,6 +830,11 @@ try {
   assert.equal(await limitRow.locator('label').textContent(), 'Limit the total speed');
   assert.ok((await limitRow.locator('.set-ctl').textContent()).includes('KB/s'));
   assert.equal(await page.locator('[data-setting="global_limit_on"]').evaluate((n) => n.type), 'checkbox');
+  assert.equal(await page.locator('[data-setting="global_limit_kb"]').isDisabled(), true);
+  await page.locator('[data-setting="global_limit_on"]').check();
+  assert.equal(await page.locator('[data-setting="global_limit_kb"]').isEnabled(), true);
+  await page.locator('[data-setting="global_limit_on"]').uncheck();
+  assert.equal(await page.locator('[data-setting="global_limit_kb"]').isDisabled(), true);
   await page.locator('[data-setting="max_connections"]').fill('11');
   assert.equal(await page.locator('#sidebar [data-section="connection"] .draft-dot').count(), 1);
   assert.equal(await page.locator('#sidebar [data-section="downloads"] .draft-dot').count(), 1);
@@ -831,6 +860,38 @@ try {
   assert.equal(await page.locator('#queue-members .item').count(), 2);
   await page.locator('#queue-cancel').click();
   check('B8 queue rows, editor members with icons, add-search and minute time fields work');
+
+  await page.goto(preview.url); await loaded();
+  await rowFor('sample-debian').locator('.filename').click();
+  await page.locator('#details').waitFor({ state: 'visible' });
+  await eventually(async () => await page.locator('#detail-connections tr').count() === 6);
+  assert.equal(await page.locator('#details .lower-panel').evaluate((n) => n.classList.contains('framed')), false);
+  await page.locator('#detail-tab-activity').click();
+  assert.equal(await page.locator('#details .lower-panel').evaluate((n) => n.classList.contains('framed')), false);
+  await page.locator('#close-details').click(); await page.locator('#details').waitFor({ state: 'hidden' });
+  await rowFor('sample-documentation').locator('.filename').click();
+  await page.locator('#details').waitFor({ state: 'visible' });
+  await eventually(async () => (await page.locator('#detail-segments').textContent()).trim() === 'No active connections');
+  assert.equal(await page.locator('#detail-connections tr').count(), 0);
+  await page.locator('#close-details').click(); await page.locator('#details').waitFor({ state: 'hidden' });
+  check('R1 Connections and Activity panels are unframed, and a finished download shows the single short map message with an empty table');
+
+  await page.locator('#btn-settings').click();
+  await page.locator('#sidebar [data-section="connection"]').click();
+  await page.locator('[data-setting="global_limit_kb"]').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('[data-setting="global_limit_kb"]').isDisabled(), true);
+  await page.locator('[data-setting="global_limit_on"]').check();
+  assert.equal(await page.locator('[data-setting="global_limit_kb"]').isEnabled(), true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const limitLayout = await page.locator('[data-row="global_limit_on global_limit_kb"]').evaluate((row) => {
+    const label = row.querySelector('.set-label').getBoundingClientRect();
+    const ctl = row.querySelector('.set-ctl').getBoundingClientRect();
+    return { stacked: ctl.top >= label.bottom - 1, appearance: getComputedStyle(row.querySelector('input[type="number"]')).appearance };
+  });
+  assert.equal(limitLayout.stacked, true, 'on a phone the limit control sits under its label');
+  assert.equal(limitLayout.appearance, 'textfield', 'number spinners are hidden');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  check('R6 limit value fields disable with their checkbox, sit under the label on a phone and hide number spinners');
 
   await openLive();
   liveAutoFull = false;
