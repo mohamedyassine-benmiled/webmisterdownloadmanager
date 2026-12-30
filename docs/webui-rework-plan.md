@@ -135,6 +135,14 @@ Each stage ends with something usable, a review, and a stop for approval.
 
 Stages 2 and 3 can run beside stage 1, because they don't change the same files.
 
+**Order set by the owner on 2026-12-30:**
+
+1. Test the 0.6.1 update on the owner's PC.
+2. Make the interface changes.
+3. Test again on the PC.
+4. Only then test the Docker image on the owner's local server, starting with a copy of its
+   `config/` folder. The merged image has not been built or tested before that point.
+
 ## 7. Done means
 
 - Every row in the feature list is checked in a running server, or is an approved exception.
