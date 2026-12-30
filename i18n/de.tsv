@@ -15124,3 +15124,75 @@ updater	You're on mobile data, or another connection that may cost money.	Sie ve
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
 updater	{got} of {size}	{got} von {size}
+	1 setting matches.	1 Einstellung passt.
+	1 unsaved change	1 nicht gespeicherte Änderung
+	Add one link, magnet or torrent file at a time.	Füge jeweils einen Link, Magnet-Link oder eine Torrent-Datei hinzu.
+	Added	Hinzugefügt
+	Adding...	Wird hinzugefügt...
+	Already finished	Bereits abgeschlossen
+	Back to downloads	Zurück zu den Downloads
+	Can't add while the server is unreachable	Solange der Server nicht erreichbar ist, kann nichts hinzugefügt werden
+	Choose torrent file	Torrent-Datei wählen
+	Copy magnet	Magnet-Link kopieren
+	Copying needs a secure connection.	Zum Kopieren ist eine sichere Verbindung nötig.
+	Couldn't copy	Kopieren fehlgeschlagen
+	Couldn't refresh the list: {reason}	Liste konnte nicht aktualisiert werden: {reason}
+	Devices	Geräte
+	Discard	Verwerfen
+	Discard draft	Entwurf verwerfen
+	Download speed over the last 60 seconds	Download-Geschwindigkeit der letzten 60 Sekunden
+	Draft discarded	Entwurf verworfen
+	Drop to add	Zum Hinzufügen ablegen
+	Enter a link that starts with http, https, ftp or magnet.	Gib einen Link ein, der mit http, https, ftp oder magnet beginnt.
+	Failed sign-ins and sessions	Fehlgeschlagene Anmeldungen und Sitzungen
+	free	frei
+	Free on server:	Frei auf dem Server:
+	https://..., magnet:..., or a torrent file	https://…, magnet:… oder eine Torrent-Datei
+	Last 60 s, now 	Letzte 60 s, jetzt 
+	No download here matches that search.	Kein Download hier passt zu dieser Suche.
+	No errors.	Keine Fehler.
+	No setting matches "{query}".	Keine Einstellung passt zu „{query}“.
+	Not an address yet	Noch keine Adresse
+	Nothing has finished	Nichts ist abgeschlossen
+	Nothing has finished yet.	Noch nichts abgeschlossen.
+	Nothing in this view.	In dieser Ansicht ist nichts.
+	Nothing is downloading.	Nichts wird heruntergeladen.
+	Nothing is queued.	Nichts ist eingereiht.
+	Nothing is running	Nichts läuft
+	Nothing is stopped.	Nichts ist angehalten.
+	Nothing selected is running	Nichts Ausgewähltes läuft
+	Nothing selected is stopped	Nichts Ausgewähltes ist angehalten
+	Nothing to resume	Nichts fortzusetzen
+	of	von
+	One address at a time	Eine Adresse nach der anderen
+	Only torrent files can be dropped	Nur Torrent-Dateien können abgelegt werden
+	Option	Option
+	Peak 	Spitze 
+	Ratio	Verhältnis
+	received	empfangen
+	Remove file	Datei entfernen
+	Replace link	Link ersetzen
+	Resize column	Spalte anpassen
+	Resize column (drag, or use the arrow keys)	Spalte anpassen (ziehen oder Pfeiltasten verwenden)
+	Running	Läuft
+	Search all downloads	Alle Downloads durchsuchen
+	Search name or address	Name oder Adresse suchen
+	Search results	Suchergebnisse
+	Search settings	Einstellungen durchsuchen
+	Security	Sicherheit
+	Seeding	Wird verteilt
+	Select	Auswählen
+	Select all in this view	Alle in dieser Ansicht auswählen
+	selected	ausgewählt
+	Settings sections	Einstellungsbereiche
+	Show details	Details anzeigen
+	Sign-in	Anmeldung
+	Speed: download 	Tempo: Download 
+	Stop all	Alle anhalten
+	System	System
+	The server is unreachable	Der Server ist nicht erreichbar
+	Tools	Werkzeuge
+	Trusted networks	Vertrauenswürdige Netzwerke
+	Unsaved changes	Nicht gespeicherte Änderungen
+	{n} settings match.	{n} Einstellungen passen.
+	{n} unsaved changes	{n} nicht gespeicherte Änderungen

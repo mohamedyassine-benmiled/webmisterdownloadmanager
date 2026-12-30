@@ -18,8 +18,9 @@ def collect(out, root, files, split_args, literal):
                     out.add(("", text), "web settings label", file.name)
     web = root / "crates" / "remote" / "web"
     markup = (web / "index.html").read_text(encoding="utf-8")
-    script = (web / "app.js").read_text(encoding="utf-8")
-    for text in re.findall(r'data-t(?:a|p)?="([^"]+)"', markup):
+    for text in re.findall(r'data-t(?:a|p)?(?:-placeholder|-label|-title)?="([^"]+)"', markup):
         out.add(("", html.unescape(text)), "web interface text", "remote/web/index.html")
-    for text in re.findall(r"\b(?:T|F)\('([^'\\]*(?:\\.[^'\\]*)*)'", script):
-        out.add(("", text.replace("\\'", "'").replace("\\n", "\n")), "web interface text", "remote/web/app.js")
+    for path in sorted(web.glob("*.js")):
+        script = path.read_text(encoding="utf-8")
+        for text in re.findall(r"\b(?:T|F)\('([^'\\]*(?:\\.[^'\\]*)*)'", script):
+            out.add(("", text.replace("\\'", "'").replace("\\n", "\n")), "web interface text", f"remote/web/{path.name}")

@@ -1,207 +1,192 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr" data-theme="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="referrer" content="no-referrer">
-  <title>Webmister Download Manager</title>
-  <link rel="icon" href="icon.png">
-  <link rel="apple-touch-icon" href="icon.png">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="app.css">
-  <script src="live.js" defer></script>
-  <script src="app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Webmister Download Manager</title>
+<link rel="icon" href="webmister.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="dialogs.css">
+<link rel="stylesheet" href="views.css">
+<link rel="stylesheet" href="app.css">
+<script src="live.js" defer></script>
+<script src="core.js" defer></script>
+<script src="api.js" defer></script>
+<script src="overlays.js" defer></script>
+<script src="list.js" defer></script>
+<script src="window.js" defer></script>
+<script src="add.js" defer></script>
+<script src="settings.js" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
 <a href="#content" class="skip" data-t="Skip to content"></a>
-<header class="appbar">
-  <a class="brand" href="#downloads"><img src="icon.png" alt="" width="34" height="34"><span>Webmister Download Manager<small data-t="Web workspace"></small></span></a>
-  <span id="summary" class="summary"></span>
-  <label class="theme-label"><span class="sr-only" data-t="Appearance"></span><select id="theme"><option value="system" data-t="System theme"></option><option value="light" data-t="Light"></option><option value="dark" data-t="Dark"></option></select></label>
-  <button id="logout" hidden data-t="Sign out"></button>
-</header>
+
+<!-- One local icon set: 20px grid, 1.6px stroke, round joins, currentColor. Drawn for this interface. -->
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+  <symbol id="i-add" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5"/><path d="m12.6 12.6 4 4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.4"/><path d="M8.6 2.8h2.8l.4 2 1.3.7 1.9-.7 1.4 2.4-1.5 1.4v1.5l1.5 1.4-1.4 2.4-1.9-.6-1.3.7-.4 2H8.6l-.4-2-1.3-.7-1.9.6-1.4-2.4 1.5-1.4V8.6L3.600 7.200 5 4.800l1.900.7 1.3-.7z"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 20 20"><path d="M12.200 3.300a4 4 0 0 0-3.900 5.200L3.500 13.3a1.800 1.800 0 0 0 2.600 2.600l4.800-4.8a4 4 0 0 0 5.200-5l-2.500 2.500-2.300-.5-.5-2.300z"/></symbol>
+  <symbol id="i-account" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.200"/><path d="M3.800 16.800c.8-3 3.2-4.6 6.200-4.6s5.400 1.600 6.200 4.600"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M3.500 5.500h13M3.5 10h13M3.500 14.500h13"/></symbol>
+  <symbol id="i-more" viewBox="0 0 20 20"><path d="M4.500 10h.01M10 10h.01M15.500 10h.01" stroke-width="2.600"/></symbol>
+  <symbol id="i-close" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></symbol>
+  <symbol id="i-back" viewBox="0 0 20 20"><path d="M16 10H4.500M9 5l-5 5 5 5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 20 20"><path d="m7.500 5 5 5-5 5"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 20 20"><path d="m5 7.500 5 5 5-5"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 20 20"><path d="M7 4.500v11M13 4.500v11"/></symbol>
+  <symbol id="i-resume" viewBox="0 0 20 20"><path d="M6.500 4.500v11l9-5.5z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="1"/></symbol>
+  <symbol id="i-remove" viewBox="0 0 20 20"><path d="M3.500 5.500h13M8 5.500V3.500h4v2M5.500 5.500l.7 11h7.6l.7-11M8.5 8.500v5M11.500 8.500v5"/></symbol>
+  <symbol id="i-todevice" viewBox="0 0 20 20"><path d="M10 3v9M6 8.500 10 12.500l4-4M3.500 13.500v3h13v-3"/></symbol>
+  <symbol id="i-preview" viewBox="0 0 20 20"><path d="M2.500 10S5.200 5 10 5s7.500 5 7.500 5-2.700 5-7.500 5S2.500 10 2.500 10z"/><circle cx="10" cy="10" r="2.200"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 20 20"><path d="M2.500 5h5l1.5 2h8.500v8.500h-15z"/></symbol>
+  <symbol id="i-move" viewBox="0 0 20 20"><path d="M2.500 5h5l1.5 2h8.500v8.500h-15zM7 11.200h6M10.800 9l2.200 2.200-2.200 2.200"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 20 20"><path d="m4 16 .8-3.500L13.200 4.100a1.600 1.600 0 0 1 2.700 2.700L7.500 15.200zM11.800 5.500l2.700 2.700"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="9.500" height="9.500" rx="1"/><path d="M13 4.500v-1H3.500V13h1"/></symbol>
+  <symbol id="i-link" viewBox="0 0 20 20"><path d="M8.5 11.5a3 3 0 0 0 4.200 0l2.800-2.800a3 3 0 0 0-4.200-4.2l-1 1M11.500 8.500a3 3 0 0 0-4.200 0l-2.800 2.8a3 3 0 0 0 4.200 4.200l1-1"/></symbol>
+  <symbol id="i-magnet" viewBox="0 0 20 20"><path d="M4 3.500h3.500V10a2.500 2.500 0 0 0 5 0V3.500H16V10a6 6 0 0 1-12 0zM4 6.500h3.500M12.500 6.500H16"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 20 20"><path d="M7 5h10M7 10h10M7 15h10M3.500 5h.01M3.500 10h.01M3.500 15h.01"/></symbol>
+  <symbol id="i-schedule" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.800 1.800"/></symbol>
+  <symbol id="i-category" viewBox="0 0 20 20"><path d="M3.500 3.500h6l7 7-6 6-7-7zM6.800 6.800h.01"/></symbol>
+  <symbol id="i-columns" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="1"/><path d="M7.700 4v12M12.300 4v12"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 20 20"><path d="M6 4v12M3 13l3 3 3-3M14 16V4M11 7l3-3 3 3"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 20 20"><path d="M3 4.500h14l-5.500 6.300v5l-3-1.500v-3.500z"/></symbol>
+  <symbol id="i-feed" viewBox="0 0 20 20"><path d="M4 9.500a6.500 6.500 0 0 1 6.500 6.500M4 4a12 12 0 0 1 12 12M5 15h.01"/></symbol>
+  <symbol id="i-statistics" viewBox="0 0 20 20"><path d="M3 16.500h14M5.500 14v-4M10 14V4.500M14.500 14V8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 20 20"><rect x="4.500" y="9" width="11" height="8" rx="1"/><path d="M7 9V6.500a3 3 0 0 1 6 0V9"/></symbol>
+  <symbol id="i-device" viewBox="0 0 20 20"><rect x="2.500" y="4" width="15" height="10" rx="1"/><path d="M7 17h6M10 14v3"/></symbol>
+  <symbol id="i-key" viewBox="0 0 20 20"><circle cx="6.500" cy="12.500" r="3.500"/><path d="m9 10 7.500-7.500M13.5 5.500l2.500 2.5M11.500 7.500l2 2"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 20 20"><path d="M3 4h14v3.500H3zM4.500 7.500v9h11v-9M8 10.500h4"/></symbol>
+  <symbol id="i-checksum" viewBox="0 0 20 20"><path d="M7.500 3.500 6 16.500M14 3.500l-1.500 13M3.500 7.500h13.5M3 12.500h13.500"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 20 20"><path d="M15.8 8A6.2 6.2 0 1 0 16 11.500M16 3.500V8h-4.500"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 20 20"><path d="M10 3.500 17.500 16.500h-15zM10 8.500v3.500M10 14.300h.01"/></symbol>
+  <symbol id="i-error" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6.500v4M10 13.500h.01"/></symbol>
+  <symbol id="i-complete" viewBox="0 0 20 20"><path d="m4 10.500 4 4 8-9"/></symbol>
+  <symbol id="i-offline" viewBox="0 0 20 20"><path d="M3 3l14 14M6.5 11.500a5 5 0 0 1 3-1.400M4 8.500a9 9 0 0 1 2.5-1.700M10 6a9 9 0 0 1 6 2.500M13 11a5 5 0 0 1 .5.500M10 15h.01"/></symbol>
+  <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3.500v13M5 11.500l5 5 5-5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 20 20"><path d="M10 16.500v-13M5 8.500l5-5 5 5"/></symbol>
+  <symbol id="i-drag" viewBox="0 0 20 20"><path d="M7.500 5h.01M12.500 5h.01M7.500 10h.01M12.500 10h.01M7.500 15h.01M12.500 15h.01" stroke-width="2.400"/></symbol>
+
+  <!-- File kind glyphs, white on a flat tile -->
+  <symbol id="g-archive" viewBox="0 0 20 20"><path d="M5 6h10v3H5zM6 9v6h8V9M8.5 11.500h3"/></symbol>
+  <symbol id="g-video" viewBox="0 0 20 20"><path d="M7.500 6v8l6.500-4z"/></symbol>
+  <symbol id="g-music" viewBox="0 0 20 20"><path d="M8 14V6l6-1.200v7.700"/><circle cx="6.500" cy="14" r="1.500"/><circle cx="12.500" cy="12.700" r="1.500"/></symbol>
+  <symbol id="g-document" viewBox="0 0 20 20"><path d="M6 4.500h5.500L14 7v8.500H6zM8 9.500h4M8 12.500h4"/></symbol>
+  <symbol id="g-program" viewBox="0 0 20 20"><rect x="4.500" y="5.500" width="11" height="9" rx="1"/><path d="M4.500 8.500h11M7 11h3"/></symbol>
+  <symbol id="g-image" viewBox="0 0 20 20"><rect x="4.500" y="5" width="11" height="10" rx="1"/><path d="m5 13.500 3.500-3.500 2.500 2.500 1.500-1.500 2.500 2.500M12.5 8h.01"/></symbol>
+  <symbol id="g-disc" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5.500"/><circle cx="10" cy="10" r="1.200"/></symbol>
+  <symbol id="g-other" viewBox="0 0 20 20"><path d="M6 4.500h5.500L14 7v8.500H6zM11.500 4.500V7H14"/></symbol>
+</svg>
 
 <section id="login-panel" class="login-panel" hidden>
-  <img src="icon.png" width="48" height="48" alt="">
-  <h1 id="login-title" data-t="Sign in to your server"></h1>
-  <p id="setup-help" class="muted" hidden data-t="Create an owner account using the code from the server logs or the local pair command. Your password must contain at least 12 characters."></p>
-  <form id="login-form">
-    <div id="setup-code-field" hidden><label for="setup-code" data-t="Setup code"></label><input id="setup-code" inputmode="numeric" autocomplete="one-time-code" maxlength="9" dir="ltr"></div>
-    <label for="login-username" data-t="Username"></label><input id="login-username" name="username" autocomplete="username" maxlength="64" required>
-    <label for="login-password" data-t="Password"></label><input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
-    <p id="login-error" class="error" role="alert"></p>
-    <button class="primary" id="login-submit" type="submit" data-t="Sign in"></button>
-  </form>
+  <div class="login-card">
+    <img src="webmister.svg" width="40" height="40" alt="">
+    <h1 id="login-title" data-t="Sign in to your server"></h1>
+    <p id="setup-help" class="muted" hidden data-t="Create an owner account using the code from the server logs or the local pair command. Your password must contain at least 12 characters."></p>
+    <form id="login-form">
+      <div id="setup-code-field" class="field" hidden><label for="setup-code" data-t="Setup code"></label><input id="setup-code" inputmode="numeric" autocomplete="one-time-code" maxlength="9" dir="ltr"></div>
+      <div class="field"><label for="login-username" data-t="Username"></label><input id="login-username" name="username" autocomplete="username" maxlength="64" required></div>
+      <div class="field"><label for="login-password" data-t="Password"></label><input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="1024" required></div>
+      <p id="login-error" class="error" role="alert"></p>
+      <button class="btn btn-primary" id="login-submit" type="submit" data-t="Sign in"></button>
+    </form>
+  </div>
 </section>
 
-<div id="workspace" class="shell" hidden>
-  <div class="command-bar" role="toolbar" data-ta="Download actions">
-    <button id="show-add" type="button" data-desktop-icon="tb-add-url"><span data-t="Add download"></span></button>
-    <span class="command-divider" aria-hidden="true"></span>
-    <button type="button" data-command="start" disabled data-ta="Start selected downloads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l12 8-12 8z"/></svg><span data-t="Start"></span></button>
-    <button type="button" data-command="pause" disabled data-ta="Pause selected downloads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span data-t="Pause"></span></button>
-    <button type="button" id="command-remove" disabled data-ta="Remove selected downloads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7"/></svg><span data-t="Remove"></span></button>
-    <button type="button" id="delete-completed" disabled data-desktop-icon="tb-delete-completed"><span data-t="Delete completed"></span></button>
-    <span class="command-divider" aria-hidden="true"></span>
-    <label class="toolbar-queue"><span class="sr-only" data-t="Queue"></span><select id="toolbar-queue" data-ta="Queue"></select></label>
-    <button type="button" id="start-queue" disabled data-desktop-icon="tb-start-queue"><span data-t="Start queue"></span></button>
-    <button type="button" id="stop-queue" disabled data-desktop-icon="tb-stop-queue"><span data-t="Stop queue"></span></button>
+<div id="app" class="app" hidden>
+  <header class="topbar" id="topbar">
+    <div class="brand"><img src="webmister.svg" alt="" width="24" height="24"><span class="brand-name">Webmister</span></div>
+    <button type="button" class="btn btn-primary" id="btn-add"><svg class="ic"><use href="#i-add"/></svg><span data-t="Add"></span></button>
+    <div class="search" role="search">
+      <svg class="ic"><use href="#i-search"/></svg>
+      <input type="search" id="search" autocomplete="off" data-t-placeholder="Search name or address" data-t-label="Search downloads">
+    </div>
+    <div class="grow"></div>
+    <button type="button" class="tb-btn speed-btn" id="btn-speed" aria-haspopup="dialog">
+      <svg class="ic ic-16"><use href="#i-down"/></svg><bdi class="speed-fig" id="speed-down" dir="ltr">-</bdi>
+      <span id="speed-up-wrap" class="speed-up" hidden><svg class="ic ic-16"><use href="#i-up"/></svg><bdi class="speed-fig" id="speed-up" dir="ltr">-</bdi></span>
+    </button>
+    <span class="free" id="free-space"></span>
+    <button type="button" class="tb-btn" id="btn-tools" aria-haspopup="menu" data-t-title="Tools" hidden><svg class="ic"><use href="#i-tools"/></svg><span class="tb-label" data-t="Tools"></span></button>
+    <button type="button" class="tb-btn" id="btn-settings" data-t-title="Settings"><svg class="ic"><use href="#i-settings"/></svg><span class="tb-label" data-t="Settings"></span></button>
+    <button type="button" class="tb-btn icon-only" id="btn-account" aria-haspopup="menu" data-t-label="Account" data-t-title="Account"><svg class="ic"><use href="#i-account"/></svg></button>
+  </header>
+
+  <header class="phonebar" id="phonebar">
+    <button type="button" class="pb-view" id="pb-view" aria-haspopup="dialog"><span id="pb-view-name"></span><svg class="ic"><use href="#i-chevron-down"/></svg></button>
+    <div class="grow"></div>
+    <button type="button" class="pb-speed" id="pb-speed"><svg class="ic ic-16"><use href="#i-down"/></svg><bdi id="pb-speed-fig" dir="ltr">-</bdi></button>
+    <button type="button" class="pb-icon" id="pb-search" data-t-label="Search downloads" aria-expanded="false"><svg class="ic"><use href="#i-search"/></svg></button>
+  </header>
+
+  <div class="strip" id="offline-strip" role="status" hidden>
+    <svg class="ic ic-16"><use href="#i-offline"/></svg>
+    <span class="strip-text" id="offline-text" data-t="Waiting for the server. Retrying automatically..."></span>
+    <button type="button" class="btn btn-small" id="btn-retry-offline" data-t="Try again"></button>
   </div>
-  <aside class="navigation" data-ta="Navigation">
-    <nav>
-      <h2 data-t="Downloads"></h2>
-      <button data-page="downloads" data-filter="all" data-desktop-icon="cat-all" aria-current="page"><span data-t="All downloads"></span><span class="count" data-count="all">0</span></button>
-      <details class="folder-tree" open><summary data-desktop-icon="cat-folder"><span data-t="Categories"></span></summary><div id="category-tree"></div></details>
-      <button data-page="downloads" data-filter="unfinished" data-desktop-icon="cat-unfinished"><span data-t="Unfinished"></span><span class="count" data-count="unfinished">0</span></button>
-      <button data-page="downloads" data-filter="Downloading" data-desktop-icon="st-downloading"><span data-t="Downloading"></span><span class="count" data-count="Downloading">0</span></button>
-      <button data-page="downloads" data-filter="Queued" data-desktop-icon="st-queued"><span data-t="Queued"></span><span class="count" data-count="Queued">0</span></button>
-      <button data-page="downloads" data-filter="Stopped" data-desktop-icon="st-paused"><span data-t="Stopped"></span><span class="count" data-count="Stopped">0</span></button>
-      <button data-page="downloads" data-filter="Complete" data-desktop-icon="cat-finished"><span data-t="Finished"></span><span class="count" data-count="Complete">0</span></button>
-      <button data-page="downloads" data-filter="Error" data-desktop-icon="st-error"><span data-t="Error"></span><span class="count" data-count="Error">0</span></button>
-      <details class="folder-tree" open><summary data-desktop-icon="cat-queues"><span data-t="Queues"></span></summary><div id="queue-tree"></div></details>
-      <h2 data-t="Manage"></h2>
-      <button data-page="queues" data-desktop-icon="tb-scheduler"><span data-t="Queues and scheduler"></span></button>
-      <button data-page="categories" data-desktop-icon="cat-folder"><span data-t="Categories"></span></button>
-      <button data-page="settings" data-desktop-icon="tb-options"><span data-t="Application settings"></span></button>
-      <button data-page="security"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 018 0v3M12 14v3"/></svg><span data-t="Web UI authentication"></span></button>
-      <button data-page="devices"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v15H3zM3 8h18M7 6h.1M10 6h.1M9 12h6v4H9z"/></svg><span data-t="Browser extensions and devices"></span></button>
-    </nav>
-    <p class="nav-note" data-t="Files are downloaded to the server, not this browser."></p>
-  </aside>
-  <main id="content" tabindex="-1">
-    <p id="section-loading" class="notice" role="status" hidden></p>
-    <p id="offline" class="banner" role="status" hidden></p>
-    <p id="bypass-note" class="notice" hidden><span data-t="Connected through an authentication bypass rule."></span> <button id="owner-login" data-t="Sign in to manage settings"></button></p>
-    <section id="addition-status" class="notice" role="status" hidden><div class="section-heading"><h2 data-t="Torrent additions"></h2><button id="clear-addition-results" type="button" data-t="Clear finished results"></button></div><ul id="addition-results"></ul></section>
 
-    <section id="page-downloads" data-view="downloads">
-      <div class="page-heading"><div><h1 id="view-title" data-t="All downloads"></h1><p class="muted" data-t="Your transfers, live from the server."></p></div></div>
-      <dialog id="add-panel" class="add-panel" aria-labelledby="add-title">
-        <div class="section-heading"><h2 id="add-title" data-t="Add download"></h2><button type="button" id="dismiss-add" data-t="Close"></button></div>
-        <div class="add-tabs" role="tablist" data-ta="Download source"><button id="add-tab-web" type="button" role="tab" aria-selected="true" aria-controls="add-source" data-add-mode="web" data-desktop-icon="tb-add-url"><span data-t="Web"></span></button><button id="add-tab-torrent" type="button" role="tab" aria-selected="false" aria-controls="add-source" data-add-mode="torrent" data-desktop-icon="tb-add-torrent" tabindex="-1"><span data-t="Torrent"></span></button></div>
-        <form id="add-form">
-          <div id="add-source" role="tabpanel" aria-labelledby="add-tab-web">
-          <label id="url-label" for="url" data-t="Address"></label>
-          <div class="inline"><input id="url" type="url" inputmode="url" dir="ltr" placeholder="https://…"><label id="torrent-picker" class="button file" for="torrent-file" tabindex="0" role="button" data-ta="Choose a .torrent file" hidden><span data-t="Torrent file"></span><input id="torrent-file" type="file" accept=".torrent,application/x-bittorrent"></label></div>
-          <p id="file-name" class="muted" hidden></p>
-          </div>
-          <div class="form-grid"><label><span data-t="Category"></span><select id="add-category"></select></label><label><span data-t="When"></span><select id="add-when"></select></label></div>
-          <div class="actions"><button type="button" id="close-add" data-t="Cancel"></button><button type="submit" class="primary" data-t="Add download"></button></div>
-        </form>
-      </dialog>
-      <div class="source-filters" role="group" data-ta="Filter by source"><button type="button" data-source="all" aria-pressed="true" data-t="All"></button><button type="button" data-source="web" aria-pressed="false" data-t="Web"></button><button type="button" data-source="torrent" aria-pressed="false" data-t="Torrents"></button></div>
-      <div class="filters"><label class="search"><span class="sr-only" data-t="Search downloads"></span><input id="search" type="search" data-tp="Search by name or address"></label><label><span class="sr-only" data-t="Category"></span><select id="filter-category"></select></label><label><span class="sr-only" data-t="Sort downloads"></span><select id="sort"><option value="newest" data-t="Newest first"></option><option value="name" data-t="Name"></option><option value="size" data-t="Size"></option><option value="progress" data-t="Progress"></option></select></label></div>
-      <div id="bulk" class="bulk" hidden><strong id="selection-count"></strong><button data-bulk="start" data-t="Start"></button><button data-bulk="pause" data-t="Pause"></button><button id="bulk-remove" data-t="Remove"></button><button id="clear-selection" data-t="Clear selection"></button></div>
-      <div class="transfer-layout" id="transfer-layout">
-        <div class="surface transfers">
-          <p id="loading" class="empty" role="status" data-t="Loading downloads..."></p>
-          <table id="downloads-table" hidden><thead><tr><th class="select-column"><input id="select-all" type="checkbox" data-ta="Select visible downloads"></th><th data-t="Source"></th><th data-t="Name"></th><th data-t="Progress"></th><th class="optional" data-t="Size"></th><th class="speed-column" data-t="Speed"></th><th class="optional" data-t="Remaining"></th><th class="actions-column"><span class="sr-only" data-t="Actions"></span></th></tr></thead><tbody id="download-list"></tbody></table>
-          <div id="empty" class="empty" hidden><h2 data-t="No downloads here."></h2><p class="muted" data-t="Add a link, send a download from your extension, or change the filters."></p></div>
+  <div class="body">
+    <nav class="sidebar" id="sidebar" aria-label="Views"></nav>
+    <div class="drawer-scrim" id="drawer-scrim" hidden></div>
+    <main class="content" id="content">
+
+      <section class="view view-list" id="view-list" aria-labelledby="view-title">
+        <div id="notices">
+          <p id="bypass-note" class="notice" hidden><span data-t="Connected through an authentication bypass rule."></span> <button type="button" id="owner-login" class="btn btn-small" data-t="Sign in to manage settings"></button></p>
+          <section id="addition-status" class="notice" role="status" hidden><div class="section-heading"><h2 data-t="Torrent additions"></h2><button id="clear-addition-results" type="button" class="btn btn-small" data-t="Clear finished results"></button></div><ul id="addition-results"></ul></section>
         </div>
-        <dialog id="details" class="detail-panel" aria-labelledby="detail-name">
-          <div class="detail-dialog-header"><img src="icon.png" width="16" height="16" alt=""><h2 id="detail-name" dir="auto"></h2><button id="close-details" type="button" data-ta="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-          <div class="desktop-dialog-body">
-          <div class="detail-tabs" role="tablist" data-ta="Download details">
-            <button id="detail-tab-status" type="button" role="tab" aria-selected="true" aria-controls="detail-status" data-detail-tab="status" data-t="Download status"></button>
-            <button id="detail-tab-speed" type="button" role="tab" aria-selected="false" aria-controls="detail-speed" data-detail-tab="speed" data-t="Speed Limiter" tabindex="-1"></button>
-            <button id="detail-tab-properties" type="button" role="tab" aria-selected="false" aria-controls="detail-properties" data-detail-tab="properties" data-t="Properties"></button>
-            <button id="detail-tab-files" type="button" role="tab" aria-selected="false" aria-controls="detail-files" data-detail-tab="files" data-t="File tools" hidden></button>
+        <div class="listbar" id="listbar">
+          <button type="button" class="tb-btn icon-only drawer-btn" id="btn-drawer" aria-label="Views" title="Views"><svg class="ic"><use href="#i-menu"/></svg></button>
+          <h1 class="view-title" id="view-title"></h1>
+          <span class="view-count" id="view-count"></span>
+          <div class="seg" role="group" id="source-filter" aria-label="Source">
+            <button type="button" data-source="all" aria-pressed="true" data-t="All"></button>
+            <button type="button" data-source="web" aria-pressed="false" data-t="Web"></button>
+            <button type="button" data-source="torrent" aria-pressed="false" data-t="Torrents"></button>
           </div>
-          <section id="detail-status" role="tabpanel" aria-labelledby="detail-tab-status">
-            <p id="detail-address" dir="ltr"></p>
-            <dl id="detail-info"></dl>
-          </section>
-          <section id="detail-speed" role="tabpanel" aria-labelledby="detail-tab-speed" hidden>
-            <label for="detail-limit" data-t="Speed limit (KB/sec, 0: unlimited)"></label><input form="detail-form" id="detail-limit" type="number" min="0" max="1073741824" required>
-            <button type="submit" form="detail-form" data-t="Save changes"></button>
-            <div id="torrent-speed" hidden><label for="torrent-upload" data-t="Upload limit (KB/sec, 0: unlimited)"></label><input form="torrent-form" id="torrent-upload" type="number" min="0" max="1073741824" required><button type="submit" form="torrent-form" data-t="Save torrent changes"></button></div>
-          </section>
-          <div id="detail-status-tools">
-            <div id="detail-progress" class="progress-track detail-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill"></div></div>
-            <p id="detail-progress-text" class="sr-only"></p>
-            <div class="desktop-progress-actions"><button id="toggle-inspector" type="button" aria-expanded="true" aria-controls="detail-inspector" data-t="Hide details"></button><button id="detail-toggle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path></path></svg><span></span></button><button id="detail-dismiss" type="button" data-t="Close"></button></div>
-            <div id="detail-inspector">
-              <div class="inspect-tabs" role="tablist" data-ta="Transfer details">
-                <button id="detail-tab-connections" type="button" role="tab" aria-selected="true" aria-controls="detail-connection-panel" data-inspect-tab="connections" data-t="Connections"></button>
-                <button id="detail-tab-torrent" type="button" role="tab" aria-selected="false" aria-controls="detail-torrent" data-inspect-tab="torrent" data-t="Files" hidden tabindex="-1"></button>
-                <button id="detail-tab-peers" type="button" role="tab" aria-selected="false" aria-controls="detail-peers" data-inspect-tab="peers" data-t="Peers" hidden tabindex="-1"></button>
-                <button id="detail-tab-trackers" type="button" role="tab" aria-selected="false" aria-controls="detail-trackers" data-inspect-tab="trackers" data-t="Trackers" hidden tabindex="-1"></button>
-                <button id="detail-tab-general" type="button" role="tab" aria-selected="false" aria-controls="detail-general" data-inspect-tab="general" data-t="General" hidden tabindex="-1"></button>
-                <button id="detail-tab-activity" type="button" role="tab" aria-selected="false" aria-controls="detail-activity" data-inspect-tab="activity" data-t="Activity" tabindex="-1"></button>
-              </div>
-              <section id="detail-connection-panel" role="tabpanel" aria-labelledby="detail-tab-connections">
-                <p class="connection-caption" data-t="Start positions and download progress by connections"></p><div id="detail-segments" class="segment-map" data-ta="Connection progress"></div>
-                <div class="connection-table"><table><thead><tr><th data-t="N"></th><th data-t="Downloaded"></th><th data-t="Info"></th></tr></thead><tbody id="detail-connections"></tbody></table></div>
-              </section>
-              <section id="detail-activity" role="tabpanel" aria-labelledby="detail-tab-activity" hidden><ol id="detail-log" class="activity-list"></ol></section>
-          <section id="detail-torrent" role="tabpanel" aria-labelledby="detail-tab-torrent" hidden>
-           <section id="torrent-tools" hidden>
-              <form id="torrent-form"><div id="torrent-files" class="torrent-files"></div><button type="submit" data-t="Save torrent changes"></button></form>
-             </section>
-           </section>
-           <section id="detail-trackers" role="tabpanel" aria-labelledby="detail-tab-trackers" hidden><h3 data-t="Trackers"></h3><ul id="torrent-trackers" class="activity-list"></ul><form id="trackers-form"><label for="tracker-addresses" data-t="Add tracker addresses (one per line)"></label><textarea id="tracker-addresses" dir="ltr" rows="3" maxlength="16384" required></textarea><button type="submit" data-t="Add trackers"></button></form></section>
-            <section id="detail-peers" role="tabpanel" aria-labelledby="detail-tab-peers" hidden><h3 data-t="Peers"></h3><div id="torrent-peers" class="data-list"></div></section>
-            <section id="detail-general" role="tabpanel" aria-labelledby="detail-tab-general" hidden><p id="torrent-health" class="field-help" role="status"></p><dl id="torrent-info"></dl><label class="check"><input form="torrent-form" id="torrent-order" type="checkbox"><span data-t="Download in order"></span></label><label class="check"><input form="torrent-form" id="torrent-ends" type="checkbox"><span data-t="First and last pieces first"></span></label><button type="submit" form="torrent-form" data-t="Save torrent changes"></button><div class="actions torrent-actions"><button type="button" data-torrent-action="recheck" data-t="Recheck"></button><button type="button" data-torrent-action="reannounce" data-t="Reannounce"></button></div></section>
-            </div>
-          </div>
-          <section id="detail-properties" role="tabpanel" aria-labelledby="detail-tab-properties" hidden>
-            <form id="detail-form" hidden><label for="detail-description" data-t="Description"></label><textarea id="detail-description" maxlength="4096" rows="2"></textarea><label for="detail-category" data-t="Category"></label><select id="detail-category"></select><p id="detail-destination" class="field-help"></p><button type="submit" data-t="Save changes"></button></form>
-          </section>
-          <section id="detail-files" role="tabpanel" aria-labelledby="detail-tab-files" hidden>
-           <div id="file-tools" hidden>
-             <details class="detail-tool"><summary data-t="Move or rename"></summary><p class="field-help" data-t="Move a completed file or change a destination before downloading starts. Existing files are never replaced."></p><form id="move-form"><label for="move-name" data-t="File name"></label><input id="move-name" maxlength="255" required dir="auto"><label for="move-folder" data-t="Folder relative to downloads directory"></label><input id="move-folder" dir="ltr" maxlength="2048"><button type="submit" data-t="Move or rename"></button><p id="move-result" role="status" class="field-help"></p></form></details>
-             <details class="detail-tool"><summary data-t="Replace expired link"></summary><p class="field-help" data-t="Pause an unfinished download first. Existing data is kept and checked when it resumes. Stored request credentials are cleared."></p><form id="source-form"><label for="source-url" data-t="New download address"></label><input id="source-url" type="url" dir="ltr" maxlength="8192" required><button type="submit" data-t="Replace address"></button><p id="source-result" role="status" class="field-help"></p></form></details>
-             <details class="detail-tool"><summary data-t="Verify checksum"></summary><p class="field-help" data-t="Completed files are checked now. Pause unfinished downloads to set the checksum for their next run. Leave blank to clear it."></p><form id="checksum-form"><label for="checksum-expected" data-t="Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):"></label><input id="checksum-expected" dir="ltr" maxlength="256"><button type="submit" data-t="Save and verify"></button></form><p id="checksum-result" role="status" class="field-help"></p><code id="checksum-actual" class="checksum-value" hidden></code></details>
-            </div>
-          </section>
-          </div>
-         </dialog>
-      </div>
-    </section>
+          <div class="grow"></div>
+          <button type="button" class="btn btn-small" id="btn-queue-run" hidden></button>
+          <button type="button" class="btn btn-small btn-quiet" id="btn-list" aria-haspopup="menu"><span data-t="List"></span><svg class="ic ic-16"><use href="#i-chevron-down"/></svg></button>
+          <button type="button" class="btn btn-small btn-quiet" id="btn-columns" aria-haspopup="menu"><svg class="ic ic-16"><use href="#i-columns"/></svg><span data-t="Columns"></span></button>
+        </div>
+        <div class="selbar" id="selbar" role="toolbar" aria-label="Selection" hidden></div>
+        <div class="failbar" id="failbar" role="alert" hidden>
+          <svg class="ic ic-16"><use href="#i-warning"/></svg>
+          <span class="strip-text"></span>
+          <button type="button" class="btn btn-small" id="btn-retry-fail" data-t="Retry"></button>
+        </div>
+        <div class="list-scroll" id="list-scroll">
+          <table class="grid" id="grid" role="grid" aria-multiselectable="true" aria-label="Downloads">
+            <colgroup id="colgroup"></colgroup>
+            <thead id="thead"></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <div class="list-state" id="list-state" hidden></div>
+        </div>
+      </section>
 
-    <dialog id="management-dialog" class="management-dialog" aria-labelledby="management-title">
-    <div class="management-header"><h2 id="management-title"></h2><button type="button" id="close-management" data-t="Close"></button></div>
-    <p id="management-loading" class="notice" role="status" hidden></p>
-    <section data-view="settings" hidden><div class="page-heading"><div><h1 data-t="Application settings"></h1><p class="muted" data-t="Validated server settings. Existing transfers keep their current connection options until restarted."></p></div></div><form id="settings-form" class="surface settings-surface"><div id="settings-fields"></div><div class="save-bar"><button type="submit" class="primary" data-t="Save changes"></button><span id="settings-result" role="status"></span></div></form></section>
+      <section class="view view-settings" id="view-settings" hidden aria-label="Settings"></section>
+      <section class="view view-tool" id="view-tool" hidden aria-label="Tools"></section>
+    </main>
+  </div>
 
-    <section data-view="security" hidden>
-      <div class="page-heading"><div><h1 data-t="Web UI authentication"></h1><p class="muted" data-t="Control who can access this server and how long sessions remain active."></p></div></div>
-      <form id="auth-settings-form" class="surface settings-surface">
-        <h2 data-t="Authentication"></h2>
-        <p><span data-t="Username"></span>: <strong id="current-username"></strong></p>
-        <label class="check"><input id="bypass-localhost" type="checkbox"><span data-t="Bypass authentication for clients on localhost"></span></label>
-        <p class="field-help" data-t="Off by default. Other local users and programs will also be trusted. Reverse-proxy traffic is not direct localhost traffic."></p>
-        <label class="check"><input id="bypass-subnets" type="checkbox"><span data-t="Bypass authentication for clients in whitelisted IP subnets"></span></label>
-        <label for="auth-subnets" data-t="IP/subnet whitelist"></label><textarea id="auth-subnets" dir="ltr" rows="4" placeholder="192.168.1.0/24&#10;fd00::/64"></textarea><p class="field-help" data-t="One IPv4/IPv6 address or CIDR per line. An empty list trusts nobody."></p>
-        <label class="check danger-text"><input id="confirm-unsafe" type="checkbox"><span data-t="I understand that a /0 rule trusts every address in that address family."></span></label>
-        <div class="form-grid"><label><span data-t="Ban client after consecutive failures"></span><input id="max-failures" type="number" min="1" max="100" required></label><label><span data-t="Ban duration (seconds)"></span><input id="ban-seconds" type="number" min="1" max="604800" required></label><label><span data-t="Session inactivity timeout (seconds)"></span><input id="session-timeout" type="number" min="60" max="86400" required></label></div>
-        <p class="field-help" data-t="Background progress updates do not extend the session. Sessions also expire after 24 hours."></p>
-        <details><summary data-t="Trusted reverse proxies"></summary><label for="trusted-proxies" data-t="Trusted proxy IPs/CIDRs"></label><textarea id="trusted-proxies" dir="ltr" rows="3"></textarea><p class="field-help" data-t="Only these proxies may supply X-Forwarded-For. They must overwrite incoming client headers. Leave empty when connecting directly."></p></details>
-        <label for="auth-current-password" data-t="Current password to confirm changes"></label><input id="auth-current-password" type="password" autocomplete="current-password" required>
-        <div class="save-bar"><button type="submit" class="primary" data-t="Save authentication settings"></button><span id="auth-result" role="status"></span></div>
-      </form>
-      <form id="credentials-form" class="surface settings-surface">
-        <h2 data-t="Change username or password"></h2><p class="muted" data-t="Saving signs out all browser sessions. Extension tokens are managed separately."></p>
-        <div class="form-grid"><label><span data-t="Username"></span><input id="new-username" autocomplete="username" maxlength="64" required></label><label><span data-t="Current password"></span><input id="credentials-current" type="password" autocomplete="current-password" required></label><label><span data-t="New password"></span><input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required></label><label><span data-t="Confirm new password"></span><input id="confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required></label></div>
-        <button type="submit" data-t="Update credentials and sign out"></button>
-      </form>
-      <section class="surface settings-surface"><h2 data-t="Temporary login bans"></h2><div id="ban-list"></div><p class="field-help" data-t="Local recovery: misterdownloadmanager-cli web-auth unban. Reset access with web-auth reset-owner, then request a new pair code."></p></section>
-    </section>
-
-    <section data-view="queues" hidden><div class="page-heading"><div><h1 data-t="Queues and scheduler"></h1><p class="muted" id="scheduler-timezone"></p></div><button id="new-queue" data-t="New queue"></button></div><div id="queue-list" class="surface data-list"></div><form id="queue-form" class="surface settings-surface" hidden><h2 data-t="Edit queue"></h2><input id="queue-old-name" type="hidden"><div class="form-grid"><label><span data-t="Name"></span><input id="queue-name" maxlength="100" required></label><label><span data-t="Concurrent downloads"></span><input id="queue-concurrency" type="number" min="1" max="128" value="4" required></label><label><span data-t="Start time"></span><input id="queue-start" type="time" step="1"></label><label><span data-t="Stop time"></span><input id="queue-stop" type="time" step="1"></label><label><span data-t="Retry limit (blank: unlimited)"></span><input id="queue-retries" type="number" min="0" max="100000"></label><label><span data-t="Run once on date (blank: recurring)"></span><input id="queue-once" type="date"></label></div><fieldset id="queue-days"><legend data-t="Days"></legend></fieldset><label class="check"><input id="queue-startup" type="checkbox"><span data-t="Start with the server"></span></label><h3 data-t="Downloads in this queue"></h3><div id="queue-members" class="member-list"></div><div class="actions"><button type="button" id="queue-cancel" data-t="Cancel"></button><button type="submit" class="primary" data-t="Save changes"></button></div></form></section>
-
-    <section data-view="categories" hidden><div class="page-heading"><div><h1 data-t="Categories"></h1><p class="muted" data-t="Custom folders stay inside the server downloads directory. Deleting a category keeps its files."></p></div><button id="new-category" data-t="New category"></button></div><div id="category-list" class="surface data-list"></div><form id="category-form" class="surface settings-surface" hidden><h2 data-t="Edit category"></h2><input id="category-id" type="hidden"><div class="form-grid"><label><span data-t="Name"></span><input id="category-name" maxlength="100" required></label><label><span data-t="File extensions"></span><input id="category-types" placeholder="ZIP 7Z ISO" maxlength="8192"></label><label><span data-t="Folder relative to downloads directory"></span><input id="category-folder" dir="ltr" required></label></div><div class="actions"><button type="button" id="category-cancel" data-t="Cancel"></button><button type="submit" class="primary" data-t="Save changes"></button></div></form></section>
-
-    <section data-view="devices" hidden><div class="page-heading"><div><h1 data-t="Browser extensions and devices"></h1><p class="muted" data-t="Pair your extension with this server URL. Device tokens cannot change owner authentication settings."></p></div></div><section class="surface settings-surface"><label for="server-url" data-t="Server URL"></label><input id="server-url" dir="ltr" readonly><form id="device-pair-form"><label for="device-password" data-t="Current password"></label><input id="device-password" type="password" autocomplete="current-password" required><button type="submit" class="primary" data-t="Create extension pairing code"></button></form><p id="pair-code" class="pair-code" role="status"></p></section><div id="device-list" class="surface data-list"></div></section>
-    </dialog>
-  </main>
+  <nav class="bottombar" id="bottombar" aria-label="Main"></nav>
 </div>
-<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="drop-hint" id="drop-hint" hidden><span data-t="Drop to add"></span></div>
+
+<button id="logout" type="button" hidden data-t="Sign out"></button>
+
 <dialog id="remove-dialog"><form method="dialog"><h2 data-t="Remove downloads"></h2><p id="remove-text"></p><label class="check"><input id="remove-files" type="checkbox"><span data-t="Delete the files from disk too"></span></label><div class="actions"><button value="cancel" data-t="Cancel"></button><button value="remove" class="danger" data-t="Remove"></button></div></form></dialog>
 <dialog id="password-dialog"><form method="dialog"><h2 data-t="Confirm device revocation"></h2><label for="revoke-password" data-t="Current password"></label><input id="revoke-password" type="password" autocomplete="current-password" required><div class="actions"><button value="cancel" formnovalidate data-t="Cancel"></button><button value="revoke" class="danger" data-t="Revoke device"></button></div></form></dialog>
 <dialog id="reuse-dialog" aria-labelledby="reuse-title"><form id="reuse-form"><div class="section-heading"><h2 id="reuse-title" data-t="Files already there"></h2><button type="button" id="reuse-close" data-t="Close"></button></div><p id="reuse-summary"></p><p id="reuse-destination" class="checksum-value" dir="auto"></p><ul id="reuse-files" class="activity-list"></ul><p id="reuse-more" class="field-help" data-t="Only the first 20 existing files are shown. Confirmation applies to all file paths in this torrent." hidden></p><p class="field-help" data-t="MDM will verify the pieces already on disk, keep matching data and download missing or damaged pieces. Nonmatching data at these torrent file paths may be replaced. Unrelated files outside these paths are not part of this operation."></p><label class="check"><input id="reuse-approved" type="checkbox" required><span data-t="I understand that nonmatching data at these paths may be replaced."></span></label><p id="reuse-error" class="error" role="alert"></p><div class="actions"><button type="button" id="reuse-cancel" data-t="Do not add"></button><button type="submit" class="primary" data-t="Verify and use existing files"></button></div></form></dialog>
 <dialog id="duplicate-dialog" aria-labelledby="duplicate-title"><form method="dialog"><h2 id="duplicate-title" data-t="Duplicate download link"></h2><p data-t="This address is already in the list of downloads:"></p><p id="duplicate-file" dir="auto"></p><p class="field-help" data-t="Open the existing download to inspect or resume it, or add a separate copy with a numbered name. Existing files will not be replaced."></p><div class="actions"><button value="cancel" data-t="Cancel"></button><button value="new" data-t="Add numbered copy"></button><button value="existing" class="primary" data-t="Open existing download"></button></div></form></dialog>
-<template id="download-row"><tr><td><input class="select-download" type="checkbox"></td><td class="file-source"></td><td class="filename-cell"><button class="filename" dir="auto"></button><span class="state"></span><p class="row-error" hidden></p></td><td><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill"></div></div><span class="progress-text"></span></td><td class="file-size optional"></td><td class="file-speed"></td><td class="file-eta optional"></td><td class="row-actions"><button class="toggle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path></path></svg></button><button class="remove" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7"></path></svg></button></td></tr></template>
 </body>
 </html>

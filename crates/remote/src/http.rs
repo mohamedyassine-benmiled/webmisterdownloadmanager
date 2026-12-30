@@ -105,8 +105,52 @@ pub fn router(state: Arc<State>) -> Router {
             get(|| async { asset("text/javascript; charset=utf-8", LIVE) }),
         )
         .route(
+            "/core.js",
+            get(|| async { asset("text/javascript; charset=utf-8", CORE) }),
+        )
+        .route(
+            "/api.js",
+            get(|| async { asset("text/javascript; charset=utf-8", API) }),
+        )
+        .route(
+            "/overlays.js",
+            get(|| async { asset("text/javascript; charset=utf-8", OVERLAYS) }),
+        )
+        .route(
+            "/list.js",
+            get(|| async { asset("text/javascript; charset=utf-8", LIST) }),
+        )
+        .route(
+            "/window.js",
+            get(|| async { asset("text/javascript; charset=utf-8", WINDOW) }),
+        )
+        .route(
+            "/add.js",
+            get(|| async { asset("text/javascript; charset=utf-8", ADD) }),
+        )
+        .route(
+            "/settings.js",
+            get(|| async { asset("text/javascript; charset=utf-8", SETTINGS) }),
+        )
+        .route(
             "/app.css",
             get(|| async { asset("text/css; charset=utf-8", STYLE) }),
+        )
+        .route(
+            "/styles.css",
+            get(|| async { asset("text/css; charset=utf-8", STYLES) }),
+        )
+        .route(
+            "/dialogs.css",
+            get(|| async { asset("text/css; charset=utf-8", DIALOGS) }),
+        )
+        .route(
+            "/views.css",
+            get(|| async { asset("text/css; charset=utf-8", VIEWS) }),
+        )
+        .route(
+            "/webmister.svg",
+            get(|| async { asset("image/svg+xml", LOGO) }),
         )
         .route(
             "/icon.png",
@@ -146,7 +190,18 @@ pub fn router(state: Arc<State>) -> Router {
 static PAGE: &str = include_str!("../web/index.html");
 static SCRIPT: &str = include_str!("../web/app.js");
 static LIVE: &str = include_str!("../web/live.js");
+static CORE: &str = include_str!("../web/core.js");
+static API: &str = include_str!("../web/api.js");
+static OVERLAYS: &str = include_str!("../web/overlays.js");
+static LIST: &str = include_str!("../web/list.js");
+static WINDOW: &str = include_str!("../web/window.js");
+static ADD: &str = include_str!("../web/add.js");
+static SETTINGS: &str = include_str!("../web/settings.js");
 static STYLE: &str = include_str!("../web/app.css");
+static STYLES: &str = include_str!("../web/styles.css");
+static DIALOGS: &str = include_str!("../web/dialogs.css");
+static VIEWS: &str = include_str!("../web/views.css");
+static LOGO: &str = include_str!("../web/webmister.svg");
 /// Fork icon; the desktop application's original artwork is unchanged.
 static ICON: &[u8] = include_bytes!("../../../extension/icons/webmister-256.png");
 static MANIFEST: &str = include_str!("../web/manifest.webmanifest");

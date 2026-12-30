@@ -42,7 +42,7 @@ function fresh() {
   };
 }
 
-export async function startPreview(port = 0) {
+export async function startPreview(port = 0, options = {}) {
   let state = fresh(), delayed = null, additionPolls = 0, additionOutcome = null; const requests = [];
   const snapshot = () => ({ downloads: state.downloads.map((d) => ({ ...d, source: d.torrent || d.url.startsWith('magnet:') ? 'torrent' : 'web' })), categories: state.categories, queues: state.queues, speed: state.downloads.reduce((n, d) => n + d.speed, 0), free: 328000000000 });
   const config = () => ({ revision: String(state.revision), fields: state.definitions, values: state.values, categories: state.categories, queues: state.queues, server: { version: 'synthetic-fixture', downloads_root: '/downloads', timezone: 'Etc/UTC' } });
@@ -63,10 +63,21 @@ export async function startPreview(port = 0) {
         upload_limit_kb: 0, in_order: false, ends_first: true, files: [{ index: 0, path: 'open-data/readme.txt', size: 1024, selected: true, downloaded: 1024 }, { index: 1, path: 'open-data/a-long-filename-for-an-international-dataset-ملف-البيانات.csv', size: 8388608, selected: true, downloaded: 1048576 }],
         peers: [{ address: '192.0.2.5:6881', client: 'Synthetic peer', downloaded: 2048, uploaded: 1024 }], trackers: ['https://tracker.example.test/announce'], pieces_complete: 4, pieces_total: 32,
       } });
+      if (options.seed) options.seed(state, url);
       res.writeHead(200, { 'Content-Type': 'text/html', 'Cache-Control': 'no-store' });
-      res.end(read('crates/remote/web/index.html').replace('<body>', '<body><p class="notice" style="margin:0;border-radius:0;text-align:center">Demonstration data — the shipped Web UI with synthetic transfers, not a live server.</p>')); return;
+      res.end(read('crates/remote/web/index.html')); return;
     }
-    const assets = { '/app.js': ['crates/remote/web/app.js', 'text/javascript'], '/live.js': ['crates/remote/web/live.js', 'text/javascript'], '/app.css': ['crates/remote/web/app.css', 'text/css'], '/icon.png': ['extension/icons/webmister-256.png', 'image/png'], '/manifest.webmanifest': ['crates/remote/web/manifest.webmanifest', 'application/manifest+json'] };
+    const assets = {
+      '/app.js': ['crates/remote/web/app.js', 'text/javascript'], '/live.js': ['crates/remote/web/live.js', 'text/javascript'],
+      '/core.js': ['crates/remote/web/core.js', 'text/javascript'], '/api.js': ['crates/remote/web/api.js', 'text/javascript'],
+      '/overlays.js': ['crates/remote/web/overlays.js', 'text/javascript'], '/list.js': ['crates/remote/web/list.js', 'text/javascript'],
+      '/window.js': ['crates/remote/web/window.js', 'text/javascript'], '/add.js': ['crates/remote/web/add.js', 'text/javascript'],
+      '/settings.js': ['crates/remote/web/settings.js', 'text/javascript'],
+      '/app.css': ['crates/remote/web/app.css', 'text/css'], '/styles.css': ['crates/remote/web/styles.css', 'text/css'],
+      '/dialogs.css': ['crates/remote/web/dialogs.css', 'text/css'], '/views.css': ['crates/remote/web/views.css', 'text/css'],
+      '/webmister.svg': ['crates/remote/web/webmister.svg', 'image/svg+xml'],
+      '/icon.png': ['extension/icons/webmister-256.png', 'image/png'], '/manifest.webmanifest': ['crates/remote/web/manifest.webmanifest', 'application/manifest+json']
+    };
     if (assets[path]) { const [file, type] = assets[path]; res.writeHead(200, { 'Content-Type': type }); res.end(readFileSync(new URL(file, root))); return; }
     const desktopIcon = /^\/desktop-icons\/([a-z-]+)\.png$/.exec(path);
     if (desktopIcon) {

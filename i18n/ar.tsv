@@ -13584,3 +13584,75 @@ updater	You're on mobile data, or another connection that may cost money.	أنت
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
 updater	{got} of {size}	{got} من {size}
+	1 setting matches.	إعداد واحد مطابق.
+	1 unsaved change	تغيير واحد غير محفوظ
+	Add one link, magnet or torrent file at a time.	أضف رابطا واحدا أو مغناطيسا أو ملف تورنت واحدا في كل مرة.
+	Added	تمت الإضافة
+	Adding...	جارٍ الإضافة...
+	Already finished	اكتمل بالفعل
+	Back to downloads	العودة إلى التنزيلات
+	Can't add while the server is unreachable	لا يمكن الإضافة عندما يتعذر الوصول إلى الخادم
+	Choose torrent file	اختر ملف تورنت
+	Copy magnet	نسخ رابط المغناطيس
+	Copying needs a secure connection.	يتطلب النسخ اتصالا آمنا.
+	Couldn't copy	تعذر النسخ
+	Couldn't refresh the list: {reason}	تعذر تحديث القائمة: {reason}
+	Devices	الأجهزة
+	Discard	تجاهل
+	Discard draft	تجاهل المسودة
+	Download speed over the last 60 seconds	سرعة التنزيل خلال آخر 60 ثانية
+	Draft discarded	تم تجاهل المسودة
+	Drop to add	أفلت للإضافة
+	Enter a link that starts with http, https, ftp or magnet.	أدخل رابطا يبدأ بـ http أو https أو ftp أو magnet.
+	Failed sign-ins and sessions	محاولات الدخول الفاشلة والجلسات
+	free	متاح
+	Free on server:	المساحة المتاحة على الخادم:
+	https://..., magnet:..., or a torrent file	https://… أو magnet:… أو ملف تورنت
+	Last 60 s, now 	آخر 60 ثانية، الآن 
+	No download here matches that search.	لا يوجد تنزيل هنا يطابق هذا البحث.
+	No errors.	لا توجد أخطاء.
+	No setting matches "{query}".	لا يوجد إعداد يطابق «{query}».
+	Not an address yet	ليس عنوانا بعد
+	Nothing has finished	لم يكتمل شيء
+	Nothing has finished yet.	لم يكتمل شيء بعد.
+	Nothing in this view.	لا شيء في هذا العرض.
+	Nothing is downloading.	لا يجري تنزيل أي شيء.
+	Nothing is queued.	لا شيء في قائمة الانتظار.
+	Nothing is running	لا شيء قيد التشغيل
+	Nothing is stopped.	لا شيء متوقف.
+	Nothing selected is running	لا شيء مما حددته قيد التشغيل
+	Nothing selected is stopped	لا شيء مما حددته متوقف
+	Nothing to resume	لا شيء لاستئنافه
+	of	من
+	One address at a time	عنوان واحد في كل مرة
+	Only torrent files can be dropped	يمكن إفلات ملفات التورنت فقط
+	Option	خيار
+	Peak 	الذروة 
+	Ratio	النسبة
+	received	مستلم
+	Remove file	إزالة الملف
+	Replace link	استبدال الرابط
+	Resize column	تغيير عرض العمود
+	Resize column (drag, or use the arrow keys)	تغيير عرض العمود (اسحب أو استخدم مفاتيح الأسهم)
+	Running	قيد التشغيل
+	Search all downloads	البحث في جميع التنزيلات
+	Search name or address	ابحث بالاسم أو العنوان
+	Search results	نتائج البحث
+	Search settings	البحث في الإعدادات
+	Security	الأمان
+	Seeding	توزيع
+	Select	تحديد
+	Select all in this view	تحديد الكل في هذا العرض
+	selected	محدد
+	Settings sections	أقسام الإعدادات
+	Show details	إظهار التفاصيل
+	Sign-in	تسجيل الدخول
+	Speed: download 	السرعة: تنزيل 
+	Stop all	إيقاف الكل
+	System	النظام
+	The server is unreachable	يتعذر الوصول إلى الخادم
+	Tools	الأدوات
+	Trusted networks	الشبكات الموثوقة
+	Unsaved changes	تغييرات غير محفوظة
+	{n} settings match.	{n} إعداد مطابق.
+	{n} unsaved changes	{n} تغييرات غير محفوظة

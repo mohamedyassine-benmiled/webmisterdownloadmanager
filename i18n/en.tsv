@@ -448,6 +448,10 @@
 #. text in remote.rs
 #. remote control page (on a phone): button that picks a .torrent file on the phone
 	.torrent file	.torrent file
+#. web interface text in remote/web/settings.js
+	1 setting matches.	1 setting matches.
+#. web interface text in remote/web/settings.js
+	1 unsaved change	1 unsaved change
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 #. a 12-hour clock, with an example
 	12-hour (9:41 PM)	12-hour (9:41 PM)
@@ -479,7 +483,7 @@
 	7z and RAR archives need 7-Zip, which isn't installed	7z and RAR archives need 7-Zip, which isn't installed
 #. text in a download's progress window
 	<< Hide details	<< Hide details
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	A /0 subnet trusts everyone. Confirm the warning before saving it.	A /0 subnet trusts everyone. Confirm the warning before saving it.
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites → From a file: the tooltip of the choice and of its box
@@ -503,9 +507,9 @@
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
 	A file of this torrent can't be saved safely: {name}	A file of this torrent can't be saved safely: {name}
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	A file operation is already running. Wait for it to finish.	A file operation is already running. Wait for it to finish.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	A file or download already uses that destination. Choose another name.	A file or download already uses that destination. Choose another name.
 #. text in a dialog box; text in phoneforms.rs
 #. the phone's "file already exists" sheet, under the file's path
@@ -600,7 +604,7 @@
 #. text in torrent_ownership.rs
 #. a torrent's folder is a link or junction leading outside its destination
 	A torrent file's folder points outside its destination	A torrent file's folder points outside its destination
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js; web interface text in remote/web/window.js
 	A torrent operation is running. Wait for its result in Activity.	A torrent operation is running. Wait for its result in Activity.
 #. text in the Add torrent window
 #. Add trackers: MDM never contacts a tracker on this computer or the local network
@@ -649,15 +653,15 @@
 #. text in phonesettings.rs; checkbox in the Add torrent window
 #. Torrent settings: other peers may connect to this computer
 	Accept incoming connections	Accept incoming connections
-#. text in the Options window
+#. text in the Options window; web interface text in remote/web/index.html; web interface text in remote/web/core.js
 #. column title: the account's name at the service
 	Account	Account
 #. text in the Options window; text in phoneoptions.rs; text in phonesettings.rs
 #. tab title: the user's debrid service accounts (Real-Debrid…)
 	Accounts	Accounts
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/core.js
 	Actions	Actions
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/core.js
 	Activity	Activity
 #. text in phonebrowser.rs
 #. the phone's browser: the shield's sheet when blocking is off in Settings
@@ -668,7 +672,7 @@
 #. text in phonebrowser.rs
 #. the phone's browser: the shield before the block lists are there
 	Ad blocking starts soon	Ad blocking starts soon
-#. text in batchphone.rs; text in phoneoptions.rs; text in remote.rs; text in the Customize toolbar window
+#. text in batchphone.rs; text in phoneoptions.rs; text in remote.rs; text in the Customize toolbar window; web interface text in remote/web/index.html; web interface text in remote/web/core.js
 #. the phone's Batch download: its button while the pattern makes no file
 #. verb: a form's button that adds what it was filled with
 #. remote control page (on a phone): button: add the download
@@ -695,8 +699,6 @@
 #. text in phone.rs
 #. the phone's Home page, under "Everything is downloaded"
 	Add a link to start another download.	Add a link to start another download.
-#. web interface text in remote/web/index.html
-	Add a link, send a download from your extension, or change the filters.	Add a link, send a download from your extension, or change the filters.
 #. text in phoneoptions.rs
 	Add a login	Add a login
 #. text in phonedl.rs
@@ -729,7 +731,7 @@
 	Add browser...	Add browser...
 #. text in categories.rs; text in a dialog box; text in phonesettings.rs
 	Add category	Add category
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/add.js
 	Add download	Add download
 #. text in phonesystem.rs
 #. the phone's Help page: the answer to "How do I download at night?"
@@ -760,6 +762,8 @@
 	Add new downloads without starting them	Add new downloads without starting them
 #. web interface text in remote/web/index.html
 	Add numbered copy	Add numbered copy
+#. web interface text in remote/web/add.js
+	Add one link, magnet or torrent file at a time.	Add one link, magnet or torrent file at a time.
 #. text in the Options window; text in phoneoptions.rs
 #. Options → Accounts: in the empty list of accounts, under its title
 	Add one to download file-host links through it.	Add one to download file-host links through it.
@@ -814,9 +818,9 @@
 	Add to queue:	Add to queue:
 #. message or event log entry in the main window; window title in the Add torrent window; text in torrentphone.rs
 	Add torrent	Add torrent
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/window.js
 	Add tracker addresses (one per line)	Add tracker addresses (one per line)
-#. text in the Add torrent window; text in torrentphone.rs; web interface text in remote/web/index.html
+#. text in the Add torrent window; text in torrentphone.rs; web interface text in remote/web/window.js
 #. Add trackers window title
 #. Add torrent, a button: add the new trackers to the torrent already in the download list
 	Add trackers	Add trackers
@@ -834,6 +838,8 @@
 #. button: add a debrid service account (opens the sign-in)
 #. the trailing ... means it opens a window: keep it
 	Add...	Add...
+#. web interface text in remote/web/core.js
+	Added	Added
 #. message or event log entry in the main window
 #. event log entry: an RSS download rule added this torrent; {rule} is the rule's name, {feed} the feed's
 	Added by the RSS rule {rule} from {feed}	Added by the RSS rule {rule} from {feed}
@@ -856,7 +862,10 @@
 #. text in preview.rs
 #. label in the preview pane: when the download was added to the list
 	Added:	Added:
-#. text in the Batch download window; text in batchphone.rs; text in a dialog box; label in the Options window; text in the Options window; text in phoneoptions.rs; text in a download's progress window; web interface text in remote/web/index.html
+#. web interface text in remote/web/add.js
+#. the trailing ... means it is still going on: keep it
+	Adding...	Adding...
+#. text in the Batch download window; text in batchphone.rs; text in a dialog box; label in the Options window; text in the Options window; text in phoneoptions.rs; text in a download's progress window; web interface text in remote/web/add.js
 #. noun: the web address (URL)
 #. column title: a paired device's network address
 #. column title: the web address (URL)
@@ -867,7 +876,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): label of the box where a download's address or a magnet link is typed
 	Address or magnet link	Address or magnet link
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	Address replaced. Start the download to resume.	Address replaced. Start the download to resume.
 #. message or event log entry in the main window
 #. Link grabber: where the links came from: an address given on its own (typed or pasted in Add URL, given on the command line)
@@ -930,14 +939,12 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Algeria	Algeria
-#. text in phone.rs; text in remote.rs; web interface text in remote/web/index.html
+#. text in phone.rs; text in remote.rs; web interface text in remote/web/index.html; web interface text in remote/web/core.js
 #. remote control page (on a phone): tab: every download
 	All	All
-#. web interface text in remote/web/app.js
-	All categories	All categories
 #. item in the Categories tree in the main window
 	All Downloads	All Downloads
-#. web interface text in remote/web/index.html; web interface text in remote/web/app.js
+#. web interface text in remote/web/core.js
 	All downloads	All downloads
 #. text in phoneoptions.rs; text in settingsnames.rs
 #. the phone's Settings → Link grabber → "Only these file types": none chosen, every type is kept
@@ -1006,6 +1013,8 @@
 	Allowed certificates	Allowed certificates
 #. text in errors.rs
 	already being downloaded: {path}	already being downloaded: {path}
+#. web interface text in remote/web/list.js; web interface text in remote/web/window.js
+	Already finished	Already finished
 #. text in the Add torrent window
 #. Add torrent: the title in the empty list of files when the torrent is already in the download list
 	Already in the download list	Already in the download list
@@ -1086,7 +1095,7 @@
 #. message or event log entry in the main window; text in the Add torrent window
 #. said when a torrent would write a file another download in the list already uses; {file} is its path
 	Another download already claims {file}. Choose a different destination.	Another download already claims {file}. Choose a different destination.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Another download in the list uses these files. Open that download instead, or choose another category folder.	Another download in the list uses these files. Open that download instead, or choose another category folder.
 #. text in torrent downloads
 #. Rename inside a torrent refused: another of its files or folders has this name already; {name} its path in the torrent
@@ -1129,10 +1138,6 @@
 #. text in settingsnames.rs
 #. Import settings: no smallest size: files of any size are taken over
 	Any size	Any size
-#. web interface text in remote/web/index.html
-	Appearance	Appearance
-#. web interface text in remote/web/index.html
-	Application settings	Application settings
 #. text in the Options window; text in phonesettings.rs
 #. button: Import settings: makes the changes ticked; {n} is how many are ticked, {total} how many the import has
 #. {n} = a number (keep the braces as they are)
@@ -1243,15 +1248,13 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Austria	Austria
-#. web interface text in remote/web/index.html
-	Authentication	Authentication
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Authentication storage is unavailable. Check server logs and directory permissions.	Authentication storage is unavailable. Check server logs and directory permissions.
 #. text in direction.rs; checkbox in the Options window; text in the Options window; text in settingsnames.rs
 #. Options → Download panels → Button size: the round button in a feed and over a small video, the button with its words over a big one (the default)
 #. checkbox: the User-Agent is the default browser's, which MDM finds itself
 	Automatic	Automatic
-#. text in remote.rs; web interface text in remote/web/app.js
+#. text in remote.rs; web interface text in remote/web/add.js
 #. remote control page (on a phone): category choice: the category follows the file's type
 	Automatic (by file type)	Automatic (by file type)
 #. text in settingsnames.rs
@@ -1281,11 +1284,13 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Azerbaijan	Azerbaijan
-#. text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in setup.rs
+#. text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in setup.rs; web interface text in remote/web/overlays.js
 #. the phone's browser: a button, back to the page before
 #. button of the first start's setup window: the step before
 	Back	Back
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/core.js
+	Back to downloads	Back to downloads
+#. web interface text in remote/web/settings.js
 	Background progress updates do not extend the session. Sessions also expire after 24 hours.	Background progress updates do not extend the session. Sessions also expire after 24 hours.
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -1293,9 +1298,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Bahrain	Bahrain
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Ban client after consecutive failures	Ban client after consecutive failures
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Ban duration (seconds)	Ban duration (seconds)
 #. text in the Add torrent window
 #. Banned peers: under the box; a peer banned from a torrent's Peers tab lands in this list
@@ -1416,7 +1421,7 @@
 #. text in setup.rs
 #. a step of the first start's setup window: the extension that hands the browser's downloads to MDM
 	Browser extension	Browser extension
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Browser extensions and devices	Browser extensions and devices
 #. text in extension.rs
 	Browser integration isn't set up on this computer, so no browser can reach Mister Download Manager yet.	Browser integration isn't set up on this computer, so no browser can reach Mister Download Manager yet.
@@ -1474,9 +1479,9 @@
 	By kind	By kind
 #. message or event log entry in the main window
 	by Link grabber	by Link grabber
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Bypass authentication for clients in whitelisted IP subnets	Bypass authentication for clients in whitelisted IP subnets
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Bypass authentication for clients on localhost	Bypass authentication for clients on localhost
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -1487,6 +1492,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Cameroon	Cameroon
+#. web interface text in remote/web/add.js
+	Can't add while the server is unreachable	Can't add while the server is unreachable
 #. text in settingsio.rs
 #. Import settings: a setting whose new value this version can't read; the setting stays as it is
 	Can't be read here: left as it is	Can't be read here: left as it is
@@ -1499,7 +1506,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Canada	Canada
-#. text in android/notices.rs; text in android/selfupdate.rs; button in the Batch download window; text in batchphone.rs; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; button in extracting archives (a download's log, the Archive password window); text in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; text in phonebrowser.rs; text in phonedl.rs; text in phonekit.rs; text in phonesettings.rs; text in phoneupdate.rs; text in a download's progress window; button in the Refresh download address window; text in remote.rs; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Customize toolbar window; button in the Add torrent window; button in torrentfiles.rs; text in torrentphone.rs; button in traypanel.rs; text in the Download video window; button in watchdlg.rs; text in zipphone.rs; text in zippreview.rs; web interface text in remote/web/index.html
+#. text in android/notices.rs; text in android/selfupdate.rs; button in the Batch download window; text in batchphone.rs; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; button in extracting archives (a download's log, the Archive password window); text in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; text in phonebrowser.rs; text in phonedl.rs; text in phonekit.rs; text in phonesettings.rs; text in phoneupdate.rs; text in a download's progress window; button in the Refresh download address window; text in remote.rs; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Customize toolbar window; button in the Add torrent window; button in torrentfiles.rs; text in torrentphone.rs; button in traypanel.rs; text in the Download video window; button in watchdlg.rs; text in zipphone.rs; text in zippreview.rs; web interface text in remote/web/index.html; web interface text in remote/web/add.js; web interface text in remote/web/overlays.js; web interface text in remote/web/settings.js
 #. button: stop downloading the update
 #. the phone's browser: a button, cancel
 	Cancel	Cancel
@@ -1531,12 +1538,12 @@
 #. text in extension.rs
 #. the headline of the window that offers the browser extension
 	Catch downloads from your browser	Catch downloads from your browser
-#. text in the main window (menus, toolbar, Categories pane); text in phonesettings.rs; text in settingsnames.rs; web interface text in remote/web/index.html
+#. text in the main window (menus, toolbar, Categories pane); text in phonesettings.rs; text in settingsnames.rs; web interface text in remote/web/core.js; web interface text in remote/web/settings.js
 #. title of the side pane that lists the categories
 	Categories	Categories
 #. page title in the Options window
 	Categories, file types, folders	Categories, file types, folders
-#. text in a dialog box; text in the Options window; text in remote.rs; text in settingsnames.rs; web interface text in remote/web/index.html
+#. text in a dialog box; text in the Options window; text in remote.rs; text in settingsnames.rs; web interface text in remote/web/add.js; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 #. noun: label before the list of categories
 #. remote control page (on a phone): label of the category choice for a new download
 #. Import settings: which built-in category the user changed
@@ -1591,7 +1598,7 @@
 	Change folder for "{category}" category on last selected	Change folder for "{category}" category on last selected
 #. text in settingsnames.rs
 	Change folder for this category on last selected	Change folder for this category on last selected
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Change username or password	Change username or password
 #. text in moved.rs
 #. button in the window that says a download went to another folder because its own can't be written: pick another folder for it; the ... means it opens a window: keep it
@@ -1600,7 +1607,7 @@
 #. text in the Options window
 #. Import settings: what a screen reader calls the list of changes
 	Changes	Changes
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js; web interface text in remote/web/window.js
 	Changes saved.	Changes saved.
 #. text in the Options window
 #. Import settings: what a screen reader calls the list of the changes to check first (programs, folders, connections)
@@ -1697,7 +1704,7 @@
 #. text in the download list (sizes, speeds, status)
 #. the list's Status column while a torrent's files or a finished file are checked (against the torrent's hashes or a checksum); {percent} how much is checked, e.g. "42%". One short word: the column is narrow
 	Checking {percent}	Checking {percent}
-#. text in the Checksum window; text in extension.rs; text in the Link grabber window; text in helpers.rs; text in the Options window; web interface text in remote/web/app.js
+#. text in the Checksum window; text in extension.rs; text in the Link grabber window; text in helpers.rs; text in the Options window; web interface text in remote/web/window.js
 #. in the browser extension's window, while it reads whether the browsers can reach MDM (a moment, usually)
 #. Test browser integration, while it reads where browser integration stands (a moment, usually)
 #. the trailing ... means it is still going on: keep it
@@ -1705,7 +1712,7 @@
 #. text in phonebrowser.rs
 #. the phone's browser, the lock's sheet: a value still being asked from the site
 	Checking…	Checking…
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	Checksum saved.	Checksum saved.
 #. text in the download list (sizes, speeds, status)
 #. a download's status: it finished, but the checksum its server announced didn't match its file (the file is kept). Short: the list's Status column is narrow
@@ -1716,13 +1723,13 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	China	China
-#. text in remote.rs; web interface text in remote/web/index.html
+#. text in remote.rs
 #. remote control page (on a phone): what the ".torrent file" button does (screen readers)
 	Choose a .torrent file	Choose a .torrent file
 #. text in rssdlg.rs
 #. RSS feeds window: in the empty list of articles, under its title
 	Choose a feed to see its articles.	Choose a feed to see its articles.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Choose a folder inside the downloads directory.	Choose a folder inside the downloads directory.
 #. message or event log entry in the main window
 #. title of the file dialog of View → Font → Choose a font file
@@ -1756,6 +1763,8 @@
 #. text in netcheck.rs
 #. the network notice's steps (#2545) for the DNS chosen in MDM's Options that doesn't answer; Connection and DNS are names in MDM's Options
 	Choose the system's DNS, or another one, in Options → Connection → DNS.	Choose the system's DNS, or another one, in Options → Connection → DNS.
+#. web interface text in remote/web/add.js
+	Choose torrent file	Choose torrent file
 #. text in helpers.rs; text in the Options window
 #. file picker title; {name} = yt-dlp or ffmpeg
 #. file picker title; {name} = the program to choose (yt-dlp, ffmpeg, 7-Zip)
@@ -1776,7 +1785,7 @@
 #. text in extension.rs
 #. under "Chrome and Edge can't start the helper program" (Test browser integration, Windows). Command Prompt is Windows' own program: use Windows' name for it in this language
 	Chrome and Edge start it through Windows' Command Prompt; Firefox doesn't need it. Security software or a policy can stop that: allow misterdownloadmanager-nmhost.exe there, then restart the browser.	Chrome and Edge start it through Windows' Command Prompt; Firefox doesn't need it. Security software or a policy can stop that: allow misterdownloadmanager-nmhost.exe there, then restart the browser.
-#. button in the download list; button in the Options window; text in phonekit.rs
+#. button in the download list; button in the Options window; text in phonekit.rs; web interface text in remote/web/core.js
 #. verb: clears this filter
 	Clear	Clear
 #. text in phone.rs
@@ -1793,8 +1802,6 @@
 #. text in phone.rs
 #. the phone's empty search result: empties the search field
 	Clear search	Clear search
-#. web interface text in remote/web/index.html
-	Clear selection	Clear selection
 #. text in phonebrowser.rs
 #. the phone's browser's settings: a snackbar once cleared
 	Cleared	Cleared
@@ -1823,7 +1830,7 @@
 	Clipboard	Clipboard
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 	Clock:	Clock:
-#. text in android/selfupdate.rs; text in archtest.rs; text in the Checksum window; text in the main window (menus, toolbar, Categories pane); text in crashui.rs; button in a dialog box; text in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; text in minimode.rs; button in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in rssdlg.rs; button in setup.rs; button in statswin.rs; button in torrentfiles.rs; text in traypanel.rs; text in standard windows; web interface text in remote/web/index.html
+#. text in android/selfupdate.rs; text in archtest.rs; text in the Checksum window; text in the main window (menus, toolbar, Categories pane); text in crashui.rs; button in a dialog box; text in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; text in minimode.rs; button in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in rssdlg.rs; button in setup.rs; button in statswin.rs; button in torrentfiles.rs; text in traypanel.rs; text in standard windows; web interface text in remote/web/index.html; web interface text in remote/web/add.js; web interface text in remote/web/core.js; web interface text in remote/web/overlays.js
 #. both verbs: Verify = check the file now; Close = close the window
 #. tooltip of the × that closes the Categories pane
 #. verb: closes this window
@@ -1864,7 +1871,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Colombia	Colombia
-#. window title in a dialog box; text in a dialog box
+#. window title in a dialog box; text in a dialog box; web interface text in remote/web/index.html; web interface text in remote/web/core.js
 #. what a screen reader calls the Columns dialog's list of the download list's columns
 	Columns	Columns
 #. text in countries.rs
@@ -1877,18 +1884,18 @@
 #. a download's status (state it is in, not a command)
 #. a download's status (state it is in, not a command): finished
 	Complete	Complete
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/window.js
 	Completed files are checked now. Pause unfinished downloads to set the checksum for their next run. Leave blank to clear it.	Completed files are checked now. Pause unfinished downloads to set the checksum for their next run. Leave blank to clear it.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Completed files will stay on disk.	Completed files will stay on disk.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	Completed moves appear above. Failures are recorded in Activity.	Completed moves appear above. Failures are recorded in Activity.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Completed: {done}. Skipped: {skipped}.	Completed: {done}. Skipped: {skipped}.
 #. text in the download list (sizes, speeds, status)
 #. category name: compressed archives (zip, rar, 7z)
 	Compressed	Compressed
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Concurrent downloads	Concurrent downloads
 #. text in the Options window
 #. Options → DNS settings: NextDNS's own configuration ID (optional)
@@ -1904,9 +1911,9 @@
 	Confirm deletion of missing downloads	Confirm deletion of missing downloads
 #. web interface text in remote/web/index.html
 	Confirm device revocation	Confirm device revocation
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Confirm new password	Confirm new password
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Confirm that existing torrent files may be reused before continuing.	Confirm that existing torrent files may be reused before continuing.
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -1948,10 +1955,8 @@
 #. text in phonebrowser.rs
 #. the phone's browser: the security indicator: the page came over HTTPS
 	Connection is secure	Connection is secure
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js; web interface text in remote/web/core.js
 	Connection lost. Showing the last snapshot; changes may not have reached the server.	Connection lost. Showing the last snapshot; changes may not have reached the server.
-#. web interface text in remote/web/index.html
-	Connection progress	Connection progress
 #. text in a download's Properties window
 #. window title: a download's own request settings (User-Agent, headers, connections, proxy), from File Properties → Connection...
 	Connection settings	Connection settings
@@ -1965,7 +1970,7 @@
 #. File Properties button: opens the download's own request settings (User-Agent, headers, connections, proxy)
 #. the trailing ... means it is still going on: keep it
 	Connection...	Connection...
-#. text in the Options window; web interface text in remote/web/index.html
+#. text in the Options window; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 #. Site rules: column title: the number of connections (empty: the default)
 	Connections	Connections
 #. page title in the Options window
@@ -1990,8 +1995,6 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 #. About on Android: the link to the website's list of the people who contributed to MDM, in "{author} and {contributors}"
 	contributors	contributors
-#. web interface text in remote/web/index.html
-	Control who can access this server and how long sessions remain active.	Control who can access this server and how long sessions remain active.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Cook Islands	Cook Islands
@@ -2007,7 +2010,7 @@
 #. group box title in the Options window; text in settingsnames.rs
 #. Options → Sites Logins: group box title: yt-dlp signs in to video sites with a browser's cookies
 	Cookies for video sites	Cookies for video sites
-#. text in phonebrowser.rs
+#. text in phonebrowser.rs; web interface text in remote/web/list.js
 #. the phone's browser: a snackbar: an address copied
 	Copied	Copied
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -2028,9 +2031,11 @@
 #. button in the Options window; text in phoneoptions.rs
 #. button: copy the sign-in code
 	Copy code	Copy code
-#. text in phonebrowser.rs
+#. text in phonebrowser.rs; web interface text in remote/web/core.js
 #. the phone's browser: a link's long-press sheet: copy its address
 	Copy link	Copy link
+#. web interface text in remote/web/core.js
+	Copy magnet	Copy magnet
 #. text in phonedl.rs
 	Copy magnet link	Copy magnet link
 #. text in crashui.rs
@@ -2042,6 +2047,8 @@
 #. text in a download's progress window
 #. a button on the phone's download page: copies its address
 	Copy the address	Copy the address
+#. web interface text in remote/web/list.js
+	Copying needs a secure connection.	Copying needs a secure connection.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Costa Rica	Costa Rica
@@ -2075,6 +2082,8 @@
 #. text in helpers.rs
 #. Helpers: the last update check failed (no network...); MDM checks again later by itself
 	Couldn't check for updates: MDM tries again later	Couldn't check for updates: MDM tries again later
+#. web interface text in remote/web/list.js
+	Couldn't copy	Couldn't copy
 #. text in extracting archives (a download's log, the Archive password window)
 #. in a download's log: {name} is the archive's file name, {why} the reason
 #. {name} = a file name (keep the braces as they are)
@@ -2083,6 +2092,8 @@
 #. a video's or gallery's log: MDM couldn't look for a newer yt-dlp (or gallery-dl); {name} = its name, {error} = why
 #. {name} = a file name; {error} = an error message (keep the braces as they are)
 	Couldn't look for a newer {name}: {error}	Couldn't look for a newer {name}: {error}
+#. web interface text in remote/web/api.js
+	Couldn't refresh the list: {reason}	Couldn't refresh the list: {reason}
 #. text in archtest.rs
 #. in a download's log: {name} is the archive's file name, {why} the reason it wasn't tested (as after "Couldn't extract {name}: ")
 #. {name} = a file name (keep the braces as they are)
@@ -2101,17 +2112,17 @@
 #. checkbox in the Add torrent window; text in torrentphone.rs
 #. Add torrent: keep a multi-file torrent inside its own outer folder; untick to use Save to directly
 	Create a folder for this torrent	Create a folder for this torrent
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Create account	Create account
 #. web interface text in remote/web/index.html
 	Create an owner account using the code from the server logs or the local pair command. Your password must contain at least 12 characters.	Create an owner account using the code from the server logs or the local pair command. Your password must contain at least 12 characters.
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Create extension pairing code	Create extension pairing code
 #. window title in a dialog box; text in a dialog box
 	Create folder	Create folder
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Create your owner account	Create your owner account
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js
 	Credentials changed. Sign in again.	Credentials changed. Sign in again.
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -2128,14 +2139,12 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Curaçao	Curaçao
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/index.html; web interface text in remote/web/settings.js
 	Current password	Current password
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Current password to confirm changes	Current password to confirm changes
 #. web settings label in web.rs
 	Custom DNS server addresses	Custom DNS server addresses
-#. web interface text in remote/web/index.html
-	Custom folders stay inside the server downloads directory. Deleting a category keeps its files.	Custom folders stay inside the server downloads directory. Deleting a category keeps its files.
 #. text in the Options window
 	Customize "Download progress" dialog	Customize "Download progress" dialog
 #. text in the Options window
@@ -2174,7 +2183,7 @@
 #. text in the download list (sizes, speeds, status)
 #. a download's status, whole (the Status cell's tip): its archive's test found it damaged; "Redownload" is the right-click command
 	Damaged: its archive test found errors. Right-click → Redownload downloads it again	Damaged: its archive test found errors. Right-click → Redownload downloads it again
-#. text in phonesettings.rs; web interface text in remote/web/index.html
+#. text in phonesettings.rs; web interface text in remote/web/app.js
 #. the phone's Settings → Look: the dark theme
 	Dark	Dark
 #. text in settingsnames.rs
@@ -2195,7 +2204,7 @@
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 #. a date's order: day first (30/10/2026)
 	Day, month, year	Day, month, year
-#. web interface text in remote/web/index.html; web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js
 	Days	Days
 #. page title in the Options window; text in the Options window; text in phoneoptions.rs
 	Debrid service accounts	Debrid service accounts
@@ -2228,9 +2237,9 @@
 #. checkbox in the Link grabber window; text in grabberphone.rs
 #. Link grabber check box: after extracting, the archives go to the Recycle Bin
 	Delete archives after extracting	Delete archives after extracting
-#. text in a dialog box; window title in a dialog box; web interface text in remote/web/app.js
+#. text in a dialog box; window title in a dialog box; web interface text in remote/web/settings.js
 	Delete category	Delete category
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/core.js
 	Delete completed	Delete completed
 #. text in statswin.rs
 #. Statistics → Reset statistics...: the question before the statistics record is deleted
@@ -2247,7 +2256,7 @@
 #. text in phonedl.rs
 #. the phone's ⋮ menu: remove completed downloads whose files are missing from disk
 	Delete missing	Delete missing
-#. message or event log entry in the main window; text in phonesystem.rs; text in the Scheduler window; web interface text in remote/web/app.js
+#. message or event log entry in the main window; text in phonesystem.rs; text in the Scheduler window; web interface text in remote/web/settings.js
 #. the phone's queue page: delete this queue (its downloads stay)
 	Delete queue	Delete queue
 #. text in a dialog box
@@ -2267,12 +2276,12 @@
 	Delete the selected downloads (asks first)	Delete the selected downloads (asks first)
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Delete the selected downloads and their files (asks first)	Delete the selected downloads and their files (asks first)
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js
 	Delete this category? Its files will be kept.	Delete this category? Its files will be kept.
 #. text in a dialog box; text in phonedl.rs
 #. the phone's delete sheet's title, one download
 	Delete this download?	Delete this download?
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js
 	Delete this queue? Its downloads and files will be kept.	Delete this queue? Its downloads and files will be kept.
 #. text in settingsnames.rs
 #. Import settings: Delete's last answer: an unfinished download's parts are deleted from the disk too
@@ -2287,7 +2296,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Denmark	Denmark
-#. text in a dialog box; web interface text in remote/web/index.html
+#. text in a dialog box; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 	Description	Description
 #. checkbox in the Find window
 	Description or part of the description	Description or part of the description
@@ -2296,11 +2305,13 @@
 #. text in phonebrowser.rs
 #. the phone's browser's menu: a switch, ask sites for their computer version
 	Desktop site	Desktop site
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	Destination	Destination
 #. text in the Options window
 #. column title: a paired phone's or computer's name
 	Device	Device
+#. web interface text in remote/web/settings.js
+	Devices	Devices
 #. text in the Options window
 #. Options → Remote → Send to devices: label above the list of devices this MDM sends to
 	Devices this MDM sends to:	Devices this MDM sends to:
@@ -2313,7 +2324,11 @@
 #. text in batchphone.rs
 #. the phone's Batch download: how many digits each number has, zeros in front (001 has 3)
 	Digits (001 has 3)	Digits (001 has 3)
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js
+	Discard	Discard
+#. web interface text in remote/web/add.js
+	Discard draft	Discard draft
+#. web interface text in remote/web/api.js; web interface text in remote/web/app.js; web interface text in remote/web/settings.js; web interface text in remote/web/window.js
 	Discard unsaved changes?	Discard unsaved changes?
 #. text in netcheck.rs
 #. the network notice's steps (#2545) when a VPN may be in the way; split tunneling = a VPN's setting for which programs go through it
@@ -2393,12 +2408,12 @@
 	Don't start downloading automatically from the following sites:	Don't start downloading automatically from the following sites:
 #. text in the Options window
 	Don't take files smaller than (KB, 0 = any size):	Don't take files smaller than (KB, 0 = any size):
-#. text in the Options window; text in phonesystem.rs; text in torrentfiles.rs
+#. text in the Options window; text in phonesystem.rs; text in torrentfiles.rs; web interface text in remote/web/core.js
 #. button: close the window (the device is paired)
 #. the phone's queue page: a download of the queue that is done
 #. column title in a torrent's files: how much of each file is downloaded
 	Done	Done
-#. button in the Options window; text in phoneoptions.rs; web interface text in remote/web/app.js
+#. button in the Options window; text in phoneoptions.rs; web interface text in remote/web/settings.js
 #. button (short): move the account down the list
 	Down	Down
 #. text in android/selfupdate.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonebrowser.rs; text in phonesystem.rs; button in softgl.rs; text in the Download video window
@@ -2411,8 +2426,6 @@
 #. window title in gallerydlg.rs; text in galleryphone.rs
 #. window title: download an image gallery's files (gallery-dl)
 	Download a gallery	Download a gallery
-#. web interface text in remote/web/index.html
-	Download actions	Download actions
 #. text in phonedl.rs
 #. the phone's selection menu: download the file again from the start
 	Download again	Download again
@@ -2433,8 +2446,6 @@
 #. Options, Downloads, under "Show download complete dialog": {time} when the snooze ends, like "14:30"
 #. {time} = a time of day (keep the braces as they are)
 	Download complete is snoozed until {time}	Download complete is snoozed until {time}
-#. web interface text in remote/web/index.html
-	Download details	Download details
 #. text in android/notices.rs; text in the Options window
 #. a notification's title: a download that failed (its name under it)
 	Download failed	Download failed
@@ -2446,7 +2457,7 @@
 #. text in phonebrowser.rs
 #. the phone's browser: an image's long-press sheet: download it with MDM
 	Download image	Download image
-#. text in the Add torrent window; text in torrentphone.rs; web interface text in remote/web/index.html
+#. text in the Add torrent window; text in torrentphone.rs; web interface text in remote/web/window.js
 #. Add torrent, a checkbox: download the files from their start, to watch a video while it downloads
 	Download in order	Download in order
 #. text in the Link grabber window
@@ -2472,7 +2483,7 @@
 #. text in settingsnames.rs
 #. Import settings: Scheduler → Download limits: how many hours the limit counts over
 	Download limits: every	Download limits: every
-#. text in phonebrowser.rs
+#. text in phonebrowser.rs; web interface text in remote/web/add.js
 #. the phone's browser: a link's long-press sheet: download it with MDM
 	Download link	Download link
 #. message or event log entry in the main window
@@ -2503,12 +2514,12 @@
 #. text in rssdlg.rs
 #. RSS feeds window: the tab of the rules that add articles by themselves
 	Download rules	Download rules
-#. web interface text in remote/web/index.html
-	Download source	Download source
+#. web interface text in remote/web/overlays.js
+	Download speed over the last 60 seconds	Download speed over the last 60 seconds
 #. text in the Options window
 #. the title of the question that comes when "Keep download statistics" is unticked in Options → General
 	Download statistics	Download statistics
-#. text in a download's progress window; web interface text in remote/web/index.html
+#. text in a download's progress window; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 #. tab title: how the download is going
 	Download status	Download status
 #. checkbox in the Options window; text in phoneoptions.rs; text in settingsnames.rs
@@ -2541,7 +2552,7 @@
 #. RSS feeds window: add the selected article's torrent (opens Add torrent)
 #. the trailing ... means it opens a window: keep it
 	Download...	Download...
-#. text in phonetorrent.rs; text in a download's progress window; web interface text in remote/web/index.html; web interface text in remote/web/app.js
+#. text in phonetorrent.rs; text in a download's progress window; web interface text in remote/web/core.js
 #. label before the amount received so far
 #. column title: bytes this connection received
 	Downloaded	Downloaded
@@ -2554,7 +2565,7 @@
 #. a download's status, whole (the Status cell's tip, Properties, the log, Download complete): it finished, but the checksum its server announced didn't match the file, which is kept. "Check it": the user can verify the file against a checksum they trust (right-click → Verify checksum...)
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 	Downloaded, but the server's {algorithm} checksum didn't match; the file may still be fine. Check it if it matters	Downloaded, but the server's {algorithm} checksum didn't match; the file may still be fine. Check it if it matters
-#. item in the Categories tree in the download list; value in a column's filter list in the download list; text in phone.rs; text in phonesystem.rs; text in remote.rs; web interface text in remote/web/index.html
+#. item in the Categories tree in the download list; value in a column's filter list in the download list; text in phone.rs; text in phonesystem.rs; text in remote.rs; web interface text in remote/web/core.js
 #. a download's status (state it is in, not a command)
 #. the phone's filter chip: the downloads running now
 #. the phone's queue page: the section of how the queue downloads
@@ -2608,7 +2619,7 @@
 #. text in phonesystem.rs
 #. the phone's queue page: a download of the queue that runs now, "Downloading · 40%"
 	Downloading {percent}	Downloading {percent}
-#. text in the download list; text in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonesettings.rs; web settings label in web.rs; web interface text in remote/web/index.html
+#. text in the download list; text in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonesettings.rs; web settings label in web.rs; web interface text in remote/web/core.js
 #. tab title: download settings
 #. the phone's browser's menu: back to MDM's downloads
 	Downloads	Downloads
@@ -2634,7 +2645,7 @@
 #. tray menu: a submenu of the downloads now running; choosing one shows its progress window
 #. the notification-area icon's panel (#1365): its title, over the downloads now running (also the tray menu's submenu)
 	Downloads in progress	Downloads in progress
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Downloads in this queue	Downloads in this queue
 #. message or event log entry in the main window
 #. the phone's empty Downloading filter: under its title
@@ -2645,6 +2656,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	DR Congo	DR Congo
+#. web interface text in remote/web/settings.js
+	Draft discarded	Draft discarded
 #. text in droptarget.rs
 #. the drop target's tooltip on macOS and Linux (they hand over files only)
 	Drag .torrent files or lists of addresses here	Drag .torrent files or lists of addresses here
@@ -2666,6 +2679,8 @@
 #. text in phonebrowser.rs
 #. the phone's browser's settings: a switch; the graphics chip = the phone's GPU
 	Draw pages without the graphics chip	Draw pages without the graphics chip
+#. web interface text in remote/web/index.html
+	Drop to add	Drop to add
 #. message or event log entry in the main window
 #. in Import, where the addresses came from: dragged onto the window
 	Dropped links	Dropped links
@@ -2689,10 +2704,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Ecuador	Ecuador
-#. button in the Options window; web interface text in remote/web/app.js
+#. button in the Options window; web interface text in remote/web/core.js; web interface text in remote/web/settings.js
 #. verb: edit the item
 	Edit	Edit
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Edit category	Edit category
 #. text in the Options window
 	Edit exception	Edit exception
@@ -2701,7 +2716,7 @@
 	Edit list ...	Edit list ...
 #. text in the Options window; text in phoneoptions.rs
 	Edit login	Edit login
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Edit queue	Edit queue
 #. text in the Options window
 #. window title: changing one site rule
@@ -2757,6 +2772,8 @@
 #. text in crashui.rs
 #. crash report window button: end the frozen MDM and start it again
 	End and restart MDM	End and restart MDM
+#. web interface text in remote/web/add.js
+	Enter a link that starts with http, https, ftp or magnet.	Enter a link that starts with http, https, ftp or magnet.
 #. text in the Add torrent window
 	Enter a magnet link or choose a .torrent file	Enter a magnet link or choose a .torrent file
 #. text in the Scheduler window
@@ -2773,17 +2790,17 @@
 #. text in the Add torrent window
 #. Add trackers: OK with an empty box
 	Enter a tracker's address, one a line	Enter a tracker's address, one a line
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Enter a valid MD5, SHA-1, SHA-256, SHA-512 or CRC32 checksum.	Enter a valid MD5, SHA-1, SHA-256, SHA-512 or CRC32 checksum.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Enter an HTTP, HTTPS, FTP or FTPS address without embedded credentials.	Enter an HTTP, HTTPS, FTP or FTPS address without embedded credentials.
 #. window title in a dialog box
 	Enter new address to download	Enter new address to download
 #. window title in the Scheduler window
 	Enter queue name	Enter queue name
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Enter up to 100 HTTP, HTTPS or UDP tracker addresses, one per line.	Enter up to 100 HTTP, HTTPS or UDP tracker addresses, one per line.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Enter valid IPv4/IPv6 addresses or CIDRs, one per line.	Enter valid IPv4/IPv6 addresses or CIDRs, one per line.
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: which episodes to take (season x episode)
@@ -2797,7 +2814,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Eritrea	Eritrea
-#. text in a dialog box; item in the Categories tree in the download list; value in a column's filter list in the download list; text in the download list (sizes, speeds, status); text in phonetorrent.rs; text in a download's progress window; text in remote.rs; web interface text in remote/web/index.html
+#. text in a dialog box; item in the Categories tree in the download list; value in a column's filter list in the download list; text in the download list (sizes, speeds, status); text in phonetorrent.rs; text in a download's progress window; text in remote.rs; web interface text in remote/web/core.js
 #. in Download File Info, where the size goes: the address didn't answer
 #. a download's status (state it is in, not a command)
 #. a download's status (state it is in, not a command): it failed
@@ -2861,7 +2878,7 @@
 #. button in the Add torrent window
 #. the trailing ... means it opens a window: keep it
 	Excluded names...	Excluded names...
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Existing files found. Review them before adding this torrent.	Existing files found. Review them before adding this torrent.
 #. text in the tray icon's menu
 #. verb: quit the app
@@ -2874,9 +2891,9 @@
 #. text in a dialog box
 #. button, the Exit when done window's countdown (#2487): MDM exits at once
 	Exit now	Exit now
-#. text in the Checksum window; web interface text in remote/web/index.html
+#. text in the Checksum window; web interface text in remote/web/window.js
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	Expected checksum saved; checked when the download finishes.	Expected checksum saved; checked when the download finishes.
 #. message or event log entry in the main window
 #. event log entry: the user gave the checksum the file must have
@@ -2951,6 +2968,8 @@
 #. the phone's Home page: the count of the downloads that failed
 #. the phone's filter chip: the downloads that failed
 	Failed	Failed
+#. web interface text in remote/web/settings.js
+	Failed sign-ins and sessions	Failed sign-ins and sessions
 #. text in a dialog box; text in statswin.rs
 #. label over the list of the downloads of the group that failed
 #. Statistics window, Reliability: downloads that failed in the period (each failure counts)
@@ -3008,7 +3027,7 @@
 #. text in a dialog box
 #. window title: the question asked when the name typed in Download File Info's Save As is a file already there
 	File already exists	File already exists
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	File extensions	File extensions
 #. text in the download list
 #. spoken by a screen reader and shown in tooltips for a completed download whose file is missing on disk
@@ -3019,7 +3038,7 @@
 #. text in a download's progress window; text in the Scheduler window
 #. Zip preview's column: the file's name (its path inside the ZIP)
 	File Name	File Name
-#. text in a dialog box; text in phoneforms.rs; text in the Download video window; text in videophone.rs; web interface text in remote/web/index.html
+#. text in a dialog box; text in phoneforms.rs; text in the Download video window; text in videophone.rs; web interface text in remote/web/window.js
 #. Download File Info: label before the file's name (its folder is in Save to, above)
 #. Move/Rename on a phone: the label over the file's new name
 	File name	File name
@@ -3030,9 +3049,9 @@
 	File names	File names
 #. window title in a download's Properties window
 	File Properties	File Properties
-#. text in a download's progress window; web interface text in remote/web/app.js
+#. text in a download's progress window; web interface text in remote/web/core.js
 	File size	File size
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/core.js
 	File tools	File tools
 #. text in the Download video window
 #. the name screen readers give the drop-down after File name in Download video: the file type the video is saved in (MP4 or MKV)
@@ -3045,15 +3064,13 @@
 #. text in preview.rs
 #. label in the preview pane: whether the downloaded file is still where it was saved
 	File:	File:
-#. text in batchphone.rs; text in filetreeview.rs; text in phonefiletree.rs; text in phonetorrent.rs; text in a download's progress window; text in stats.rs; text in torrentphone.rs; web interface text in remote/web/index.html
+#. text in batchphone.rs; text in filetreeview.rs; text in phonefiletree.rs; text in phonetorrent.rs; text in a download's progress window; text in stats.rs; text in torrentphone.rs; web interface text in remote/web/core.js
 #. the phone's Batch download: the heading over the files the pattern makes
 #. tab title: the torrent's files
 #. Statistics window: a kind of download: an ordinary file from a web address
 	Files	Files
 #. window title in a dialog box; text in a dialog box; web interface text in remote/web/index.html
 	Files already there	Files already there
-#. web interface text in remote/web/index.html
-	Files are downloaded to the server, not this browser.	Files are downloaded to the server, not this browser.
 #. text in gallerydlg.rs; text in galleryphone.rs
 #. label before the box for how many of a gallery's files to download at most
 	Files at most	Files at most
@@ -3078,8 +3095,6 @@
 #. File Properties button that opens the selected torrent's file list
 #. the trailing ... means it opens a window: keep it
 	Files...	Files...
-#. web interface text in remote/web/index.html
-	Filter by source	Filter by source
 #. button in the Find window; text in phonesettings.rs
 #. verb: button that starts the search
 	Find	Find
@@ -3110,7 +3125,7 @@
 #. text in setup.rs
 #. button of the first start's setup window, on its last step: the setup is done
 	Finish	Finish
-#. item in the Categories tree in the main window; text in phone.rs; text in remote.rs; web interface text in remote/web/index.html
+#. item in the Categories tree in the main window; text in phone.rs; text in remote.rs; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 #. adjective: the downloads that are complete
 #. remote control page (on a phone): tab: downloads finished
 	Finished	Finished
@@ -3138,7 +3153,7 @@
 #. text in netcheck.rs
 #. the network notice's button (#2545): opens Windows' "Allow an app through Windows Firewall" page
 	Firewall settings	Firewall settings
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/window.js
 	First and last pieces first	First and last pieces first
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 	First day of the week:	First day of the week:
@@ -3151,15 +3166,15 @@
 #. text in the Download video window; text in videophone.rs
 #. a note in Download video while FLAC is chosen: FLAC keeps the site's (already lossy) sound exactly, it can't make it better, the file is only bigger
 	FLAC keeps the sound exactly, but it can't add quality the site's sound doesn't have: the file is only bigger.	FLAC keeps the sound exactly, but it can't add quality the site's sound doesn't have: the file is only bigger.
-#. text in batchphone.rs; text in galleryphone.rs; text in phoneforms.rs; text in settingsnames.rs; text in torrentphone.rs; text in videophone.rs
+#. text in batchphone.rs; text in galleryphone.rs; text in phoneforms.rs; text in settingsnames.rs; text in torrentphone.rs; text in videophone.rs; web interface text in remote/web/core.js
 #. Move/Rename on a phone: the row of the folder the file goes to (a tap picks another)
 	Folder	Folder
 #. text in phoneoptions.rs
 #. the phone's Settings → Link grabber: how many levels of subfolders are read from an FTP folder or a web server's folder listing given to Link grabber (0: the folder's own files only)
 	Folder levels read	Folder levels read
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js
 	Folder managed by the desktop configuration	Folder managed by the desktop configuration
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js; web interface text in remote/web/window.js
 	Folder relative to downloads directory	Folder relative to downloads directory
 #. text in categories.rs
 	Folder:	Folder:
@@ -3221,9 +3236,13 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	France	France
+#. web interface text in remote/web/core.js
+	free	free
 #. text in debrid.rs
 #. Options → Accounts: a debrid account without premium (it can't unlock links)
 	free account: links need premium	free account: links need premium
+#. web interface text in remote/web/overlays.js
+	Free on server:	Free on server:
 #. text in phone.rs
 #. the phone's Home page: the storage the downloads folder has left
 	Free space	Free space
@@ -3349,7 +3368,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Gambia	Gambia
-#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window; web interface text in remote/web/index.html
+#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window; web interface text in remote/web/core.js
 #. category name: files of no particular kind
 #. tab title: general settings
 #. tab title: general information
@@ -3492,7 +3511,7 @@
 #. View menu: hides the pane beside the download list that shows the selected download's picture and details
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	Hide &preview pane	Hide &preview pane
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/core.js
 	Hide details	Hide details
 #. text in the Link grabber window; text in grabberphone.rs
 #. Link grabber check box, ticked when it opens: the pictures shown on the browser's page (its images, not links to pictures), which "Download all links" sends with the links, are not shown
@@ -3567,12 +3586,14 @@
 	http	http
 #. checkbox in the Options window
 	https	https
+#. web interface text in remote/web/add.js
+	https://..., magnet:..., or a torrent file	https://..., magnet:..., or a torrent file
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Hungary	Hungary
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	I download with Mister Download Manager: fast, free, and it looks like the download manager you already know. {link}	I download with Mister Download Manager: fast, free, and it looks like the download manager you already know. {link}
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	I understand that a /0 rule trusts every address in that address family.	I understand that a /0 rule trusts every address in that address family.
 #. web interface text in remote/web/index.html
 	I understand that nonmatching data at these paths may be replaced.	I understand that nonmatching data at these paths may be replaced.
@@ -3675,7 +3696,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Indonesia	Indonesia
-#. text in a download's progress window; web interface text in remote/web/index.html
+#. text in a download's progress window; web interface text in remote/web/core.js
 #. column title: what the connection is doing
 	Info	Info
 #. text in phonetorrent.rs; text in a download's progress window
@@ -3742,7 +3763,7 @@
 #. text in the Options window
 #. Options → DNS over HTTPS: label before the server's IP addresses, which may be left empty
 	IP addresses (optional):	IP addresses (optional):
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	IP/subnet whitelist	IP/subnet whitelist
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -3985,7 +4006,7 @@
 	Key held while clicking a link to leave it to the browser	Key held while clicking a link to leave it to the browser
 #. text in the Options window
 	Key to hold:	Key to hold:
-#. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend); web interface text in remote/web/app.js
 	Keyboard shortcuts	Keyboard shortcuts
 #. window title in the Options window
 #. window title: the keys that force or prevent downloading with MDM
@@ -4032,6 +4053,8 @@
 #. text in stats.rs
 #. Statistics window: period picker: today and the 29 days before
 	Last 30 days	Last 30 days
+#. web interface text in remote/web/overlays.js
+	Last 60 s, now 	Last 60 s, now 
 #. text in stats.rs
 #. Statistics window: period picker: today and the 6 days before
 	Last 7 days	Last 7 days
@@ -4043,7 +4066,7 @@
 #. text in the Options window
 #. column title: when the device last reached MDM
 	Last seen	Last seen
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js
 #. {time} = a time of day (keep the braces as they are)
 	Last seen: {time}	Last seen: {time}
 #. text in a download's Properties window
@@ -4108,7 +4131,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Liechtenstein	Liechtenstein
-#. text in phonesettings.rs; web interface text in remote/web/index.html
+#. text in phonesettings.rs; web interface text in remote/web/app.js
 #. the phone's Settings → Look: the light theme
 	Light	Light
 #. checkbox in a dialog box
@@ -4153,7 +4176,7 @@
 #. in Import, where the addresses came from: a page in the browser
 #. in Link grabber, where the addresses came from: a page in the browser
 	Links from the browser	Links from the browser
-#. text in phonebrowser.rs
+#. text in phonebrowser.rs; web interface text in remote/web/index.html; web interface text in remote/web/core.js
 #. the phone's browser: a button in the tab switcher, show the tabs as a list
 	List	List
 #. text in a dialog box
@@ -4193,13 +4216,7 @@
 #. the phone's Settings → Browser: the block lists are loaded; {n} = how many rules
 #. {n} = a number (keep the braces as they are)
 	Loaded, {n} rules	Loaded, {n} rules
-#. web interface text in remote/web/app.js
-#. the trailing ... means it is still going on: keep it
-	Loading download details...	Loading download details...
-#. web interface text in remote/web/index.html
-#. the trailing ... means it is still going on: keep it
-	Loading downloads...	Loading downloads...
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js
 #. the trailing ... means it is still going on: keep it
 	Loading settings...	Loading settings...
 #. text in torrentfiles.rs
@@ -4208,7 +4225,7 @@
 #. text in the Add torrent window
 #. where a magnet's peers came from: computers on your own network; {peers} = "3 peers"
 	Local network: {peers}	Local network: {peers}
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Local recovery: misterdownloadmanager-cli web-auth unban. Reset access with web-auth reset-owner, then request a new pair code.	Local recovery: misterdownloadmanager-cli web-auth unban. Reset access with web-auth reset-owner, then request a new pair code.
 #. text in the Batch download window; text in batchphone.rs; text in a dialog box; text in a download's Properties window
 #. noun: the user name for the server (an input box follows)
@@ -4284,7 +4301,7 @@
 #. where a download comes from: a magnet link (BitTorrent; shown on a small colored label)
 #. where a download comes from: Web (web or FTP server), Torrent (BitTorrent) or Magnet (a torrent added from a magnet link)
 	Magnet	Magnet
-#. text in the Link grabber window
+#. text in the Link grabber window; web interface text in remote/web/add.js
 #. Link grabber, a link's status: a magnet link (a torrent, its files looked up once it is added)
 	Magnet link	Magnet link
 #. text in the Add torrent window
@@ -4314,8 +4331,6 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Malta	Malta
-#. web interface text in remote/web/index.html
-	Manage	Manage
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 	Manual proxy/socks configuration	Manual proxy/socks configuration
 #. text in the Add torrent window
@@ -4393,7 +4408,7 @@
 #. Add torrent: the chosen folder can't be written (read-only, no permission); {error} is the system's reason
 #. {error} = an error message (keep the braces as they are)
 	MDM can't write to this folder ({error}). Choose another folder.	MDM can't write to this folder ({error}). Choose another folder.
-#. text in remote.rs; web interface text in remote/web/app.js
+#. text in remote.rs; web interface text in remote/web/api.js
 #. remote control page (on a phone): the address typed isn't one MDM downloads (not http, https, ftp or magnet)
 	MDM cannot download this address.	MDM cannot download this address.
 #. text in startcheck.rs
@@ -4538,7 +4553,7 @@
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 	medium	medium
-#. text in minimode.rs; text in phonebrowser.rs
+#. text in minimode.rs; text in phonebrowser.rs; web interface text in remote/web/overlays.js
 #. the phone's browser: a button, its menu
 	Menu	Menu
 #. text in the download list (sizes, speeds, status)
@@ -4697,7 +4712,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Montserrat	Montserrat
-#. text in remote.rs
+#. text in remote.rs; web interface text in remote/web/core.js
 #. remote control page (on a phone): its menu's button
 	More	More
 #. text in the main window (menus, toolbar, Categories pane)
@@ -4723,10 +4738,10 @@
 #. Statistics window, Summary: beside the chart: its tallest bar's data; {size} is e.g. 1.2 GB
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 	Most: {size}	Most: {size}
-#. text in phoneforms.rs; button in a download's Properties window
+#. text in phoneforms.rs; button in a download's Properties window; web interface text in remote/web/core.js
 #. verb: move the file to another folder
 	Move	Move
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/window.js
 	Move a completed file or change a destination before downloading starts. Existing files are never replaced.	Move a completed file or change a destination before downloading starts. Existing files are never replaced.
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Move a page up / down	Move a page up / down
@@ -4738,12 +4753,12 @@
 #. text in a dialog box
 #. choice in Delete category: what happens to the category's downloads
 	Move its downloads to General	Move its downloads to General
-#. text in phonedl.rs; web interface text in remote/web/index.html
+#. text in phonedl.rs; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 #. the phone's selection menu: move the file or change its name
 	Move or rename	Move or rename
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Move or rename the selected download	Move or rename the selected download
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	Move requested. The destination updates when the file operation finishes.	Move requested. The destination updates when the file operation finishes.
 #. text in a download's Properties window
 	Move to folder	Move to folder
@@ -4763,7 +4778,7 @@
 #. message or event log entry in the main window
 #. event log: an unfinished download's part file was moved to another folder; it resumes there; {folder} is that folder
 	Moved to {folder}	Moved to {folder}
-#. text in app/web/transfers.rs; message or event log entry in the main window; web interface text in remote/web/app.js
+#. text in app/web/transfers.rs; message or event log entry in the main window; web interface text in remote/web/window.js
 #. the trailing ... means it is still going on: keep it
 	Moving the file...	Moving the file...
 #. message or event log entry in the main window
@@ -4801,12 +4816,12 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Myanmar	Myanmar
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/window.js
 	N	N
 #. text in a download's progress window
 #. column title: connection number (abbreviation of Number)
 	N.	N.
-#. message or event log entry in the main window; text in filetreeview.rs; text in the Link grabber window; text in phonesystem.rs; text in a download's Properties window; text in settingsnames.rs; text in torrentfiles.rs; web interface text in remote/web/index.html
+#. message or event log entry in the main window; text in filetreeview.rs; text in the Link grabber window; text in phonesystem.rs; text in a download's Properties window; text in settingsnames.rs; text in torrentfiles.rs; web interface text in remote/web/core.js; web interface text in remote/web/settings.js
 #. the phone's dialog: a queue's name
 #. a request header's name (X-Token), in its form on a phone
 	Name	Name
@@ -4835,8 +4850,6 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Nauru	Nauru
-#. web interface text in remote/web/index.html
-	Navigation	Navigation
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (under 60 ms)
 	near	near
@@ -4898,12 +4911,12 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	New Caledonia	New Caledonia
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	New category	New category
 #. button in the Options window
 #. Options → Remote → Pair a device: button: show a new code
 	New code	New code
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/window.js
 	New download address	New download address
 #. text in the Options window
 #. tooltip of Options → Save to → "Save every download in "General" category's folder"
@@ -4919,12 +4932,12 @@
 #. Rename inside a torrent: above the box; {name} the file's or folder's name now. On the disk too, while it downloads or shares
 #. {name} = a file name (keep the braces as they are)
 	New name for {name}:	New name for {name}:
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	New password	New password
 #. text in phonebrowser.rs
 #. the phone's browser: a command, a new private tab (no history, its own cookies)
 	New private tab	New private tab
-#. message or event log entry in the main window; text in phonesystem.rs; web interface text in remote/web/index.html
+#. message or event log entry in the main window; text in phonesystem.rs; web interface text in remote/web/settings.js
 	New queue	New queue
 #. text in listbackup.rs
 #. Import download list: the queues and categories Import adds; {queues} and {categories} are counts
@@ -4946,7 +4959,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	New Zealand	New Zealand
-#. text in phonedl.rs; web interface text in remote/web/index.html
+#. text in phonedl.rs
 	Newest first	Newest first
 #. text in phonebrowser.rs; text in setup.rs
 #. the phone's browser: a button, the next match
@@ -4970,14 +4983,14 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Niue	Niue
-#. button in a dialog box; text in a dialog box; text in a download's progress window
+#. button in a dialog box; text in a dialog box; text in a download's progress window; web interface text in remote/web/core.js
 	No	No
 #. text in the Options window; text in phoneoptions.rs
 #. Options → Accounts: the title in the empty list of debrid service accounts
 	No accounts yet	No accounts yet
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/core.js
 	No active connection details.	No active connection details.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js
 	No active login bans.	No active login bans.
 #. text in a dialog box
 	No addresses yet	No addresses yet
@@ -4998,7 +5011,7 @@
 #. text in phoneoptions.rs
 #. the phone's Settings → Allowed certificates: the list is empty
 	No certificates allowed	No certificates allowed
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	No connected peers.	No connected peers.
 #. text in torrent downloads
 #. an error: the app has no folder for its own data
@@ -5016,6 +5029,8 @@
 #. text in the Scheduler window
 #. tooltip on the Scheduler's weekdays when none is ticked
 	No day is ticked: the queue will not start	No day is ticked: the queue will not start
+#. web interface text in remote/web/core.js
+	No download here matches that search.	No download here matches that search.
 #. text in a dialog box
 #. the Turn off computer window, once every download running has finished (or failed, or was stopped): the countdown follows
 	No download is running any more.	No download is running any more.
@@ -5030,7 +5045,7 @@
 #. message or event log entry in the main window
 #. title in the empty download list (this category or queue has no downloads)
 	No downloads here	No downloads here
-#. text in remote.rs; web interface text in remote/web/index.html
+#. text in remote.rs; web interface text in remote/web/core.js
 #. remote control page (on a phone): the list shown is empty
 	No downloads here.	No downloads here.
 #. text in phonesystem.rs
@@ -5045,6 +5060,8 @@
 #. message or event log entry in the main window; text in phone.rs
 #. title in the empty download list when there are no downloads at all
 	No downloads yet	No downloads yet
+#. web interface text in remote/web/core.js
+	No errors.	No errors.
 #. message or event log entry in the main window
 #. the phone's empty Failed filter: its title
 	No failed downloads	No failed downloads
@@ -5109,7 +5126,7 @@
 #. text in phonebrowser.rs
 #. the phone's browser: the history page when empty
 	No pages yet	No pages yet
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js
 	No paired extension devices.	No paired extension devices.
 #. text in errors.rs
 	no peer sent the torrent's file list in time	no peer sent the torrent's file list in time
@@ -5132,6 +5149,8 @@
 	no server's name is found	no server's name is found
 #. text in phonesettings.rs
 	No setting has these words	No setting has these words
+#. web interface text in remote/web/settings.js
+	No setting matches "{query}".	No setting matches "{query}".
 #. text in the Options window
 #. Site rules window: the title in the empty list of rules
 	No site rules yet	No site rules yet
@@ -5153,7 +5172,7 @@
 #. text in the Add torrent window
 #. the magnet link names no tracker (a server that lists a torrent's peers)
 	No trackers	No trackers
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	No trackers listed.	No trackers listed.
 #. text in the Download video window
 #. the phone's Download video page: yt-dlp found no video on the page; "Video found" is the name of the button MDM's browser shows over a page that plays a video
@@ -5244,6 +5263,8 @@
 #. message or event log entry in the main window
 #. a file dropped on MDM ends in .url or .desktop but is far bigger than a shortcut; {item} is its file name
 	Not added: {item} is too large to be an internet shortcut.	Not added: {item} is too large to be an internet shortcut.
+#. web interface text in remote/web/add.js
+	Not an address yet	Not an address yet
 #. text in the Add torrent window
 #. Banned peers: a line that isn't an IP address
 	Not an IP address: {line}	Not an IP address: {line}
@@ -5334,20 +5355,40 @@
 #. message or event log entry in the main window
 #. the phone's empty Finished filter: its title
 	Nothing finished yet	Nothing finished yet
+#. web interface text in remote/web/list.js
+	Nothing has finished	Nothing has finished
+#. web interface text in remote/web/core.js
+	Nothing has finished yet.	Nothing has finished yet.
 #. text in listbackup.rs
 #. Import download list: imported downloads come in stopped and imported queues with their schedule off; the user turns a schedule on in Scheduler (the queue's settings)
 	Nothing imported starts by itself: unfinished downloads come in stopped and new queues with their schedule off (turn it on in the queue's settings).	Nothing imported starts by itself: unfinished downloads come in stopped and new queues with their schedule off (turn it on in the queue's settings).
+#. web interface text in remote/web/core.js
+	Nothing in this view.	Nothing in this view.
 #. text in listbackup.rs
 #. Import download list: what an import never does
 	Nothing in your list is changed or removed. Passwords and sign-ins are never in the file.	Nothing in your list is changed or removed. Passwords and sign-ins are never in the file.
 #. message or event log entry in the main window
 #. the phone's empty Downloading filter: its title
 	Nothing is downloading	Nothing is downloading
+#. web interface text in remote/web/core.js
+	Nothing is downloading.	Nothing is downloading.
+#. web interface text in remote/web/core.js
+	Nothing is queued.	Nothing is queued.
+#. web interface text in remote/web/list.js
+	Nothing is running	Nothing is running
+#. web interface text in remote/web/core.js
+	Nothing is stopped.	Nothing is stopped.
 #. text in statswin.rs
 #. Statistics window: nothing recorded in the period
 	Nothing recorded in this period yet. Downloads count here once they finish, fail or are removed before finishing.	Nothing recorded in this period yet. Downloads count here once they finish, fail or are removed before finishing.
+#. web interface text in remote/web/list.js
+	Nothing selected is running	Nothing selected is running
+#. web interface text in remote/web/list.js
+	Nothing selected is stopped	Nothing selected is stopped
 #. message or event log entry in the main window
 	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).
+#. web interface text in remote/web/list.js
+	Nothing to resume	Nothing to resume
 #. message or event log entry in the main window
 #. the phone's empty Unfinished filter: its title
 	Nothing unfinished	Nothing unfinished
@@ -5384,6 +5425,8 @@
 	Numbers	Numbers
 #. text in the Scheduler window
 	October	October
+#. web interface text in remote/web/core.js
+	of	of
 #. option (radio button) in the Options window; text in settingsnames.rs
 #. Options → Sites Logins → Cookies for video sites: don't read any browser's cookies (the default)
 #. Import settings: an on/off setting's value: off
@@ -5391,7 +5434,7 @@
 #. text in the Add torrent window
 #. Torrent settings → Encryption: never encrypt connections to peers
 	Off (plain connections only)	Off (plain connections only)
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Off by default. Other local users and programs will also be trusted. Reverse-proxy traffic is not direct localhost traffic.	Off by default. Other local users and programs will also be trusted. Reverse-proxy traffic is not direct localhost traffic.
 #. tooltip (why a control is greyed) in the Add torrent window
 #. why "Connect over uTP too" is greyed in Torrent settings: the proxy is on
@@ -5478,6 +5521,8 @@
 	Once at	Once at
 #. text in extension.rs
 	Once it is added, this window says so. Chrome may also ask by itself at its next start.	Once it is added, this window says so. Chrome may also ask by itself at its next start.
+#. web interface text in remote/web/add.js
+	One address at a time	One address at a time
 #. text in the Options window
 	One address per line; * stands for any text: example.com/private/*	One address per line; * stands for any text: example.com/private/*
 #. text in phonefiletree.rs
@@ -5486,7 +5531,7 @@
 #. text in settingsnames.rs
 #. Import settings: Options → Save to's choice to save every download in General's folder
 	One folder for every download	One folder for every download
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	One IPv4/IPv6 address or CIDR per line. An empty list trusts nobody.	One IPv4/IPv6 address or CIDR per line. An empty list trusts nobody.
 #. text in the Options window
 #. Archive passwords window: how the list is used
@@ -5511,7 +5556,7 @@
 #. text in the Download video window; text in videophone.rs
 #. why the thumbnail-as-cover checkbox is greyed in Download video: the choice is a video, which is saved as it is
 	Only an audio file gets a cover: a video is saved as it is	Only an audio file gets a cover: a video is saved as it is
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Only completed files or downloads with no received data can be moved. Pause the download first.	Only completed files or downloads with no received data can be moved. Pause the download first.
 #. tooltip (why a control is greyed) in the Download video window; text in videophone.rs
 #. why "Put them into the video" is greyed: the chosen file type can't hold subtitles
@@ -5534,14 +5579,16 @@
 #. text in phoneoptions.rs; text in settingsnames.rs
 #. the phone's Settings → Link grabber: only a folder's files of these types are taken (ISO ZIP); every type when empty
 	Only these file types	Only these file types
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Only these proxies may supply X-Forwarded-For. They must overwrite incoming client headers. Leave empty when connecting directly.	Only these proxies may supply X-Forwarded-For. They must overwrite incoming client headers. Leave empty when connecting directly.
+#. web interface text in remote/web/app.js
+	Only torrent files can be dropped	Only torrent files can be dropped
 #. checkbox in a dialog box; text in settingsnames.rs
 	Only while I'm using the computer	Only while I'm using the computer
 #. message or event log entry in the main window
 #. event log entry: the download is files picked inside a ZIP in Zip preview (#1775); {files} how many ("3 files")
 	Only {files} picked inside the ZIP	Only {files} picked inside the ZIP
-#. text in android/notices.rs; button in a dialog box; text in a dialog box; text in phonedl.rs; button in a download's Properties window; text in a download's Properties window; text in settingsnames.rs; button in torrentfiles.rs; text in torrentfiles.rs
+#. text in android/notices.rs; button in a dialog box; text in a dialog box; text in phonedl.rs; button in a download's Properties window; text in a download's Properties window; text in settingsnames.rs; button in torrentfiles.rs; text in torrentfiles.rs; web interface text in remote/web/core.js
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
 #. verb: opens the file
@@ -5558,7 +5605,7 @@
 #. text in netcheck.rs
 #. the network notice's steps (#2545) for Bitdefender; Protection, Firewall, Settings, Rules, Add rule, Browse, Allow, Outbound, Save are Bitdefender's own names; {program} = MDM's program file
 	Open Bitdefender → Protection → Firewall → Settings → Rules → Add rule: Browse to {program}, Permission Allow, direction Outbound, then Save.	Open Bitdefender → Protection → Firewall → Settings → Rules → Add rule: Browse to {program}, Permission Allow, direction Outbound, then Save.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Open download	Open download
 #. text in netcheck.rs
 #. the network notice's steps (#2545) for ESET; Advanced setup, Protections, Network access protection, Firewall, Rules, Edit, Add, Allow, Out, Application are ESET's own names; {program} = MDM's program file
@@ -5663,6 +5710,8 @@
 #. text in a dialog box
 #. the phone's duplicate-link sheet: under "Use the one in the list"
 	Opens it if it's finished, resumes it if not	Opens it if it's finished, resumes it if not
+#. web interface text in remote/web/settings.js
+	Option	Option
 #. message or event log entry in the main window; text in the tray icon's menu; text in videophone.rs
 #. plural noun: opens the Options window (settings)
 	Options	Options
@@ -5707,7 +5756,7 @@
 #. Torrent settings: button opening the Own trackers window
 #. the trailing ... means it opens a window: keep it
 	Own trackers...	Own trackers...
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	Owner login required	Owner login required
 #. text in the Link grabber window; text in grabberphone.rs
 #. Link grabber: the box that edits the selected package
@@ -5737,15 +5786,13 @@
 #. text in remote.rs
 #. remote control page (on a phone): title of the pairing screen
 	Pair with Mister Download Manager	Pair with Mister Download Manager
-#. web interface text in remote/web/index.html
-	Pair your extension with this server URL. Device tokens cannot change owner authentication settings.	Pair your extension with this server URL. Device tokens cannot change owner authentication settings.
 #. text in the Options window
 #. column title: when the device was paired
 	Paired	Paired
 #. text in the Options window
 #. Options → Remote: label above the list of paired phones and computers
 	Paired devices:	Paired devices:
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js
 	Pairing code created. It is single-use and expires in 10 minutes.	Pairing code created. It is single-use and expires in 10 minutes.
 #. text in the Options window
 #. Options → Remote → Send to devices: pairing is going on
@@ -5782,7 +5829,7 @@
 #. Options → Add an account: label before the field for the password at the debrid service
 #. Site rule: label before the proxy's password, beside its user name
 	Password:	Password:
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js
 	Passwords do not match.	Passwords do not match.
 #. text in a dialog box; text in phonesel.rs
 #. verb: a button that puts the clipboard's text in the box beside it
@@ -5814,7 +5861,7 @@
 #. text in the Link grabber window; text in grabberphone.rs
 #. Link grabber: where links came from: the clipboard (pasted with Ctrl+V)
 	Pasted	Pasted
-#. text in android/notices.rs; text in phonedl.rs; text in a download's progress window; text in remote.rs; web interface text in remote/web/index.html
+#. text in android/notices.rs; text in phonedl.rs; text in a download's progress window; text in remote.rs; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 #. the phone's selection bar: pause the picked downloads
 #. verb: pause the download
 #. remote control page (on a phone): button: pause a download
@@ -5822,12 +5869,10 @@
 #. text in android/notices.rs; text in phone.rs; text in phonedl.rs
 #. the phone's summary card: a button that pauses every running download
 	Pause all	Pause all
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Pause an unfinished download before changing its source or checksum.	Pause an unfinished download before changing its source or checksum.
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/window.js
 	Pause an unfinished download first. Existing data is kept and checked when it resumes. Stored request credentials are cleared.	Pause an unfinished download first. Existing data is kept and checked when it resumes. Stored request credentials are cleared.
-#. web interface text in remote/web/index.html
-	Pause selected downloads	Pause selected downloads
 #. text in settingsnames.rs; text in the Add torrent window
 #. Torrent settings, under "Keep sharing": sharing pauses while the internet connection is metered (mobile data, a phone's hotspot, a Wi-Fi marked as metered)
 	Pause sharing on metered connections (mobile data, hotspots)	Pause sharing on metered connections (mobile data, hotspots)
@@ -5854,9 +5899,11 @@
 #. message or event log entry in the main window
 #. the phone's empty Unfinished filter: under its title
 	Paused, waiting and failed downloads show here.	Paused, waiting and failed downloads show here.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/overlays.js
+	Peak 	Peak 
+#. web interface text in remote/web/window.js
 	Peer and piece information appears while the torrent session is available.	Peer and piece information appears while the torrent session is available.
-#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window; web interface text in remote/web/index.html
+#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window; web interface text in remote/web/core.js
 #. tab title: the other computers sharing the torrent
 #. Torrent settings: tab title: finding peers, encryption, blocked and banned peers
 	Peers	Peers
@@ -5987,12 +6034,12 @@
 #. text in the Options window
 #. Options → Remote → aria2 RPC: what it does; AriaNg and aria2 are programs' names
 	Programs made for aria2 (AriaNg, browser add-ons that send downloads to aria2, scripts) can send their downloads to MDM. Give them the address and the secret below.	Programs made for aria2 (AriaNg, browser add-ons that send downloads to aria2, scripts) can send their downloads to MDM. Give them the address and the secret below.
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/core.js
 	Progress	Progress
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/list.js; web interface text in remote/web/window.js
 #. {name} = a file name (keep the braces as they are)
 	Progress for {name}	Progress for {name}
-#. text in phoneoptions.rs; text in a download's Properties window; text in settingsnames.rs; web interface text in remote/web/index.html
+#. text in phoneoptions.rs; text in a download's Properties window; text in settingsnames.rs; web interface text in remote/web/core.js
 #. the phone's download Properties page's title
 	Properties	Properties
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -6085,7 +6132,7 @@
 #. what a screen reader calls the list of a video's formats (1080p, 720p, audio only…)
 #. label before the quality chosen for all of a playlist's videos
 	Quality	Quality
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/core.js
 	Queue	Queue
 #. text in phonesystem.rs; text in the Scheduler window
 #. the name proposed for a new queue; {n} = its number
@@ -6098,13 +6145,13 @@
 #. text in the Link grabber window
 #. Link grabber: label before the list of queues the downloads go to
 	Queue:	Queue:
-#. text in remote.rs; web interface text in remote/web/index.html
+#. text in remote.rs; web interface text in remote/web/core.js
 #. remote control page (on a phone): a download's state: added, waiting to start
 	Queued	Queued
-#. item in the Categories tree in the main window; text in phone.rs; text in the Scheduler window; web interface text in remote/web/index.html
+#. item in the Categories tree in the main window; text in phone.rs; text in the Scheduler window; web interface text in remote/web/core.js
 #. plural noun: the download queues
 	Queues	Queues
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Queues and scheduler	Queues and scheduler
 #. text in phonesystem.rs
 #. the phone's Help page: the section of short answers
@@ -6117,6 +6164,8 @@
 	QuickJS comes with MDM's yt-dlp for Windows 7	QuickJS comes with MDM's yt-dlp for Windows 7
 #. web settings label in web.rs
 	Quota interval (hours)	Quota interval (hours)
+#. web interface text in remote/web/core.js
+	Ratio	Ratio
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: a note under the choices
 	Read on this computer only, and sent only to the video's site.	Read on this computer only, and sent only to the video's site.
@@ -6151,7 +6200,7 @@
 	Reading...	Reading...
 #. text in helpers.rs
 	Reads a page and lists every quality the site offers, up to 4K, from YouTube, Vimeo and over a thousand other sites.	Reads a page and lists every quality the site offers, up to 4K, from YouTube, Vimeo and over a thousand other sites.
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/core.js
 	Reannounce	Reannounce
 #. message or event log entry in the main window
 #. event log entry: Reannounce failed, with the reason
@@ -6163,20 +6212,22 @@
 #. text in a download's progress window
 #. column title: how much came from the peer
 	Received	Received
+#. web interface text in remote/web/list.js
+	received	received
 #. message or event log entry in the main window
 #. a download's event log: its file was handed over by a paired phone or computer; {device} = its name
 	Received from {device}	Received from {device}
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	Received {received} · uploaded {uploaded}	Received {received} · uploaded {uploaded}
 #. text in a download's progress window
 #. a connection's state: receiving data from one of the download's mirrors (another server with the same file); {host} is its name
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #. the trailing ... means it is still going on: keep it
 	Receiving data from mirror {host}...	Receiving data from mirror {host}...
-#. text in a download's progress window
+#. text in a download's progress window; web interface text in remote/web/core.js
 #. the trailing ... means it is still going on: keep it
 	Receiving data...	Receiving data...
-#. web interface text in remote/web/index.html; web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js; web interface text in remote/web/core.js
 	Recheck	Recheck
 #. message or event log entry in the main window
 #. event log entry: Recheck failed, with the reason
@@ -6221,8 +6272,6 @@
 #. text in phonebrowser.rs
 #. the phone's browser: a button, load the page again
 	Reload	Reload
-#. web interface text in remote/web/index.html
-	Remaining	Remaining
 #. text in extracting archives (a download's log, the Archive password window)
 #. in Archive password: check box: keep the password typed in Options → Archives → Archive passwords, to try it on the next encrypted archives
 	Remember it for other archives	Remember it for other archives
@@ -6243,7 +6292,7 @@
 #. text in settingsnames.rs
 #. Import settings: Options → Remote: the remote control's port
 	Remote control port	Remote control port
-#. text in a dialog box; button in the Options window; text in phoneoptions.rs; text in remote.rs; button in rssdlg.rs; text in the Customize toolbar window; web interface text in remote/web/index.html; web interface text in remote/web/app.js
+#. text in a dialog box; button in the Options window; text in phoneoptions.rs; text in remote.rs; button in rssdlg.rs; text in the Customize toolbar window; web interface text in remote/web/index.html; web interface text in remote/web/core.js
 #. verb: remove the item
 #. remote control page (on a phone): button: remove a download from the list
 #. RSS feeds window: unsubscribe from the selected feed
@@ -6251,6 +6300,8 @@
 	Remove	Remove
 #. web interface text in remote/web/index.html
 	Remove downloads	Remove downloads
+#. web interface text in remote/web/add.js
+	Remove file	Remove file
 #. text in phonedl.rs
 #. the phone's selection menu: take the download out of its queue
 	Remove from its queue	Remove from its queue
@@ -6275,8 +6326,6 @@
 #. text in the Add torrent window
 #. Torrent settings: button that takes MDM's Windows Firewall rule away (asks Windows for an administrator's permission)
 	Remove rule	Remove rule
-#. web interface text in remote/web/index.html
-	Remove selected downloads	Remove selected downloads
 #. message or event log entry in the main window
 #. the question before a torrent's tracker is removed (Trackers tab → Remove tracker); {tracker} is its address
 	Remove the tracker {tracker} from this torrent? Add trackers can put it back.	Remove the tracker {tracker} from this torrent? Add trackers can put it back.
@@ -6287,7 +6336,7 @@
 #. remote control page (on a phone): question before removing a download; {name} its file name
 #. {name} = a file name (keep the braces as they are)
 	Remove {name} from the list?	Remove {name} from the list?
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 #. {n} = a number (keep the braces as they are)
 	Remove {n} downloads from the list?	Remove {n} downloads from the list?
 #. text in phonedl.rs
@@ -6316,13 +6365,15 @@
 #. event log entry: a file or folder inside a torrent was renamed (Torrent → Files..., Rename); {name} its new name
 #. {name} = a file name (keep the braces as they are)
 	Renamed to {name}	Renamed to {name}
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/window.js
 	Replace address	Replace address
 #. text in the Batch download window
 #. group box title: what the * in the address is replaced with (numbers or letters)
 	Replace asterisk to	Replace asterisk to
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/window.js
 	Replace expired link	Replace expired link
+#. web interface text in remote/web/core.js
+	Replace link	Replace link
 #. text in phoneoptions.rs; text in phonesystem.rs
 #. the phone's Help page: under Report a problem
 	Report a problem	Report a problem
@@ -6355,6 +6406,10 @@
 #. Statistics window: a button: deletes the statistics record, after a question
 #. the trailing ... means it opens a window: keep it
 	Reset statistics...	Reset statistics...
+#. web interface text in remote/web/list.js
+	Resize column	Resize column
+#. web interface text in remote/web/list.js
+	Resize column (drag, or use the arrow keys)	Resize column (drag, or use the arrow keys)
 #. text in crashui.rs
 #. crash report window button: start MDM again
 	Restart MDM	Restart MDM
@@ -6363,16 +6418,16 @@
 #. text in a download's Properties window
 #. {result} = how the last attempt ended (a status or an error message)
 	Result: {result}	Result: {result}
-#. text in android/notices.rs; text in phonedl.rs; text in a download's progress window; web interface text in remote/web/app.js
+#. text in android/notices.rs; text in phonedl.rs; text in a download's progress window; web interface text in remote/web/api.js; web interface text in remote/web/core.js
 #. verb: continue the download
 	Resume	Resume
-#. text in phone.rs
+#. text in phone.rs; web interface text in remote/web/core.js
 #. the phone's summary card: a button that resumes every paused or failed download
 	Resume all	Resume all
-#. text in a download's progress window; web interface text in remote/web/app.js
+#. text in a download's progress window; web interface text in remote/web/core.js
 #. label: whether the server lets a stopped download continue (Yes / No)
 	Resume capability	Resume capability
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Resume data could not be updated. Check server storage before trying again.	Resume data could not be updated. Check server storage before trying again.
 #. text in phonesettings.rs
 #. the phone's Settings → General: a switch; on, a paused download goes on even if the server says its file changed since it started (off: it starts over)
@@ -6393,10 +6448,10 @@
 #. text in the Options window; text in settingsnames.rs
 #. Options → Connection (#2694): label before a number box: how many times a download that failed for a reason that may pass (the network, a busy server) starts again by itself; 0 = never
 	Retries when a download fails:	Retries when a download fails:
-#. button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonedl.rs; text in phonesystem.rs; text in phoneupdate.rs
+#. button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonedl.rs; text in phonesystem.rs; text in phoneupdate.rs; web interface text in remote/web/index.html
 #. button: check for updates again
 	Retry	Retry
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Retry limit (blank: unlimited)	Retry limit (blank: unlimited)
 #. text in phone.rs
 #. a failed download's own button in the phone's list; {name} its file's name
@@ -6410,9 +6465,9 @@
 #. a connection's state: it failed and tries again, with the reason
 #. {error} = an error message (keep the braces as they are)
 	Retrying: {error}	Retrying: {error}
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Review existing files	Review existing files
-#. web interface text in remote/web/index.html; web interface text in remote/web/app.js
+#. web interface text in remote/web/index.html; web interface text in remote/web/settings.js
 	Revoke device	Revoke device
 #. text in direction.rs; text in settingsnames.rs
 #. a choice of the layout's direction: menus, lists and buttons start at the right, as in Arabic
@@ -6422,8 +6477,10 @@
 	Romania	Romania
 #. window title in rssdlg.rs
 	RSS feeds	RSS feeds
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Run once on date (blank: recurring)	Run once on date (blank: recurring)
+#. web interface text in remote/web/list.js
+	Running	Running
 #. text in phonesystem.rs
 #. the phone's queue page: the queue runs, "Running · 2 downloading"
 #. {n} = a number (keep the braces as they are)
@@ -6490,7 +6547,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Saudi Arabia	Saudi Arabia
-#. text in categories.rs; text in phoneoptions.rs; text in a download's Properties window; text in the Add torrent window
+#. text in categories.rs; text in phoneoptions.rs; text in a download's Properties window; text in the Add torrent window; web interface text in remote/web/overlays.js
 #. verb: a phone's form's main button: keep what was typed
 	Save	Save
 #. message or event log entry in the main window
@@ -6499,16 +6556,16 @@
 #. text in settingsnames.rs; checkbox in the Add torrent window
 #. Torrent settings: download http/https .torrent links as normal files instead of opening Add torrent (#1958)
 	Save .torrent links as a normal download	Save .torrent links as a normal download
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/window.js
 	Save and verify	Save and verify
 #. text in a dialog box
 	Save As	Save As
 #. text in a download's progress window
 #. label on the phone's download page: where the file is saved
 	Save as	Save as
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Save authentication settings	Save authentication settings
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js; web interface text in remote/web/window.js
 	Save changes	Save changes
 #. text in the Options window; text in phonesettings.rs
 #. Options → Save to, a check box: new downloads of every category go to General's folder; {category} is General's name
@@ -6537,7 +6594,7 @@
 #. Import unfinished download: the label of the folder the file is saved to
 #. RSS feeds window, Download rules: the folder the rule's torrents go to
 	Save to:	Save to:
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/window.js
 	Save torrent changes	Save torrent changes
 #. text in a download's progress window
 #. status shown in green beside the Rename box once the new name is saved
@@ -6556,7 +6613,7 @@
 #. text in settingsio.rs
 #. Options → Export / Import settings: Export to a file saved them; {file} is the file's name
 	Saved to {file}.	Saved to {file}.
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Saving signs out all browser sessions. Extension tokens are managed separately.	Saving signs out all browser sessions. Extension tokens are managed separately.
 #. text in a download's progress window
 #. a live stream's status: stopped, and what was recorded being made into the video file kept
@@ -6570,23 +6627,29 @@
 #. noun: the tool that starts and stops queues on time
 #. noun: opens the Scheduler (the tool that starts queues on time)
 	Scheduler	Scheduler
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js
 	Scheduler timezone: {timezone}. Times use the server clock.	Scheduler timezone: {timezone}. Times use the server clock.
 #. text in phoneoptions.rs
 #. the phone's Settings → Proxy / Socks: the automatic configuration script's address
 	Script address	Script address
-#. web interface text in remote/web/index.html
-	Search by name or address	Search by name or address
-#. text in phone.rs; web interface text in remote/web/index.html
+#. web interface text in remote/web/core.js
+	Search all downloads	Search all downloads
+#. text in phone.rs; web interface text in remote/web/index.html; web interface text in remote/web/core.js
 #. the hint in the phone's search field
 	Search downloads	Search downloads
 #. text in phone.rs; text in phonebrowser.rs
 #. the phone's Settings → Browser: the site that searches what is typed in the address bar
 #. the phone's browser's settings: the search engine
 	Search engine	Search engine
+#. web interface text in remote/web/index.html; web interface text in remote/web/core.js
+	Search name or address	Search name or address
 #. text in phonebrowser.rs
 #. the phone's browser: the address bar's hint
 	Search or type an address	Search or type an address
+#. web interface text in remote/web/settings.js
+	Search results	Search results
+#. web interface text in remote/web/settings.js
+	Search settings	Search settings
 #. text in filetreeview.rs; text in langpick.rs
 #. the label before a search box
 	Search:	Search:
@@ -6601,6 +6664,8 @@
 #. text in netcheck.rs
 #. the network notice's headline (#2545): secure (HTTPS) connections fail; {program} = an antivirus installed here, whose web or HTTPS scanning may cause it
 	Secure connections fail: {program}'s HTTPS scanning may be reading them.	Secure connections fail: {program}'s HTTPS scanning may be reading them.
+#. web interface text in remote/web/settings.js
+	Security	Security
 #. text in a dialog box
 #. window title when a server's HTTPS certificate is refused
 	Security Alert	Security Alert
@@ -6610,6 +6675,8 @@
 #. text in crashui.rs
 #. crash report window link: shows exactly the data an automatic crash report sends
 	See what's sent	See what's sent
+#. web interface text in remote/web/core.js
+	Seeding	Seeding
 #. web settings label in web.rs
 	Seeding ratio limit (hundredths)	Seeding ratio limit (hundredths)
 #. web settings label in web.rs
@@ -6617,6 +6684,8 @@
 #. text in the Add torrent window
 #. Torrent settings: the hover text of "Stop sharing once other seeds reach"
 	Seeds are peers that have the whole torrent. MDM counts them from what the trackers report and from the peers it meets.	Seeds are peers that have the whole torrent. MDM counts them from what the trackers report and from the peers it meets.
+#. web interface text in remote/web/core.js; web interface text in remote/web/list.js
+	Select	Select
 #. text in preview.rs
 #. the preview pane when no download is selected, under its title
 	Select a download to see its picture and details here.	Select a download to see its picture and details here.
@@ -6625,7 +6694,9 @@
 	Select all	Select all
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Select all downloads	Select all downloads
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/list.js
+	Select all in this view	Select all in this view
+#. web interface text in remote/web/api.js
 	Select at least one torrent file. Each file must be selected only once.	Select at least one torrent file. Each file must be selected only once.
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Select every download up to this one	Select every download up to this one
@@ -6648,11 +6719,8 @@
 #. a torrent's files: a button that chooses every file the search shows
 #. the phone's torrent files: a button that chooses every file the search and the kind filter show
 	Select these	Select these
-#. web interface text in remote/web/index.html
-	Select visible downloads	Select visible downloads
-#. web interface text in remote/web/app.js
-#. {name} = a file name (keep the braces as they are)
-	Select {name}	Select {name}
+#. web interface text in remote/web/core.js
+	selected	selected
 #. text in the Add torrent window
 #. the files chosen: {files} = "3 files", {size} = their total size
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -6713,10 +6781,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Serbia	Serbia
-#. text in a dialog box; text in the Options window; text in phoneoptions.rs; text in a download's progress window; web interface text in remote/web/app.js
+#. text in a dialog box; text in the Options window; text in phoneoptions.rs; text in a download's progress window; web interface text in remote/web/core.js
 #. label before where a download's server is (its country and round trip)
 	Server	Server
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Server URL	Server URL
 #. text in the Options window; text in a download's Properties window
 	Server:	Server:
@@ -6728,7 +6796,7 @@
 	Service	Service
 #. text in the Options window; text in phoneoptions.rs
 	Service:	Service:
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Session inactivity timeout (seconds)	Session inactivity timeout (seconds)
 #. text in phonekit.rs
 #. the phone's time picker (a part of a video): its button that sets the time picked
@@ -6755,10 +6823,12 @@
 #. a check of Test browser integration: setting it up failed; {error} is the system's own message, in English
 #. {error} = an error message (keep the braces as they are)
 	Setting it up failed: {error}	Setting it up failed: {error}
-#. text in phone.rs; text in phonebrowser.rs
+#. text in phone.rs; text in phonebrowser.rs; web interface text in remote/web/index.html; web interface text in remote/web/core.js; web interface text in remote/web/settings.js
 #. the phone's bottom bar: the page of the app's settings
 #. the phone's browser's menu: the browser's settings
 	Settings	Settings
+#. web interface text in remote/web/settings.js
+	Settings sections	Settings sections
 #. button in the Options window
 #. button: opens the DNS's details (how it's asked, its servers, a test)
 #. the trailing ... means it opens a window: keep it
@@ -6885,6 +6955,8 @@
 #. message or event log entry in the main window
 #. link in the empty download list: go to the All Downloads view
 	Show all downloads	Show all downloads
+#. web interface text in remote/web/core.js
+	Show details	Show details
 #. text in a download's progress window
 	Show details >>	Show details >>
 #. checkbox in the Options window; checkbox in a download's progress window; text in settingsnames.rs
@@ -6945,7 +7017,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Sierra Leone	Sierra Leone
-#. button in the Options window; text in phone.rs; text in phonedl.rs; text in phoneoptions.rs; web interface text in remote/web/index.html; web interface text in remote/web/app.js
+#. button in the Options window; text in phone.rs; text in phonedl.rs; text in phoneoptions.rs; web interface text in remote/web/index.html; web interface text in remote/web/api.js
 #. button: sign in to the debrid service with the user name and password typed in
 	Sign in	Sign in
 #. button in the Options window; text in phoneoptions.rs
@@ -6953,7 +7025,7 @@
 	Sign in in the browser	Sign in in the browser
 #. web interface text in remote/web/index.html
 	Sign in to manage settings	Sign in to manage settings
-#. web interface text in remote/web/index.html; web interface text in remote/web/app.js
+#. web interface text in remote/web/index.html; web interface text in remote/web/api.js
 	Sign in to your server	Sign in to your server
 #. text in videophone.rs
 #. the phone's Download video page while the user signs in to a site in MDM's browser; {site} the site (instagram.com). MDM never sees the password
@@ -6962,10 +7034,12 @@
 #. text in videophone.rs
 #. the phone's Download video page, under "this site lets only signed-in viewers have this video": opens the site in MDM's own browser to sign in there
 	Sign in with MDM's browser	Sign in with MDM's browser
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Sign in with the owner password to manage these settings.	Sign in with the owner password to manage these settings.
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/index.html; web interface text in remote/web/app.js
 	Sign out	Sign out
+#. web interface text in remote/web/settings.js
+	Sign-in	Sign-in
 #. text in the Options window
 #. Options → Accounts (Android): where the debrid accounts' sign-ins and the other passwords are kept (encrypted with a key held by Android's keystore)
 	Sign-ins and passwords are kept encrypted with a key in Android's keystore.	Sign-ins and passwords are kept encrypted with a key in Android's keystore.
@@ -7014,7 +7088,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Sint Maarten	Sint Maarten
-#. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
+#. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs; web interface text in remote/web/core.js
 #. Site rules: column title: the site pattern
 #. column title: site name and port
 	Site	Site
@@ -7070,7 +7144,7 @@
 #. text in categories.rs
 #. label in the category window: the web sites a category takes files from
 	Sites:	Sites:
-#. text in filetreeview.rs; text in the Link grabber window; text in a download's progress window; text in the Scheduler window; web interface text in remote/web/index.html
+#. text in filetreeview.rs; text in the Link grabber window; text in a download's progress window; text in the Scheduler window; web interface text in remote/web/core.js
 #. column title: file size
 #. column title: the file's size
 	Size	Size
@@ -7146,11 +7220,9 @@
 	Something named {name} is already in the torrent's folder	Something named {name} is already in the torrent's folder
 #. text in phonedl.rs
 	Sort	Sort
-#. text in phonedl.rs
+#. text in phonedl.rs; web interface text in remote/web/core.js
 #. the phone's sort dialog's title
 	Sort by	Sort by
-#. web interface text in remote/web/index.html
-	Sort downloads	Sort downloads
 #. text in the Download video window; text in videophone.rs
 #. label in Download video before the list of the languages a video's sound comes in (its original and the dubbed ones)
 	Sound	Sound
@@ -7165,8 +7237,6 @@
 #. the kind of file the Open dialog lists (sound files)
 #. tab title: sound settings
 	Sounds	Sounds
-#. web interface text in remote/web/index.html
-	Source	Source
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 	Source code	Source code
 #. text in a download's Properties window
@@ -7191,11 +7261,11 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Spain	Spain
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/core.js; web interface text in remote/web/overlays.js
 	Speed	Speed
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/window.js
 	Speed limit (KB/sec, 0: unlimited)	Speed limit (KB/sec, 0: unlimited)
-#. text in a download's progress window; text in settingsnames.rs; text in the tray icon's menu; web interface text in remote/web/index.html
+#. text in a download's progress window; text in settingsnames.rs; text in the tray icon's menu; web interface text in remote/web/core.js
 #. tab title: the tool that limits the download speed
 	Speed Limiter	Speed Limiter
 #. text in phonesettings.rs
@@ -7217,6 +7287,8 @@
 #. text in the download list (sizes, speeds, status)
 #. the status bar and the tray icon's tip while both Speed Limiter limits are on: {one} is the most each download may take ("512 KB/sec"), {all} the most all of them together may take ("1024 KB/sec")
 	Speed Limiter: {one} per download, {all} for all	Speed Limiter: {one} per download, {all} for all
+#. web interface text in remote/web/app.js
+	Speed: download 	Speed: download 
 #. message or event log entry in the main window
 #. tooltip on the disabled Rename box when the file is one part of a split archive (.part1.rar, .7z.001…)
 	Split archive volumes keep their names for extraction	Split archive volumes keep their names for extraction
@@ -7226,7 +7298,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Sri Lanka	Sri Lanka
-#. text in the Link grabber window; text in grabberphone.rs; text in phonesystem.rs; text in remote.rs; web interface text in remote/web/index.html; web interface text in remote/web/app.js
+#. text in the Link grabber window; text in grabberphone.rs; text in phonesystem.rs; text in remote.rs; web interface text in remote/web/settings.js; web interface text in remote/web/window.js
 #. Link grabber button: download the ticked links now
 #. the phone's queue card: start the queue now
 #. remote control page (on a phone): button: start a download or a queue
@@ -7251,16 +7323,14 @@
 	Start downloads only the {files} picked in the ZIP ({size}), into {folder}	Start downloads only the {files} picked in the ZIP ({size}), into {folder}
 #. text in the tray icon's menu
 	Start main download queue	Start main download queue
-#. text in phonesystem.rs; text in remote.rs; web interface text in remote/web/app.js
+#. text in phonesystem.rs; text in remote.rs; web interface text in remote/web/add.js
 #. the phone's queue page: start the queue at once
 #. remote control page (on a phone): "When" choice: start the download at once
 	Start now	Start now
-#. text in a download's progress window; web interface text in remote/web/index.html
+#. text in a download's progress window; web interface text in remote/web/core.js
 	Start positions and download progress by connections	Start positions and download progress by connections
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/core.js
 	Start queue	Start queue
-#. web interface text in remote/web/index.html
-	Start selected downloads	Start selected downloads
 #. text in phonetorrent.rs
 #. the phone's torrent page: a button: share a finished torrent with other people again
 	Start sharing	Start sharing
@@ -7278,13 +7348,13 @@
 #. text in phonesettings.rs
 #. the phone's Settings → General: what "Add new downloads without starting them" does
 	Start them from the list when you want	Start them from the list when you want
-#. text in phonesystem.rs; web interface text in remote/web/index.html
+#. text in phonesystem.rs; web interface text in remote/web/settings.js
 #. the phone's queue page: the time the queue starts
 	Start time	Start time
 #. text in phonesystem.rs
 #. the phone's queue page: a switch: the queue starts when the app starts
 	Start when the app starts	Start when the app starts
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Start with the server	Start with the server
 #. message or event log entry in the main window
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
@@ -7339,7 +7409,7 @@
 #. text in statswin.rs
 #. Statistics window, at the right of the period: the statistics record is turned off (Options → General → Keep download statistics), so downloads that end now aren't counted
 	Statistics are off: new downloads aren't counted.	Statistics are off: new downloads aren't counted.
-#. text in the Link grabber window; group box title in the Options window; text in phonedl.rs; text in a download's progress window; text in the Scheduler window; text in torrentfiles.rs; web interface text in remote/web/app.js
+#. text in the Link grabber window; group box title in the Options window; text in phonedl.rs; text in a download's progress window; text in the Scheduler window; text in torrentfiles.rs; web interface text in remote/web/core.js
 #. the phone's sort dialog: grouped by status (downloading, paused, finished...)
 #. noun: label before the download's state
 #. column title: the download's state
@@ -7357,7 +7427,7 @@
 #. text in preview.rs
 #. the preview pane: a finished download's file is still where it was saved
 	Still there	Still there
-#. text in phonebrowser.rs; text in phonesystem.rs; text in remote.rs; text in the Add torrent window; text in torrentphone.rs; web interface text in remote/web/app.js
+#. text in phonebrowser.rs; text in phonesystem.rs; text in remote.rs; text in the Add torrent window; text in torrentphone.rs; web interface text in remote/web/settings.js
 #. the phone's browser: a button, stop loading the page
 #. remote control page (on a phone): button: stop a queue
 	Stop	Stop
@@ -7373,6 +7443,8 @@
 #. checkbox in sharelimits.rs
 #. Share limits: stop after sharing it for the number of minutes in the box after it
 	Stop after sharing for	Stop after sharing for
+#. web interface text in remote/web/core.js
+	Stop all	Stop all
 #. text in a download's progress window
 #. button in the progress window of a download that never ends by itself (an internet radio, a camera feed: no size, can't be resumed): stop it and keep what has arrived as the finished file
 	Stop and keep	Stop and keep
@@ -7398,7 +7470,7 @@
 #. text in phonesettings.rs; text in settingsnames.rs
 #. the phone's Settings → Torrents: a switch; the number of other seeds (peers with the whole torrent) is under it
 	Stop once enough other seeds share it	Stop once enough other seeds share it
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/core.js
 	Stop queue	Stop queue
 #. web settings label in web.rs
 	Stop seeding after time limit	Stop seeding after time limit
@@ -7422,7 +7494,7 @@
 #. text in phonesettings.rs; text in settingsnames.rs; checkbox in the Add torrent window
 #. Torrent settings: stop listening when nothing needs the torrent engine
 	Stop the torrent engine when no torrent is running	Stop the torrent engine when no torrent is running
-#. text in phonesystem.rs; web interface text in remote/web/index.html
+#. text in phonesystem.rs; web interface text in remote/web/settings.js
 #. the phone's queue page: the time the queue stops
 	Stop time	Stop time
 #. text in phonesystem.rs
@@ -7431,7 +7503,7 @@
 #. message or event log entry in the main window
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 	Stop {queue}	Stop {queue}
-#. value in a column's filter list in the download list; text in the download list (sizes, speeds, status); text in remote.rs; web interface text in remote/web/index.html
+#. value in a column's filter list in the download list; text in the download list (sizes, speeds, status); text in remote.rs; web interface text in remote/web/core.js
 #. a download's status (state it is in, not a command)
 #. a download's status (state it is in, not a command): stopped by the user
 	Stopped	Stopped
@@ -7528,6 +7600,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Syria	Syria
+#. web interface text in remote/web/app.js
+	System	System
 #. text in langpick.rs; text in phonesettings.rs
 #. the language list's first row: follow the system's language, whichever system it is
 	System default	System default
@@ -7536,8 +7610,6 @@
 	System default ({language})	System default ({language})
 #. text in settingsnames.rs
 	System font	System font
-#. web interface text in remote/web/index.html
-	System theme	System theme
 #. text in phonebrowser.rs
 #. the phone's browser: a button, the tabs (its count is drawn on it)
 #. the phone's browser: the tab switcher's heading for the usual tabs
@@ -7570,7 +7642,7 @@
 	Tell a friend	Tell a friend
 #. group box title in the Options window
 	Temporary directory	Temporary directory
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Temporary login bans	Temporary login bans
 #. button in the Options window
 #. button: asks the chosen DNS for an address, to see it works
@@ -7695,7 +7767,7 @@
 #. text in extension.rs
 #. under "An older registry entry is in the way" (Test browser integration, Windows): the entry is in the part of the registry 32-bit programs use, which the browsers read before the right entry; it leads to another copy of MDM or to one that was deleted; then what the Set it up button does about it
 	The browsers read it before the right one, and it leads to another copy of Mister Download Manager or to one that is gone. Set it up gives your account an entry of its own, which the browsers read first.	The browsers read it before the right one, and it leads to another copy of Mister Download Manager or to one that is gone. Set it up gives your account an entry of its own, which the browsers read first.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	The category folder or queue changed while confirmation was open. Add the torrent again to review the new destination.	The category folder or queue changed while confirmation was open. Add the torrent again to review the new destination.
 #. text in phonebrowser.rs
 #. the phone's browser, the lock's sheet: why a site's certificate isn't valid
@@ -7763,7 +7835,7 @@
 #. text in a dialog box
 #. {n} = a number (keep the braces as they are)
 	The computer will shut down in {n} seconds.	The computer will shut down in {n} seconds.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	The configuration changed or a value is invalid. Reload this page section and check the values.	The configuration changed or a value is invalid. Reload this page section and check the values.
 #. text in errors.rs
 	the connection closed before the part was complete	the connection closed before the part was complete
@@ -7861,7 +7933,7 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. in a download's log, after HatchZip (a program's name) extracted in place: the entries left out (links, unsafe names) were not deleted, they are still in {folder}
 	The entries left out are still in {folder}	The entries left out are still in {folder}
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	The existing download was removed while the dialog was open. Review the list before adding it again.	The existing download was removed while the dialog was open. Review the list before adding it again.
 #. text in extension.rs
 	The extension is already in this app. Apple hasn't notarized this build, so Safari needs these steps to allow it.	The extension is already in this app. Apple hasn't notarized this build, so Safari needs these steps to allow it.
@@ -7883,7 +7955,7 @@
 #. Export or Import unfinished download couldn't read or write a file; {error} is the system's reason
 #. {error} = an error message (keep the braces as they are)
 	The file could not be read or written: {error}	The file could not be read or written: {error}
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js; web interface text in remote/web/window.js
 	The file could not be read. Check its location and server permissions.	The file could not be read. Check its location and server permissions.
 #. message or event log entry in the main window; text in listbackup.rs; text in the Options window; text in settingsio.rs
 #. Import download list couldn't open or read the file picked; {error} is the system's reason
@@ -7893,7 +7965,7 @@
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 	The file does NOT match ({algorithm})	The file does NOT match ({algorithm})
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	The file does NOT match the expected checksum.	The file does NOT match the expected checksum.
 #. text in partpack.rs
 #. Export unfinished download: what the file holds and how it is used on the other computer (Tasks → Import → Unfinished download...)
@@ -7913,7 +7985,7 @@
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 	The file matches ({algorithm})	The file matches ({algorithm})
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	The file matches the expected checksum.	The file matches the expected checksum.
 #. text in partpack.rs
 #. Import unfinished download refuses the file: the file name in it has a folder, .. or a device name in it
@@ -8012,7 +8084,7 @@
 #. event log entry: Add peers failed, with the reason
 #. {error} = an error message (keep the braces as they are)
 	The peers could not be added: {error}	The peers could not be added: {error}
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	The proxy client address could not be verified. Check trusted proxy configuration.	The proxy client address could not be verified. Check trusted proxy configuration.
 #. text in netcheck.rs
 #. added to a download's error (#2545): {proxy} = the proxy's address (host:port)
@@ -8093,7 +8165,7 @@
 	the server can't send parts of the ZIP, so its files can't be downloaded one by one: download the whole archive	the server can't send parts of the ZIP, so its files can't be downloaded one by one: download the whole archive
 #. text in errors.rs
 	the server did not answer in time	the server did not answer in time
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	The server did not answer. Check the connection and try again.	The server did not answer. Check the connection and try again.
 #. text in errors.rs
 	the server did not send the requested part	the server did not send the requested part
@@ -8105,8 +8177,10 @@
 	The server has a problem. Try again later.	The server has a problem. Try again later.
 #. text in errors.rs
 	the server is busy ({status}); try again later	the server is busy ({status}); try again later
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	The server is busy. Wait a moment and try again.	The server is busy. Wait a moment and try again.
+#. web interface text in remote/web/list.js
+	The server is unreachable	The server is unreachable
 #. text in stats.rs
 #. Statistics window, Reliability: a failure reason: the server answered with an error code; {code} is its number (404, 503)
 	The server refused (HTTP {code})	The server refused (HTTP {code})
@@ -8116,7 +8190,7 @@
 #. text in phonesystem.rs
 #. why a download failed (phone): the server refused the connection
 	The server refused the connection. It may be down: try again later.	The server refused the connection. It may be down: try again later.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	The server refused the operation: {reason}	The server refused the operation: {reason}
 #. text in errors.rs
 	the server sent an unexpected part of the file ({detail})	the server sent an unexpected part of the file ({detail})
@@ -8259,7 +8333,7 @@
 #. text in torrent_ownership.rs
 #. error when the saved record of a torrent's files cannot be read as one
 	The torrent ownership record is invalid	The torrent ownership record is invalid
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	The torrent result is no longer available, possibly because the server restarted. Check the download list and logs before retrying.	The torrent result is no longer available, possibly because the server restarted. Check the download list and logs before retrying.
 #. text in torrent downloads
 #. the user refused write permission for existing files when starting a torrent
@@ -8284,7 +8358,7 @@
 #. text in requestedit.rs
 #. Site rule / a download's Connection settings: the User-Agent typed holds a control character
 	The User-Agent has a character a header can't hold	The User-Agent has a character a header can't hold
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	The username, password or setup code is incorrect.	The username, password or setup code is incorrect.
 #. text in netcheck.rs
 #. added to a download's error (#2545): {vpn} = a VPN's network adapter (ProtonVPN, wg0...)
@@ -8303,7 +8377,7 @@
 #. text in errors.rs
 #. why a file can't be taken out of a ZIP on its server (#1775): the ZIP was replaced on the server after its files were listed; Zip preview is the window that lists them
 	the ZIP changed on the server since its files were listed: open its Zip preview again	the ZIP changed on the server since its files were listed: open its Zip preview again
-#. text in settingsnames.rs
+#. text in settingsnames.rs; web interface text in remote/web/app.js
 	Theme	Theme
 #. message or event log entry in the main window
 #. the kind of file View → Theme → Add a theme file lists: MDM's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
@@ -8431,7 +8505,7 @@
 	this file is packed in a way MDM can't unpack from the server ({method}): download the whole archive	this file is packed in a way MDM can't unpack from the server ({method}): download the whole archive
 #. text in listbackup.rs
 	This file is too large to be a download list.	This file is too large to be a download list.
-#. text in remote.rs; web interface text in remote/web/app.js
+#. text in remote.rs; web interface text in remote/web/add.js
 #. remote control page (on a phone): the file chosen is too large for a .torrent file
 	This file is too large to be a torrent.	This file is too large to be a torrent.
 #. text in listbackup.rs
@@ -8475,7 +8549,7 @@
 	this is a Google Drive folder, not a file	this is a Google Drive folder, not a file
 #. text in errors.rs; text in torrentwatch.rs
 	this is not a magnet link or a .torrent file	this is not a magnet link or a .torrent file
-#. text in remote.rs; web interface text in remote/web/app.js
+#. text in remote.rs; web interface text in remote/web/api.js
 #. remote control page (on a phone): the file chosen isn't a .torrent file
 	This is not a torrent file.	This is not a torrent file.
 #. text in extension.rs
@@ -8512,7 +8586,7 @@
 #. why the file type (MP4 or MKV) is greyed in Download video: ffmpeg (a helper program) is not installed
 #. why "Put them into the video" is greyed: ffmpeg (a helper program) is not installed
 	This needs ffmpeg	This needs ffmpeg
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	This operation is available for regular file downloads only.	This operation is available for regular file downloads only.
 #. text in the Add torrent window; text in torrentphone.rs
 #. tooltip of the greyed "Create a folder for this torrent" checkbox: debrid downloads cannot use it
@@ -8569,7 +8643,7 @@
 #. text in errors.rs
 #. {name} = a file name (keep the braces as they are)
 	this torrent has a file name that isn't safe to write, so it wasn't added: {name}	this torrent has a file name that isn't safe to write, so it wasn't added: {name}
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	This torrent has too many files to edit here. File selection is read-only.	This torrent has too many files to edit here. File selection is read-only.
 #. text in the Add torrent window
 	This torrent is already in the download list	This torrent is already in the download list
@@ -8655,7 +8729,7 @@
 #. Zip preview, under the list: {files} how many files are ticked ("3 files"), {size} their size together ("12.4 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 	Ticked: {files}, {size}	Ticked: {files}, {size}
-#. text in a download's progress window; text in the Scheduler window; web interface text in remote/web/app.js
+#. text in a download's progress window; text in the Scheduler window; web interface text in remote/web/core.js
 	Time left	Time left
 #. text in statswin.rs
 #. Statistics window, Summary: the time downloads were receiving data (paused, queued or waiting doesn't count)
@@ -8699,7 +8773,7 @@
 	To start the queue at its start time while Mister Download Manager is closed, Android needs it allowed in Alarms & reminders. Without it, the queue starts by itself only while the app is open; otherwise a notice around the start time lets you start it.	To start the queue at its start time while Mister Download Manager is closed, Android needs it allowed in Alarms & reminders. Without it, the queue starts by itself only while the app is open; otherwise a notice around the start time lets you start it.
 #. text in the Batch download window; text in batchphone.rs
 	To:	To:
-#. text in stats.rs
+#. text in stats.rs; web interface text in remote/web/core.js
 #. Statistics window: period picker: since midnight
 	Today	Today
 #. text in phone.rs
@@ -8722,15 +8796,17 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Tonga	Tonga
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Too many failed logins. Try again in {seconds} seconds, or use local recovery.	Too many failed logins. Try again in {seconds} seconds, or use local recovery.
 #. text in errors.rs
 	too many redirects	too many redirects
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Too many torrents are being checked. Wait for them to finish before adding another.	Too many torrents are being checked. Wait for them to finish before adding another.
 #. text in settingsnames.rs
 #. Import settings: the main window's toolbar (View → Toolbar): its buttons and their look
 	Toolbar	Toolbar
+#. web interface text in remote/web/index.html; web interface text in remote/web/core.js
+	Tools	Tools
 #. text in statswin.rs
 #. Statistics window, Where from: the sites MDM downloaded the most data from (host names only)
 	Top sites	Top sites
@@ -8740,7 +8816,7 @@
 #. text in phonesettings.rs; text in settingsnames.rs
 #. the phone's Settings → Connection → Speed limiter: the most each download may take (its value in KB/s under it)
 	Top speed for each download	Top speed for each download
-#. message or event log entry in the main window; value in a column's filter list in the download list; text in the Add torrent window; text in torrentphone.rs; web interface text in remote/web/index.html; web interface text in remote/web/app.js
+#. message or event log entry in the main window; value in a column's filter list in the download list; text in the Add torrent window; text in torrentphone.rs; web interface text in remote/web/add.js
 #. where a download comes from: BitTorrent (shown on a small colored label)
 #. where a download comes from: Web (web or FTP server), Torrent (BitTorrent) or Magnet (a torrent added from a magnet link)
 #. noun: label before the torrent file or magnet link
@@ -8750,11 +8826,11 @@
 #. text in settingsnames.rs
 #. Import settings: Torrent settings: the address of the list of blocked peers
 	Torrent blocklist	Torrent blocklist
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	Torrent changes requested. Results appear in Activity.	Torrent changes requested. Results appear in Activity.
 #. text in the download list (sizes, speeds, status)
 	Torrent downloads (magnet links and .torrent files)	Torrent downloads (magnet links and .torrent files)
-#. text in torrentphone.rs; web interface text in remote/web/index.html
+#. text in torrentphone.rs; web interface text in remote/web/add.js
 	Torrent file	Torrent file
 #. message or event log entry in the main window; text in phonedl.rs; text in a download's Properties window; text in the Add torrent window; window title in torrentfiles.rs; text in torrentfiles.rs; text in torrentphone.rs
 #. the kind of file the Open dialog lists
@@ -8762,21 +8838,21 @@
 	Torrent files	Torrent files
 #. text in torrentfiles.rs
 	Torrent files could not be read.	Torrent files could not be read.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	Torrent info hash	Torrent info hash
 #. web settings label in web.rs
 	Torrent listening port (0: automatic)	Torrent listening port (0: automatic)
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js; web interface text in remote/web/window.js
 	Torrent metadata is unavailable. Wait for discovery or restore the saved torrent file.	Torrent metadata is unavailable. Wait for discovery or restore the saved torrent file.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Torrent not added. Existing files were left unchanged.	Torrent not added. Existing files were left unchanged.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Torrent not added: files already exist in the destination folder. Existing files were not changed. Choose another category folder or inspect the existing files before retrying.	Torrent not added: files already exist in the destination folder. Existing files were not changed. Choose another category folder or inspect the existing files before retrying.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Torrent not added: its metadata could not be saved. Check server storage permissions and the server logs.	Torrent not added: its metadata could not be saved. Check server storage permissions and the server logs.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Torrent not added: metadata could not be read. Check the magnet link, peers or torrent file and the server logs.	Torrent not added: metadata could not be read. Check the magnet link, peers or torrent file and the server logs.
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js; web interface text in remote/web/list.js; web interface text in remote/web/window.js
 	Torrent operation requested. Results appear in Activity.	Torrent operation requested. Results appear in Activity.
 #. text in settingsnames.rs
 #. Import settings: Torrent settings: the port torrents listen on
@@ -8788,7 +8864,7 @@
 	Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy	Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy
 #. web settings label in web.rs
 	Torrent upload limit (KB/sec)	Torrent upload limit (KB/sec)
-#. text in the download list (sizes, speeds, status); text in phonesettings.rs; text in stats.rs; web settings label in web.rs; web interface text in remote/web/index.html
+#. text in the download list (sizes, speeds, status); text in phonesettings.rs; text in stats.rs; web settings label in web.rs; web interface text in remote/web/index.html; web interface text in remote/web/core.js
 #. category name: torrent downloads (BitTorrent)
 #. Statistics window: a kind of download: torrents and magnet links
 	Torrents	Torrents
@@ -8813,7 +8889,7 @@
 	Tracker	Tracker
 #. text in the Add torrent window
 	Tracker address	Tracker address
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	Tracker update requested. Results appear in Activity.	Tracker update requested. Results appear in Activity.
 #. message or event log entry in the main window
 #. event log entry: Edit tracker; {from} the tracker's address before, {to} after
@@ -8821,7 +8897,7 @@
 #. message or event log entry in the main window
 #. event log entry: Remove tracker; {tracker} is its address
 	Tracker {tracker} removed	Tracker {tracker} removed
-#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window; web interface text in remote/web/index.html
+#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 #. tab title: the servers that list the peers
 #. Torrent settings: tab title: the public tracker list and the user's own trackers
 	Trackers	Trackers
@@ -8829,11 +8905,9 @@
 #. Add trackers: above the box; {name} is the torrent's name
 #. {name} = a file name (keep the braces as they are)
 	Trackers to add to {name}, one address a line:	Trackers to add to {name}, one address a line:
-#. web interface text in remote/web/index.html
-	Transfer details	Transfer details
 #. web settings label in web.rs
 	Transfer quota (MB)	Transfer quota (MB)
-#. text in phone.rs; text in phonetorrent.rs; text in a download's progress window; web interface text in remote/web/app.js
+#. text in phone.rs; text in phonetorrent.rs; text in a download's progress window; web interface text in remote/web/core.js
 #. the phone's summary card: over the speed of every running download together
 	Transfer rate	Transfer rate
 #. web settings label in web.rs
@@ -8847,11 +8921,11 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Trinidad and Tobago	Trinidad and Tobago
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
+	Trusted networks	Trusted networks
+#. web interface text in remote/web/settings.js
 	Trusted proxy IPs/CIDRs	Trusted proxy IPs/CIDRs
-#. web interface text in remote/web/index.html
-	Trusted reverse proxies	Trusted reverse proxies
-#. text in android/selfupdate.rs; text in a dialog box; text in phonebrowser.rs; text in videophone.rs
+#. text in android/selfupdate.rs; text in a dialog box; text in phonebrowser.rs; text in videophone.rs; web interface text in remote/web/index.html; web interface text in remote/web/core.js
 #. the phone's Add a link sheet: looks at the address again after it failed
 #. the phone's browser: a button, try loading the page again
 	Try again	Try again
@@ -9011,7 +9085,7 @@
 	Under the icons	Under the icons
 #. text in phonedl.rs; text in phonekit.rs
 	Undo	Undo
-#. item in the Categories tree in the main window; text in phone.rs; text in remote.rs; web interface text in remote/web/index.html; web interface text in remote/web/app.js
+#. item in the Categories tree in the main window; text in phone.rs; text in remote.rs; web interface text in remote/web/core.js
 #. adjective: the downloads that are not complete yet
 #. remote control page (on a phone): tab: downloads not finished yet
 	Unfinished	Unfinished
@@ -9030,7 +9104,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	United States Minor Outlying Islands	United States Minor Outlying Islands
-#. text in phone.rs; text in phonebrowser.rs; text in a download's Properties window; web interface text in remote/web/app.js
+#. text in phone.rs; text in phonebrowser.rs; text in a download's Properties window; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 #. the phone's Home page: the storage's free space could not be read
 #. the phone's browser, the lock's sheet: a value that couldn't be read
 #. the web page is not known
@@ -9040,6 +9114,8 @@
 #. where a download's server is: not known (no address seen)
 #. where a download's server is: an address the location table doesn't place
 	unknown	unknown
+#. web interface text in remote/web/settings.js
+	Unsaved changes	Unsaved changes
 #. text in phonesystem.rs
 #. the phone's queue page: a failed download is tried again with no limit
 	Until it works	Until it works
@@ -9049,7 +9125,7 @@
 #. text in phone.rs
 #. the phone's Browser page, under "The browser is coming soon"
 	Until then, share a link from any browser to Mister Download Manager, or copy it and tap Add link.	Until then, share a link from any browser to Mister Download Manager, or copy it and tap Add link.
-#. button in the Options window; text in phoneoptions.rs; web interface text in remote/web/app.js
+#. button in the Options window; text in phoneoptions.rs; web interface text in remote/web/settings.js
 #. button (short): move the account up the list (accounts are asked in the list's order)
 	Up	Up
 #. text in helpers.rs
@@ -9064,7 +9140,7 @@
 #. text in phonebrowser.rs
 #. the phone's browser's settings: a button, download the block lists again
 	Update block lists	Update block lists
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/settings.js
 	Update credentials and sign out	Update credentials and sign out
 #. text in android/selfupdate.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in helpersphone.rs; text in phonebrowser.rs
 #. button: download and install the new version, then restart
@@ -9108,11 +9184,11 @@
 #. text in phonesettings.rs; text in settingsnames.rs
 #. the phone's Settings → Torrents: the speed all torrents upload at, at most
 	Upload limit	Upload limit
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/window.js
 	Upload limit (KB/sec, 0: unlimited)	Upload limit (KB/sec, 0: unlimited)
-#. text in phonetorrent.rs; text in a download's progress window
+#. text in phonetorrent.rs; text in a download's progress window; web interface text in remote/web/core.js
 	Upload speed	Upload speed
-#. text in phonetorrent.rs; web interface text in remote/web/app.js
+#. text in phonetorrent.rs; web interface text in remote/web/window.js
 	Uploaded	Uploaded
 #. text in phonesettings.rs; text in sharelimits.rs
 #. the phone's Settings → Torrents → Share ratio's dialog: what it takes (uploaded / downloaded, 2 = twice the torrent's size)
@@ -9122,7 +9198,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Uruguay	Uruguay
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 	Use a valid file name without folder separators.	Use a valid file name without folder separators.
 #. text in the Options window; text in settingsnames.rs
 	Use advanced browser integration	Use advanced browser integration
@@ -9203,8 +9279,6 @@
 #. button in the Options window; text in phoneoptions.rs
 #. button: sign in with the token typed in
 	Use the token	Use the token
-#. web interface text in remote/web/app.js
-	Use the Torrent tab to add a magnet link.	Use the Torrent tab to add a magnet link.
 #. text in a dialog box
 	Use them for this torrent? What matches it is kept, the rest replaced.	Use them for this torrent? What matches it is kept, the rest replaced.
 #. text in moved.rs
@@ -9238,7 +9312,7 @@
 	User:	User:
 #. label in the Options window
 	UserName	UserName
-#. web interface text in remote/web/index.html
+#. web interface text in remote/web/index.html; web interface text in remote/web/settings.js
 	Username	Username
 #. tooltip (why a control is greyed) in the Add torrent window
 #. why "Connect over uTP too" is greyed in Torrent settings: incoming connections are off
@@ -9252,8 +9326,6 @@
 #. text in phonebrowser.rs
 #. the phone's browser, the lock's sheet: the last day the certificate is valid
 	Valid until	Valid until
-#. web interface text in remote/web/index.html
-	Validated server settings. Existing transfers keep their current connection options until restarted.	Validated server settings. Existing transfers keep their current connection options until restarted.
 #. text in a dialog box
 #. Certificate warning: certificate start date when end date is unavailable; {from} is YYYY-MM-DD
 	Validity: from {from}	Validity: from {from}
@@ -9283,7 +9355,7 @@
 	Verify	Verify
 #. web interface text in remote/web/index.html
 	Verify and use existing files	Verify and use existing files
-#. window title in the Checksum window; text in the Checksum window; text in phonedl.rs; web interface text in remote/web/index.html
+#. window title in the Checksum window; text in the Checksum window; text in phonedl.rs; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 	Verify checksum	Verify checksum
 #. text in the download list (sizes, speeds, status)
 #. a download's status while the finished file is checked against its checksum
@@ -9372,7 +9444,7 @@
 #. tooltip (why a control is greyed) in the Download video window; text in videophone.rs
 #. why Download Now is greyed: a playlist's videos are still being listed
 	Wait for the list, or stop listing	Wait for the list, or stop listing
-#. text in remote.rs; web interface text in remote/web/app.js
+#. text in remote.rs; web interface text in remote/web/add.js
 #. remote control page (on a phone): "When" choice: the download waits in a queue; {queue} its name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 	Wait in {queue}	Wait in {queue}
@@ -9402,7 +9474,7 @@
 #. a download's stage on the phone while it waits for its queue
 #. the trailing ... means it is still going on: keep it
 	Waiting for the queue...	Waiting for the queue...
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/index.html; web interface text in remote/web/api.js; web interface text in remote/web/core.js
 #. the trailing ... means it is still going on: keep it
 	Waiting for the server. Retrying automatically...	Waiting for the server. Retrying automatically...
 #. text in netcheck.rs
@@ -9447,7 +9519,7 @@
 #. text in the Scheduler window
 #. Wednesday, as short as a calendar's column head (two letters in English)
 	We	We
-#. message or event log entry in the main window; value in a column's filter list in the download list; web interface text in remote/web/index.html
+#. message or event log entry in the main window; value in a column's filter list in the download list; web interface text in remote/web/index.html; web interface text in remote/web/core.js
 #. where a download comes from: a web or FTP server (shown on a small colored label)
 #. where a download comes from: Web (web or FTP server), Torrent (BitTorrent) or Magnet (a torrent added from a magnet link)
 	Web	Web
@@ -9463,10 +9535,6 @@
 #. text in torrent downloads
 #. a torrent's Peers tab: a web seed (a web server with the torrent's files) MDM stopped using: it sent bad data or kept failing
 	Web seed, dropped	Web seed, dropped
-#. web interface text in remote/web/index.html
-	Web UI authentication	Web UI authentication
-#. web interface text in remote/web/index.html
-	Web workspace	Web workspace
 #. text in the Scheduler window
 	Wednesday	Wednesday
 #. text in phonesystem.rs
@@ -9504,7 +9572,7 @@
 	What you send and see here is encrypted on its way to and from this site.	What you send and see here is encrypted on its way to and from this site.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	What's new:	What's new:
-#. text in remote.rs; web interface text in remote/web/index.html
+#. text in remote.rs; web interface text in remote/web/add.js
 #. remote control page (on a phone): label of the choice: start the new download now, or let it wait in a queue
 	When	When
 #. text in phonesettings.rs
@@ -9659,7 +9727,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Yemen	Yemen
-#. button in a dialog box; text in a dialog box; text in the Options window; text in a download's progress window
+#. button in a dialog box; text in a dialog box; text in the Options window; text in a download's progress window; web interface text in remote/web/core.js
 	Yes	Yes
 #. button in helpers.rs
 #. the first start's helpers: download every missing helper (yt-dlp, ffmpeg, Node.js) at once (the recommended answer)
@@ -9734,8 +9802,6 @@
 #. message or event log entry in the main window
 #. "Keep sharing?" window, its headline when several torrents finished
 	Your torrents have finished. Keep sharing them?	Your torrents have finished. Keep sharing them?
-#. web interface text in remote/web/index.html
-	Your transfers, live from the server.	Your transfers, live from the server.
 #. text in the Download video window
 #. the Download video window: YouTube listed no format for the video, or asked for the page to be reloaded, and no browser cookies were used; {error} = yt-dlp's words
 #. {error} = an error message (keep the braces as they are)
@@ -9845,7 +9911,7 @@
 #. text in the download list
 #. {column} = a column title (keep the braces as they are)
 	{column} contains	{column} contains
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/window.js
 	{complete} of {total} pieces verified	{complete} of {total} pieces verified
 #. text in phone.rs
 #. a count on the phone's Home page, and what is counted: "3 downloading"
@@ -10136,7 +10202,7 @@
 #. a video's or gallery's log: it failed in a way that usually means yt-dlp (or gallery-dl) is out of date with the site; {name} = yt-dlp or gallery-dl, {version} = the version used
 #. {name} = a file name; {version} = a version number (keep the braces as they are)
 	{name} {version} may be out of date for this site: looking for a newer version	{name} {version} may be out of date for this site: looking for a newer version
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/api.js
 #. {name} = a file name; {n} = a number (keep the braces as they are)
 	{name} — existing files at this destination: {n}.	{name} — existing files at this destination: {n}.
 #. text in a dialog box; text in helpers.rs
@@ -10167,7 +10233,7 @@
 #. the phone's message after downloads were removed from the list, with Undo
 #. {n} = a number (keep the braces as they are)
 	{n} download removed	{n} download removed
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js
 #. {n} = a number (keep the braces as they are)
 	{n} downloads · {concurrency} concurrent	{n} downloads · {concurrency} concurrent
 #. text in statswin.rs
@@ -10185,9 +10251,12 @@
 #. text in the Link grabber window; text in grabberphone.rs; text in phonesettings.rs
 #. {n} = a number (keep the braces as they are)
 	{n} of {total} selected	{n} of {total} selected
-#. web interface text in remote/web/app.js
+#. web interface text in remote/web/settings.js
 #. {n} = a number (keep the braces as they are)
-	{n} selected	{n} selected
+	{n} settings match.	{n} settings match.
+#. web interface text in remote/web/settings.js
+#. {n} = a number (keep the braces as they are)
+	{n} unsaved changes	{n} unsaved changes
 #. text in the Link grabber window
 #. Link grabber's Source line: a gated Hugging Face repository ({package}: "owner/name"), whose files download only for an account that accepted its terms: where to give the account's access token (Options → Sites Logins, keep the names as the Options window shows them)
 	{package} is gated: accept its terms on Hugging Face, then add your access token in Options → Sites Logins (site huggingface.co, the token as its password)	{package} is gated: accept its terms on Hugging Face, then add your access token in Options → Sites Logins (site huggingface.co, the token as its password)
