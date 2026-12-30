@@ -328,6 +328,7 @@ try {
   assert.equal(preview.requests.filter((r) => r.body?.op === 'download.add').at(-1).body.duplicate_choice, 'new');
   check('duplicate Web links offer existing-entry inspection or a separate numbered copy');
   const liveRoutes = [];
+  const liveClientMessages = [];
   let liveAutoFull = false;
   let liveFullSent = 0;
   const fullSnapshot = () => {
@@ -335,11 +336,24 @@ try {
     const downloads = st.downloads.map((d) => ({ ...d, source: d.torrent || d.url.startsWith('magnet:') ? 'torrent' : 'web' }));
     return { type: 'full', downloads, categories: st.categories, queues: st.queues, speed: downloads.reduce((n, d) => n + d.speed, 0), free: 328000000000 };
   };
+  const fixtureDetails = (id, path) => {
+    const d = preview.state().downloads.find((x) => x.id === id);
+    const segments = d.size && d.status === 'Downloading' && !d.torrent ? Array.from({ length: 6 }, (_, index) => {
+      const start = Math.floor(d.size * index / 6), end = Math.floor(d.size * (index + 1) / 6);
+      return { start, end, cursor: start + Math.floor((end - start) * d.downloaded / d.size) };
+    }) : [];
+    return { ...d, path, resumable: true, plain_file: !d.torrent, relative_folder: d.relative_folder || '', moving: false,
+      expected_checksum: d.expected_checksum || '', checksum_result: d.checksum_result || null, limit_kb: d.limit_kb || 0,
+      description: d.description || '', segments,
+      connections: segments.map((s, index) => ({ id: index + 1, downloaded: s.cursor - s.start, speed: Math.floor(d.speed / 6), status: 'Receiving data...' })),
+      log: [[1794182400, 'Synthetic fixture: transfer started.']] };
+  };
   await page.routeWebSocket(/\/api\/v1\/live$/, (ws) => {
     liveRoutes.push(ws);
     ws.onMessage((raw) => {
-      if (!liveAutoFull) return;
       let message; try { message = JSON.parse(raw); } catch { return; }
+      liveClientMessages.push({ ws, message });
+      if (!liveAutoFull) return;
       if (message.type === 'visible' && message.value) { liveFullSent++; ws.send(JSON.stringify(fullSnapshot())); }
     });
   });
@@ -376,6 +390,30 @@ try {
   });
   assert.equal(kept, true, 'progress-only change keeps row element, focus and selection');
   check('a progress-only change keeps the row element, its focus and the text selection');
+  const watchesFor = (id) => liveClientMessages.filter(({ message }) => message.type === 'watch' && message.id === id).length;
+  const detailRequests = () => preview.requests.filter((r) => r.body?.op === 'details').length;
+  await liveRow.locator('.filename').click();
+  await page.locator('#details').waitFor({ state: 'visible' });
+  await eventually(() => watchesFor(1) === 1);
+  assert.equal(liveClientMessages.filter(({ ws, message }) => ws === liveRoutes.at(-1) && message.type === 'watch' && message.id === 1).length, 1);
+  await page.locator('#detail-tab-properties').click();
+  const description = page.locator('#detail-description');
+  await description.fill('live dirty description');
+  const detailsBeforeLive = detailRequests();
+  liveRoutes.at(-1).send(JSON.stringify({ type: 'details', id: 1, details: fixtureDetails(1, '/downloads/live-sample.bin') }));
+  await eventually(async () => (await page.locator('#detail-destination').textContent()) === 'Destination: /downloads/live-sample.bin');
+  assert.equal(detailRequests(), detailsBeforeLive, 'live details use no HTTP');
+  assert.equal(await description.inputValue(), 'live dirty description', 'dirty description survives live details');
+  await page.locator('#close-details').click();
+  await page.locator('#details').waitFor({ state: 'hidden' });
+  await liveRow.locator('.filename').click();
+  await page.locator('#details').waitFor({ state: 'visible' });
+  await eventually(() => watchesFor(1) === 2);
+  liveRoutes.at(-1).send(JSON.stringify({ type: 'details', id: 1, details: fixtureDetails(1, '/downloads/live-reopened.bin') }));
+  await eventually(async () => (await page.locator('#detail-destination').textContent()) === 'Destination: /downloads/live-reopened.bin');
+  await page.locator('#close-details').click();
+  await page.locator('#details').waitFor({ state: 'hidden' });
+  check('live details update an open download without HTTP and a reopened download watches again');
   liveAutoFull = false;
   const routesBeforeClose = liveRoutes.length;
   const listBeforeClose = listRequests();

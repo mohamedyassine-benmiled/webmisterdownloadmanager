@@ -138,6 +138,7 @@ window.MDMLive = (() => {
     if (!message || typeof message !== 'object') return;
     if (message.type === 'full') applyFull(message);
     else if (message.type === 'changes') applyChanges(message);
+    else if (message.type === 'details') notify('onDetails', message.id, message.details, message.error);
   }
 
   function dropSocket() {

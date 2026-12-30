@@ -127,14 +127,6 @@ impl Snapshot {
                         patch.insert(key.clone(), Value::Null);
                     }
                 }
-            } else if new != old
-                && let (Some(new_obj), Some(old_obj)) = (new.as_object(), old.as_object())
-            {
-                for (key, value) in new_obj {
-                    if old_obj.get(key) != Some(value) {
-                        patch.insert(key.clone(), value.clone());
-                    }
-                }
             }
             if !patch.is_empty() {
                 let mut entry = serde_json::Map::new();
@@ -348,6 +340,7 @@ async fn connection(
     let mut last_details: Option<Value> = None;
     let mut heard = Instant::now();
     let mut said = Instant::now();
+    let mut published = Instant::now();
     let mut last_sync: Option<Instant> = None;
     let mut details_due = Instant::now() + Duration::from_secs(3600);
     let far = Duration::from_secs(3600);
@@ -365,6 +358,7 @@ async fn connection(
         Session,
         Ping,
         Silent,
+        Stale,
     }
 
     loop {
@@ -379,6 +373,11 @@ async fn connection(
             Instant::now() + far
         };
         let silent_due = heard + SILENT;
+        let stale_due = if visible {
+            published + Duration::from_secs(15)
+        } else {
+            Instant::now() + far
+        };
         let event = tokio::select! {
             r = watch.changed() => Event::Watch(r.is_ok()),
             frame = socket.recv() => Event::Frame(frame),
@@ -387,6 +386,7 @@ async fn connection(
             _ = session.tick() => Event::Session,
             _ = ping.tick() => Event::Ping,
             _ = tokio::time::sleep_until(tokio::time::Instant::from_std(silent_due)) => Event::Silent,
+            _ = tokio::time::sleep_until(tokio::time::Instant::from_std(stale_due)) => Event::Stale,
         };
 
         match event {
@@ -396,6 +396,7 @@ async fn connection(
                 }
                 let snapshot = watch.borrow_and_update().clone();
                 let Some(snapshot) = snapshot else { continue };
+                published = Instant::now();
                 if !visible {
                     continue;
                 }
@@ -422,7 +423,7 @@ async fn connection(
                 match message {
                     Message::Close(_) => break,
                     Message::Ping(bytes) => {
-                        if !send_message(&mut socket, &mut said, Message::Pong(bytes)).await {
+                        if !send_message(&mut socket, Message::Pong(bytes)).await {
                             break;
                         }
                     }
@@ -447,6 +448,10 @@ async fn connection(
                                 visible = on;
                                 if on {
                                     sent = None;
+                                    published = Instant::now();
+                                    if watched.is_some() {
+                                        details_due = Instant::now();
+                                    }
                                     state.inner.live.ensure_running(&state);
                                     state.inner.live.poke.notify_one();
                                     let latest = state.inner.live.latest.borrow().clone();
@@ -571,11 +576,15 @@ async fn connection(
                 }
             }
             Event::Ping => {
-                if !send_message(&mut socket, &mut said, Message::Ping(Default::default())).await {
+                if !send_message(&mut socket, Message::Ping(Default::default())).await {
                     break;
                 }
             }
             Event::Silent => break,
+            Event::Stale => {
+                close(&mut socket, 1011, "").await;
+                break;
+            }
         }
     }
 }
@@ -640,17 +649,18 @@ async fn send_details(
 
 async fn send_json(socket: &mut WebSocket, said: &mut Instant, value: &Value) -> bool {
     let text: axum::extract::ws::Utf8Bytes = value.to_string().into();
-    send_message(socket, said, Message::Text(text)).await
+    let sent = send_message(socket, Message::Text(text)).await;
+    if sent {
+        *said = Instant::now();
+    }
+    sent
 }
 
-async fn send_message(socket: &mut WebSocket, said: &mut Instant, message: Message) -> bool {
-    match tokio::time::timeout(SEND_WAIT, socket.send(message)).await {
-        Ok(Ok(())) => {
-            *said = Instant::now();
-            true
-        }
-        _ => false,
-    }
+async fn send_message(socket: &mut WebSocket, message: Message) -> bool {
+    matches!(
+        tokio::time::timeout(SEND_WAIT, socket.send(message)).await,
+        Ok(Ok(()))
+    )
 }
 
 async fn close(socket: &mut WebSocket, code: u16, reason: &'static str) {
@@ -658,8 +668,7 @@ async fn close(socket: &mut WebSocket, code: u16, reason: &'static str) {
         code,
         reason: axum::extract::ws::Utf8Bytes::from_static(reason),
     };
-    let mut ignored = Instant::now();
-    let _ = send_message(socket, &mut ignored, Message::Close(Some(frame))).await;
+    let _ = send_message(socket, Message::Close(Some(frame))).await;
 }
 
 #[cfg(test)]

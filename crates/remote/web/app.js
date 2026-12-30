@@ -164,9 +164,10 @@ $('owner-login').addEventListener('click', () => showLogin());
 
 function stopPolling() { clearTimeout(timer); timer = null; }
 function schedule() { stopPolling(); if (authenticated && !MDMLive.connected && document.visibilityState === 'visible') timer = setTimeout(refresh, failures ? Math.min(15000, 1500 * (failures + 1)) : 1500); }
-let lastLiveRender = 0;
+let lastLiveRender = 0, liveRevision = 0;
 function onData(next, info) {
   if (!authenticated) return;
+  liveRevision++;
   data = next; failures = 0; $('offline').hidden = true; $('loading').hidden = true;
   if (info.structure) { render(); return; }
   for (const id of info.ids) {
@@ -200,6 +201,7 @@ function refresh() {
   if (refreshing) return refreshing;
   refreshing = (async () => {
     try {
+      const liveRevisionAt = liveRevision;
       let next;
       if (MDMLive.connected) {
         try { next = await MDMLive.sync(); } catch { next = await api('v1/downloads'); }
@@ -208,7 +210,7 @@ function refresh() {
       }
       if (!Array.isArray(next.downloads) || !Array.isArray(next.queues) || !Array.isArray(next.categories)) throw new Error('Invalid snapshot');
       if (!authenticated) return;
-      data = next; failures = 0; $('offline').hidden = true; $('loading').hidden = true; render();
+      if (liveRevision === liveRevisionAt) { data = next; failures = 0; $('offline').hidden = true; $('loading').hidden = true; render(); }
       if (owner) await checkAdditionResults();
       if (!MDMLive.connected && detailId && $('details').open && owner && Date.now() - lastDetails > 5000) loadDetails(detailId, false).catch(() => {});
     } catch (e) {
@@ -242,7 +244,7 @@ function updateRow(row, x) {
   const fill = row.querySelector('.progress-fill'); if (fill.style.width !== pct + '%') fill.style.width = pct + '%';
   setText(row.querySelector('.progress-text'), x.size || x.status === 'Complete' ? num(pct, 1) + '%' : size(x.downloaded));
   setText(row.querySelector('.file-size'), size(x.size));
-  setText(row.querySelector('.file-speed'), x.status === 'Downloading' ? speed(x.speed) : '-');
+  setText(row.querySelector('.file-speed'), x.status === 'Downloading' ? speed(x.speed) : '—');
   setText(row.querySelector('.file-eta'), eta(x));
   const toggle = row.querySelector('.toggle'); const action = T(x.status === 'Downloading' ? 'Pause' : 'Start');
   if (toggle.hidden !== (x.status === 'Complete')) toggle.hidden = x.status === 'Complete';
@@ -442,7 +444,7 @@ async function loadDetails(id, full = true) {
   finally { if (sequence === detailRequestSequence) detailLoading = false; }
   if (detailId !== id || sequence !== detailRequestSequence) return;
   applyDetails(id, byId(id) || x, d, full);
-  if (owner && changing) MDMLive.watch(id);
+  if (owner) MDMLive.watch(id);
 }
 function applyDetails(id, x, d, full) {
   loadedDetailId = id;
@@ -502,7 +504,7 @@ function renderDetailProgress(x) {
   $('detail-name').textContent = (known ? `${num(pct)}% ` : '') + x.file;
   $('detail-address').textContent = detailSnapshot?.url || x.url;
   let host = '—'; try { host = new URL(detailSnapshot?.url || x.url).hostname || '—'; } catch { /* Unknown source. */ }
-  const info = [[T('Status'), T(x.status)], [T('File size'), size(x.size)], [T('Downloaded'), `${size(x.downloaded)}${known ? ` (${num(pct, 1)}%)` : ''}`], [T('Transfer rate'), x.status === 'Downloading' ? speed(x.speed) : '-'], [T('Time left'), eta(x)], [T('Resume capability'), detailSnapshot?.resumable == null ? T('Unknown') : T(detailSnapshot.resumable ? 'Yes' : 'No')], [T('Server'), host]];
+  const info = [[T('Status'), T(x.status)], [T('File size'), size(x.size)], [T('Downloaded'), `${size(x.downloaded)}${known ? ` (${num(pct, 1)}%)` : ''}`], [T('Transfer rate'), x.status === 'Downloading' ? speed(x.speed) : '—'], [T('Time left'), eta(x)], [T('Resume capability'), detailSnapshot?.resumable == null ? T('Unknown') : T(detailSnapshot.resumable ? 'Yes' : 'No')], [T('Server'), host]];
   const infoNode = $('detail-info'); const children = infoNode.children;
   const sameLabels = children.length === info.length * 2 && info.every(([key], index) => children[index * 2].tagName === 'DT' && children[index * 2].textContent === key);
   if (!sameLabels) {
