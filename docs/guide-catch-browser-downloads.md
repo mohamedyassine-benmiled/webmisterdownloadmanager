@@ -27,6 +27,8 @@ Once it is set up, a download link goes like this:
 2. Firefox asks to confirm: click **Add**. Firefox keeps the add-on up to date.
 3. Go to a web page and click a download link, for example a ZIP or an EXE: MDM opens **Download File Info**. Click **Start Download**.
 
+Private windows: Firefox runs the add-on there only once you allow it, and a site the add-on may not read keeps its downloads. See [Let the extension work on every site and in private windows](guide-browser-extension-permissions.md#firefox-all-sites).
+
 ## In Chrome, Edge, Brave, Opera or Vivaldi
 
 1. Open the extension's page in the Chrome Web Store, [Mister Download Manager](https://chromewebstore.google.com/detail/mister-download-manager/ejoleppdfgjdndddcjoehopknmlglojp), and click **Add to Chrome**. In Edge the button is **Get**, and Edge first asks to **Allow extensions from other stores**: click **Allow**.
@@ -34,6 +36,8 @@ Once it is set up, a download link goes like this:
 3. Go to a web page and click a download link, for example a ZIP or an EXE: MDM opens **Download File Info**. Click **Start Download**.
 
 Helium installs it from the same page, as long as Helium may download extensions: see [Helium](browser-integration.md#helium).
+
+For Incognito (InPrivate in Edge) windows, and if you limited the extension to some sites, see [Let the extension work on every site and in private windows](guide-browser-extension-permissions.md#chromium).
 
 ## Without the store
 
@@ -52,7 +56,7 @@ You don't need to start MDM first: if it isn't running, it starts by itself.
 ## Choose what MDM takes
 
 - **Which file types:** **Options → File types → Automatically start downloading the following file types**. Add or remove types, separated by spaces.
-- **Sites to leave alone:** **Options → File types → Don't start downloading automatically from the following sites**. Add the site's name, for example `downloads.example.com` or `*.example.com`.
+- **Sites to leave alone:** **Options → File types → Don't start downloading automatically from the following sites**. Add the site's name, for example `example.com`: it covers `www.example.com` and the site's other subdomains, and the files its pages link to on another server.
 - **One browser only:** **Options → General → Capture downloads from the following browsers**. Untick the ones MDM should leave alone.
 
 ![Options, File types: the file types MDM takes from the browser, and the sites it leaves alone](images/help/catch-file-types.webp)
@@ -62,7 +66,7 @@ Everything MDM doesn't take stays with the browser.
 
 ## Download a link the browser would open
 
-Links to a PDF or a video file, which the browser would open itself, go to MDM too when their type is listed. To leave one to the browser, hold **Alt** while clicking it (Firefox opens it; Chrome and Edge download it themselves). Any other link: right-click it and choose **Download with Mister Download Manager**, which takes any type.
+Links to a PDF or a video file, which the browser would open itself, go to MDM too when their type is listed. To leave one to the browser, hold the key chosen in **Options → General → Keys...** (**Alt** by default) while clicking it: the browser opens or downloads it as it would without MDM. Any other link: right-click it and choose **Download with Mister Download Manager**, which takes any type.
 
 ## Next steps
 

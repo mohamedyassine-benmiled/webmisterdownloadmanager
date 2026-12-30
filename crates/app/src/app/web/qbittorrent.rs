@@ -291,6 +291,9 @@ mod tests {
             hash: "0123456789abcdef0123456789abcdef01234567".into(),
             files: None,
             folder: PathBuf::from("/downloads/item"),
+            from_magnet: false,
+            create_subfolder: true,
+            ownership: None,
             uploaded: 10,
             seeded_secs: 20,
             peers: 0,
@@ -302,6 +305,11 @@ mod tests {
             seed_time_limit: None,
             in_order: false,
             ends_first: true,
+            public_list: 0,
+            share: None,
+            idle_secs: 0,
+            other_seeds: 0,
+            priorities: Vec::new(),
         });
         let items = [plain, torrent];
         assert_eq!(torrent_ids(&items, "all").unwrap(), vec![2]);

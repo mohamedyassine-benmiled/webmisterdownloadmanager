@@ -34,7 +34,7 @@ pub(super) fn browser_origin_allowed(
             }))
 }
 
-pub(super) async fn paired(parts: &mut Parts, state: &Arc<State>) -> Result<String, Box<Response>> {
+pub(super) async fn paired(parts: &mut Parts, state: &Arc<State>) -> Result<Paired, Box<Response>> {
     let token = parts
         .headers
         .get(header::AUTHORIZATION)
@@ -45,7 +45,14 @@ pub(super) async fn paired(parts: &mut Parts, state: &Arc<State>) -> Result<Stri
     let device = token.and_then(|t| state.inner.devices.lock().unwrap().check(t));
     match device {
         Some(d) => {
-            if d.scope == crate::devices::Scope::Capture
+            // Another MDM's token: only while Send to device's receiving side is on. What it may
+            // then call, its kind decides (`Browser` and `PeerMdm` in http.rs).
+            let peer = d.kind == crate::devices::Kind::Peer;
+            if peer && !state.inner.state.lock().unwrap().config.send_to_device {
+                return Err(Box::new(error(StatusCode::UNAUTHORIZED, "not-paired")));
+            }
+            if !peer
+                && d.scope == crate::devices::Scope::Capture
                 && !matches!(
                     parts.uri.path(),
                     "/api/status" | "/api/add" | "/api/torrent" | "/api/forget"
@@ -53,14 +60,20 @@ pub(super) async fn paired(parts: &mut Parts, state: &Arc<State>) -> Result<Stri
             {
                 return Err(Box::new(error(StatusCode::FORBIDDEN, "insufficient-scope")));
             }
-            Ok(d.id)
+            Ok(Paired {
+                id: d.id,
+                kind: d.kind,
+            })
         }
         None if token.is_some() => Err(Box::new(error(StatusCode::UNAUTHORIZED, "not-paired"))),
         None => {
             crate::web_auth::identity(parts, state, false)
                 .await
                 .map_err(|e| Box::new(crate::web_auth::failure(e)))?;
-            Ok(String::new())
+            Ok(Paired {
+                id: String::new(),
+                kind: crate::devices::Kind::Browser,
+            })
         }
     }
 }
@@ -69,7 +82,7 @@ pub(super) fn capture_scope() -> crate::devices::Scope {
     crate::devices::Scope::Capture
 }
 
-async fn capture_status(s: S, _: Paired) -> Response {
+async fn capture_status(s: S, _: Browser) -> Response {
     ask(
         &s,
         mdm_ipc::Command {

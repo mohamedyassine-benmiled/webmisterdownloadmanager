@@ -2,13 +2,13 @@
     "manifest_version": 3,
     "default_locale": "en",
     "name": "Webmister Download Manager",
-    "homepage_url": "https://github.com/mohamedyassine-benmiled/webmisterdownloadmanager",
-    "version": "0.1.0",
+    "version": "0.0.0",
     "description": "Independent Mister Download Manager fork: capture downloads locally or send them to your self-hosted Webmister server.",
+    "homepage_url": "https://github.com/mohamedyassine-benmiled/webmisterdownloadmanager",
     "browser_specific_settings": {
         "gecko": {
             "id": "integration@misterdownloadmanager.com",
-            "strict_min_version": "140.0",
+            "strict_min_version": "115.0",
             "data_collection_permissions": {
                 "required": [
                     "none"
@@ -55,7 +55,8 @@
                 "video.js"
             ],
             "all_frames": true,
-            "run_at": "document_idle"
+            "match_about_blank": true,
+            "run_at": "document_start"
         },
         {
             "matches": [

@@ -2,7 +2,7 @@
 // in Chromium. Only this factory is global; caches and credentials stay private per worker.
 // background.js supplies explicit callbacks for the shared capture/status lifecycle.
 globalThis.MDMRemote = (() => {
-function create({ ext, withTimeout, showStatus, refreshRules, resetRules, waitForRules }) {
+function create({ ext, withTimeout, showStatus, refreshRules, noteRemoteStatus, resetRules, waitForRules }) {
   // Fork release numbers are not native-host protocol/engine versions. The packager uses
   // the standard human-readable version_name to retain that compatibility baseline.
   const manifest = ext.runtime.getManifest();
@@ -51,7 +51,23 @@ function create({ ext, withTimeout, showStatus, refreshRules, resetRules, waitFo
     }
   }
 
+  // The servers this browser is paired with: [{url, token}].
+  async function list() {
+    const { remotes, remote } = await ext.storage.local.get({ remotes: null, remote: null });
+    if (Array.isArray(remotes)) return remotes.filter((r) => r && r.url && r.token);
+    if (remote && remote.url && remote.token) {
+      await ext.storage.local.set({ remotes: [remote] });
+      return [remote];
+    }
+    return [];
+  }
+
   async function note(destination, why) {
+    // A token the server refused is forgotten, whichever server is chosen by now.
+    if (why === "not-paired") {
+      const paired = await list();
+      await ext.storage.local.set({ remotes: paired.filter((r) => r.url !== destination.url || r.token !== destination.token) });
+    }
     const current = await target();
     if (!current || current.url !== destination.url || current.token !== destination.token) return;
     await ext.storage.local.set({ remoteStatus: { url: destination.url, why, at: Date.now() } });
@@ -96,11 +112,14 @@ function create({ ext, withTimeout, showStatus, refreshRules, resetRules, waitFo
     const r = await call(destination.url, "api/add", { url: message.url, start: true }, destination.token);
     if (r.status === 200 && r.body && !r.body.error && ((Number.isSafeInteger(r.body.id) && r.body.id > 0) || r.body.pending === true)) {
       await note(destination, null);
+      await noteRemoteStatus(null);
       return { ok: true };
     }
     // No ambiguous automatic retry without a durable server idempotency contract.
     await note(destination, problem(r));
-    return { ok: false, why: "refused" };
+    const why = r.status === 0 ? "unreachable" : "refused";
+    if (why === "unreachable") await noteRemoteStatus(why);
+    return { ok: false, why };
   }
 
   // mdm_ipc::capture::DEFAULT_AUTO_TYPES; the extension regression keeps these equal.
@@ -115,7 +134,8 @@ function create({ ext, withTimeout, showStatus, refreshRules, resetRules, waitFo
     const configured = reply?.status === 200 && typeof reply.body?.rules?.types === "string" ? reply.body.rules : null;
     return { source: destination.url, types: configured ? configured.types : DEFAULT_TYPES, capture: configured?.capture !== false,
       excludedSites: configured?.excludedSites || "", excludedAddresses: Array.isArray(configured?.excludedAddresses) ? configured.excludedAddresses : [],
-      opened: configured?.opened === true, minKb: Number(configured?.minKb) || 0, at: Date.now() };
+      opened: configured?.opened === true, minKb: Number(configured?.minKb) || 0,
+      torrents: configured?.torrents !== false, magnets: configured?.magnets !== false, guessed: true, bypassKey: "Alt", at: Date.now() };
   }
 
   async function pair(value, code) {
@@ -124,8 +144,10 @@ function create({ ext, withTimeout, showStatus, refreshRules, resetRules, waitFo
     const name = ext.i18n.getMessage("remote_device_name") || "Browser";
     const r = await call(base, "api/pair", { code: String(code), name, scope: "capture" }, null);
     if (r.status === 200 && /^[a-f0-9]{64}$/i.test(r.body?.token || "")) {
-      await ext.storage.local.set({ remote: { url: base, token: r.body.token }, remoteStatus: { url: base, why: null, at: Date.now() } });
-      await refreshRules();
+      const item = { url: base, token: r.body.token };
+      const remotes = [...(await list()).filter((other) => other.url !== base), item];
+      await ext.storage.local.set({ remotes, remote: item, remoteStatus: { url: base, why: null, at: Date.now() } });
+      await refreshRules(true);
       await showStatus();
       return { ok: true };
     }
@@ -133,19 +155,43 @@ function create({ ext, withTimeout, showStatus, refreshRules, resetRules, waitFo
     return { ok: false, why, left: r.body && r.body.left };
   }
 
-  async function off() {
-    const destination = await target();
-    if (destination?.token) await call(destination.url, "api/forget", {}, destination.token);
+  // This computer again (`remote` null), or another paired server: the last one's state goes.
+  async function choose(remote) {
+    await noteRemoteStatus(null);
     resetRules();
-    await ext.storage.local.set({ remote: null, remoteStatus: null, rules: null });
     info = null;
+    await ext.storage.local.set({ remote, remoteStatus: null, rules: null });
     await waitForRules();
-    await refreshRules();
+    if (remote) await check(remote);
+    await refreshRules(true);
     await showStatus();
     return { ok: true };
   }
 
-  return Object.freeze({ target, address, check, send, readRules, pair, off, engineVersion });
+  // Back to this computer, still paired: × on a server forgets it.
+  const off = () => choose(null);
+
+  async function select(url) {
+    const found = (await list()).find((r) => r.url === url);
+    return found ? choose(found) : { ok: false, why: "not-found" };
+  }
+
+  // Unpair there (when it answers) and forget it here.
+  async function forget(url) {
+    const paired = await list();
+    const found = paired.find((r) => r.url === url);
+    if (found) await call(found.url, "api/forget", {}, found.token);
+    await ext.storage.local.set({ remotes: paired.filter((r) => r.url !== url) });
+    if ((await target())?.url === url) return choose(null);
+    await showStatus();
+    return { ok: true };
+  }
+
+  // The popup's Downloads tab. A capture-only token is refused both (403).
+  const downloads = (destination) => call(destination.url, "api/list", undefined, destination.token);
+  const act = (destination, action, ids) => call(destination.url, "api/act", { action, ids }, destination.token);
+
+  return Object.freeze({ target, address, check, send, readRules, pair, off, list, select, forget, downloads, act, engineVersion, DEFAULT_TYPES });
 }
 return Object.freeze({ create });
 })();

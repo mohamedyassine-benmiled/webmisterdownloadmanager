@@ -233,7 +233,9 @@ fn what_is_left_to_the_browser_is_logged() {
         "{log}"
     );
     assert!(
-        lines[2].contains("kb.zip from dl.update.microsoft.com: its site is in"),
+        lines[2].contains(
+            "kb.zip from dl.update.microsoft.com: its site, or the page it came from, is in"
+        ),
         "{log}"
     );
     assert!(
@@ -248,6 +250,41 @@ fn what_is_left_to_the_browser_is_logged() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// The copy installed from Microsoft Edge Add-ons, which gives it its own ID, is served like the
+/// Chrome Web Store's: the host answers it.
+#[test]
+fn the_edge_addons_copy_is_served() {
+    let dir = data_dir("edge-addons", serde_json::json!({}));
+    let (replies, ok) = run(
+        &dir,
+        "chrome-extension://hboeebimpjfagammfmiepdadlgmoddag/",
+        &[serde_json::json!({ "rules": true, "userAgent": UA })],
+    );
+    assert!(ok, "refused: {replies:?}");
+    assert_eq!(
+        replies.first().map(|r| &r["ok"]),
+        Some(&serde_json::json!(true)),
+        "{replies:?}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// #3620: the app starts the host as a browser does, to see that it can, and asks it
+/// `HOST_CHECK`: one answer, no browser noted as connected, the app not called.
+#[test]
+fn the_apps_check_is_answered_and_leaves_nothing() {
+    let dir = data_dir("check", serde_json::json!({}));
+    let app = fake_app(&dir, "ok");
+    let check = serde_json::from_str(mdm_ipc::extension::HOST_CHECK).unwrap();
+    let (replies, ok) = run(&dir, CALLER, &[check]);
+    assert!(ok);
+    assert_eq!(replies.len(), 1, "{replies:?}");
+    assert_eq!(replies[0]["why"], "refused", "{replies:?}");
+    assert!(!dir.join("extension-seen").exists(), "a browser was noted");
+    assert!(app.try_recv().is_err(), "the app was called");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn strangers_are_refused() {
     let dir = data_dir("strangers", serde_json::json!({}));
@@ -258,6 +295,125 @@ fn strangers_are_refused() {
     );
     assert!(!ok && replies.is_empty());
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Windows' reg.exe, by its full path (a stand-in beside the host's copy must not answer for it).
+#[cfg(windows)]
+fn real_reg() -> PathBuf {
+    PathBuf::from(std::env::var_os("SystemRoot").expect("SystemRoot")).join(r"System32\reg.exe")
+}
+
+/// What `reg query` says of `key`'s value `value` (None: the default one), when it is there.
+#[cfg(windows)]
+fn reg_query(key: &str, value: Option<&str>) -> Option<String> {
+    let mut cmd = Command::new(real_reg());
+    cmd.args(["query", key]);
+    match value {
+        Some(v) => cmd.args(["/v", v]),
+        None => cmd.arg("/ve"),
+    };
+    let out = cmd.output().ok()?;
+    out.status
+        .success()
+        .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// #3404, #3412: the browsers find MDM although Windows' reg.exe can't run. "Prevent access to
+/// registry editing tools" (an organization's or a school's policy, some tuned copies of Windows)
+/// turns reg.exe off for the user, and security software can stop it; setup, Set it up and the
+/// start's repair all registered through it, so nothing was ever registered there ("Browser
+/// integration isn't set up", "Registry editing has been disabled by your administrator").
+/// Here a copy of the host runs beside a `reg.exe` that refuses every command (Windows'
+/// where.exe, which Windows' own search for `reg` finds first, in the program's folder), with a
+/// test registry (MDM_TEST_REGISTRY) standing in for the browsers' keys.
+#[cfg(windows)]
+#[test]
+fn registering_needs_no_reg_exe() {
+    let unique = format!(
+        "no-reg-exe-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_nanos())
+    );
+    // Not under the temporary folder: the host registers no copy there (#818).
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(&unique);
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let host = dir.join("misterdownloadmanager-nmhost.exe");
+    std::fs::copy(HOST, &host).unwrap();
+    let refusing = real_reg().with_file_name("where.exe");
+    std::fs::copy(&refusing, dir.join("reg.exe")).unwrap();
+    let data = data_dir("no-reg-exe", serde_json::json!({}));
+    let test_key = format!(r"Software\MisterDownloadManager-tests\{unique}");
+    let run_host = |arg: &str| {
+        let out = Command::new(&host)
+            .arg(arg)
+            .env("MDM_TEST_REGISTRY", &test_key)
+            .env("MDM_DATA_DIR", &data)
+            .output()
+            .unwrap();
+        (
+            out.status.success(),
+            format!(
+                "{}{}",
+                String::from_utf8_lossy(&out.stdout),
+                String::from_utf8_lossy(&out.stderr)
+            ),
+        )
+    };
+    let entry = |key: &str| format!(r"HKCU\{test_key}\user\{key}\com.misterdownloadmanager.host");
+    let chrome = entry(r"Software\Google\Chrome\NativeMessagingHosts");
+    let firefox = entry(r"Software\Mozilla\NativeMessagingHosts");
+    let offer = format!(
+        r"HKCU\{test_key}\user\Software\Google\Chrome\Extensions\ejoleppdfgjdndddcjoehopknmlglojp"
+    );
+
+    let (ok, said) = run_host("--register");
+    let found = (
+        reg_query(&chrome, None),
+        reg_query(&firefox, None),
+        reg_query(&offer, Some("update_url")),
+    );
+    let (unregistered, said_after) = run_host("--unregister");
+    let left = (
+        reg_query(&chrome, None),
+        reg_query(&offer, Some("update_url")),
+    );
+    let _ = Command::new(real_reg())
+        .args(["delete", &format!(r"HKCU\{test_key}"), "/f"])
+        .output();
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&data);
+
+    assert!(ok, "--register failed without reg.exe: {said}");
+    let manifest = dir.join("com.misterdownloadmanager.host.json");
+    assert!(
+        found
+            .0
+            .as_deref()
+            .is_some_and(|v| v.contains(&*manifest.to_string_lossy())),
+        "Chrome's entry: {found:?}"
+    );
+    assert!(
+        found
+            .1
+            .as_deref()
+            .is_some_and(|v| v.contains("com.misterdownloadmanager.host.firefox.json")),
+        "Firefox's entry: {found:?}"
+    );
+    assert!(
+        found
+            .2
+            .as_deref()
+            .is_some_and(|v| v.contains("clients2.google.com/service/update2/crx")),
+        "Chrome's offer of the store's extension: {found:?}"
+    );
+    assert!(
+        unregistered,
+        "--unregister failed without reg.exe: {said_after}"
+    );
+    assert_eq!(left, (None, None), "left after --unregister");
 }
 
 /// #41: a user with only Zen and Helium (no ~/.mozilla, no Chrome) gets the manifests where
@@ -302,10 +458,12 @@ fn zen_and_helium_alone_are_registered() {
         serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap()
     };
     assert!(manifest(&mozilla_hosts)["allowed_extensions"].is_array());
-    // Both copies of the extension connect: the Chrome Web Store's and the app folder's.
+    // Every copy of the extension connects: the Chrome Web Store's, Edge Add-ons' and the app
+    // folder's.
     let origins = manifest(&helium_hosts)["allowed_origins"].clone();
     for id in [
         "ejoleppdfgjdndddcjoehopknmlglojp",
+        "hboeebimpjfagammfmiepdadlgmoddag",
         "oogbclbbninliongijffeeggalppliok",
     ] {
         let origin = serde_json::json!(format!("chrome-extension://{id}/"));
@@ -391,4 +549,146 @@ fn a_host_inside_an_appimage_mount_is_not_registered() {
             .exists()
     );
     let _ = std::fs::remove_dir_all(&home);
+}
+
+/// Chrome's folder in `home`, and where it reads native messaging hosts for this user.
+#[cfg(not(windows))]
+fn chrome_dirs(home: &std::path::Path) -> (PathBuf, PathBuf) {
+    let chrome = if cfg!(target_os = "macos") {
+        home.join("Library/Application Support/Google/Chrome")
+    } else {
+        home.join(".config/google-chrome")
+    };
+    let hosts = chrome.join("NativeMessagingHosts");
+    (chrome, hosts)
+}
+
+/// #818: a copy run from a temporary folder (an archive run without extracting it first, whose
+/// tool deletes the folder afterwards) refuses to register itself: the browsers would be left
+/// with a helper that is gone, and look for no other.
+#[cfg(not(windows))]
+#[test]
+fn a_host_in_a_temporary_folder_is_not_registered() {
+    use std::os::unix::fs::PermissionsExt;
+    let home = data_dir("temporary", serde_json::json!({}));
+    let (chrome, hosts) = chrome_dirs(&home);
+    std::fs::create_dir_all(&chrome).unwrap();
+    let extracted = home.join("Rar$EXa34720.17029.rartemp/MisterDownloadManager");
+    std::fs::create_dir_all(&extracted).unwrap();
+    let copy = extracted.join("misterdownloadmanager-nmhost");
+    std::fs::copy(HOST, &copy).unwrap();
+    std::fs::set_permissions(&copy, std::fs::Permissions::from_mode(0o755)).unwrap();
+    for arg in ["--register", "--repair"] {
+        // A program just written can't be run while another test's child, forked before the
+        // copy was closed, still holds it open (ETXTBSY): tried again until that child execs.
+        let mut tries = 0;
+        let out = loop {
+            let run = Command::new(&copy)
+                .arg(arg)
+                .env("HOME", &home)
+                .env_remove("XDG_CONFIG_HOME")
+                .env_remove("APPDIR")
+                .env("MDM_DATA_DIR", &home)
+                .output();
+            match run {
+                Err(e) if e.kind() == std::io::ErrorKind::ExecutableFileBusy && tries < 50 => {
+                    tries += 1;
+                    std::thread::sleep(Duration::from_millis(20));
+                }
+                run => break run.unwrap(),
+            }
+        };
+        assert!(!out.status.success(), "{arg}: {out:?}");
+        assert!(
+            String::from_utf8_lossy(&out.stderr).contains("temporary folder"),
+            "{arg}: {out:?}"
+        );
+        assert!(!hosts.exists(), "{arg}");
+    }
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+/// #818: at the app's start (`--repair`) a manifest that works naming another copy of MDM stays
+/// (two copies are both legitimate); one naming a helper that is gone is taken over, and Set it
+/// up (`--register`) takes the browsers from any copy.
+#[cfg(not(windows))]
+#[test]
+fn a_start_takes_only_a_registration_that_leads_nowhere() {
+    use std::os::unix::fs::PermissionsExt;
+    let home = data_dir("repair", serde_json::json!({}));
+    let (_, hosts) = chrome_dirs(&home);
+    std::fs::create_dir_all(&hosts).unwrap();
+    let file = hosts.join("com.misterdownloadmanager.host.json");
+    let other = home.join("other-copy/misterdownloadmanager-nmhost");
+    std::fs::create_dir_all(other.parent().unwrap()).unwrap();
+    std::fs::write(&other, b"#!/bin/sh\n").unwrap();
+    std::fs::set_permissions(&other, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let theirs = serde_json::json!({
+        "name": "com.misterdownloadmanager.host",
+        "path": other,
+        "type": "stdio",
+        "allowed_origins": [],
+    });
+    std::fs::write(&file, theirs.to_string()).unwrap();
+    let host = |arg: &str| {
+        let out = Command::new(HOST)
+            .arg(arg)
+            .env("HOME", &home)
+            .env_remove("XDG_CONFIG_HOME")
+            .env_remove("APPDIR")
+            .env("MDM_DATA_DIR", &home)
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{arg}: {out:?}");
+    };
+    let named = || {
+        let manifest: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+        PathBuf::from(manifest["path"].as_str().unwrap())
+    };
+    host("--repair");
+    assert_eq!(named(), other, "another copy's that works stays");
+    std::fs::remove_file(&other).unwrap();
+    host("--repair");
+    assert_eq!(
+        std::fs::canonicalize(named()).unwrap(),
+        std::fs::canonicalize(HOST).unwrap(),
+        "one naming a helper that is gone is taken over"
+    );
+    std::fs::write(&other, b"#!/bin/sh\n").unwrap();
+    std::fs::set_permissions(&other, std::fs::Permissions::from_mode(0o755)).unwrap();
+    std::fs::write(&file, theirs.to_string()).unwrap();
+    host("--register");
+    assert_eq!(
+        std::fs::canonicalize(named()).unwrap(),
+        std::fs::canonicalize(HOST).unwrap(),
+        "Set it up takes it from any copy"
+    );
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+/// #2025: explicit magnet links from the browser reach the app even when Torrent settings leave
+/// torrents alone; non-explicit magnet messages are refused.
+#[test]
+fn explicit_magnet_reaches_app_and_implicit_is_refused() {
+    let dir = data_dir("magnet", serde_json::json!({ "torrent_handler": false }));
+    let app = fake_app(&dir, "ok");
+    let magnet = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Show";
+    let (replies, ok) = run(
+        &dir,
+        CALLER,
+        &[
+            serde_json::json!({ "url": magnet, "userAgent": UA }),
+            serde_json::json!({ "url": magnet, "explicit": true, "userAgent": UA }),
+        ],
+    );
+    assert!(ok);
+    assert_ne!(replies[0]["ok"], true, "{:?}", replies[0]);
+    assert_eq!(replies[0]["why"], "refused");
+    assert_eq!(replies[1]["ok"], true, "{:?}", replies[1]);
+    let sent = app.recv_timeout(Duration::from_secs(5)).unwrap();
+    assert_eq!(sent["url"], magnet);
+    assert_ne!(sent["browser_handoff"], true);
+    assert!(app.try_recv().is_err());
+    let _ = std::fs::remove_dir_all(&dir);
 }

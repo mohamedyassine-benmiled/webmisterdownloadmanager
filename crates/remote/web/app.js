@@ -28,7 +28,14 @@ function size(n) {
     if (n >= scale || scale === 1024) return (TX['unit:' + key] || key).replace('{n}', num(n / scale, n >= 1073741824 ? 2 : 1));
   }
 }
-function speed(n) { const key = n >= 1048576 ? '{n} MB/sec' : '{n} KB/sec'; return (TX['unit:' + key] || key).replace('{n}', num(n / (n >= 1048576 ? 1048576 : 1024), 1)); }
+function speed(n) {
+  // Options → Regional → speeds in bits per second (upstream #2674): decimal, as lines are sold.
+  if (TX.speed_bits === '1') {
+    const b = n * 8;
+    const [scale, key, digits] = b < 999950 ? [1e3, '{n} Kbit/s', 1] : b < 999950000 ? [1e6, '{n} Mbit/s', 1] : [1e9, '{n} Gbit/s', 2];
+    return (TX['unit:' + key] || key).replace('{n}', num(b / scale, digits));
+  }
+  const key = n >= 1048576 ? '{n} MB/sec' : '{n} KB/sec'; return (TX['unit:' + key] || key).replace('{n}', num(n / (n >= 1048576 ? 1048576 : 1024), 1)); }
 function eta(x) { if (!x.size || !x.speed || x.status !== 'Downloading') return '—'; const s = Math.max(0, Math.ceil((x.size - x.downloaded) / x.speed)); return `${Math.floor(s / 3600) ? Math.floor(s / 3600) + ':' : ''}${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
 function element(tag, text, className) { const node = document.createElement(tag); if (text != null) node.textContent = text; if (className) node.className = className; return node; }
 function desktopIcon(name) { const image = element('img', null, 'desktop-icon'); image.src = `desktop-icons/${name}.png`; image.alt = ''; image.width = image.height = 24; return image; }
@@ -134,7 +141,7 @@ function showLogin(isSetup = false) {
   $('login-submit').textContent = setup ? T('Create account') : T('Sign in');
   $('login-password').autocomplete = setup ? 'new-password' : 'current-password';
   $('login-password').minLength = setup ? 12 : 1;
-  if (setup) { const m = /^#pair=(\d{8})$/.exec(location.hash); if (m) { $('setup-code').value = m[1]; history.replaceState(null, '', location.pathname); } }
+  if (setup) { const m = /^#pair=(\d{8})(?:&fp=[0-9a-f]{64})?$/.exec(location.hash); if (m) { $('setup-code').value = m[1]; history.replaceState(null, '', location.pathname); } }
 }
 function signedOut() { csrf = null; owner = false; data = null; config = null; selected.clear(); rows.clear(); pendingAdditions.clear(); renderAdditionResults(); $('download-list').replaceChildren(); for (const input of document.querySelectorAll('input[type="password"]')) input.value = ''; dirty.clear(); managementCache.clear(); for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close('cancel'); $('add-form').reset(); chosenFile = null; addDrafts.web = addDrafts.torrent = ''; detailSnapshot = null; $('file-name').hidden = true; closeDetails(); showLogin(); }
 async function restoreSession() {

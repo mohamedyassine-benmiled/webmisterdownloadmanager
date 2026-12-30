@@ -2,6 +2,9 @@
 use super::*;
 use std::path::Path;
 
+/// Finished files the web is moving: the row, its new place and the outcome to come.
+pub(super) type Moves = Vec<(u64, PathBuf, std::sync::mpsc::Receiver<Result<(), String>>)>;
+
 pub(super) fn relative_folder(root: &Path, folder: &Path) -> Option<String> {
     let root = root.canonicalize().ok()?;
     let folder = folder.canonicalize().ok()?;
@@ -144,7 +147,7 @@ impl App {
             .iter()
             .find(|i| i.id == id)
             .ok_or("unknown-download")?;
-        if self.moving.iter().any(|(moving, _, _)| *moving == id) {
+        if self.web_busy(id) {
             return Err("file-busy");
         }
         match op {
@@ -240,7 +243,7 @@ impl App {
                         let _reserve = reserve;
                         let _ = tx.send(move_exclusive(&source, &to, &url));
                     });
-                    self.moving.push((id, target, rx));
+                    self.web.moves.push((id, target, rx));
                     Ok(json!({ "ok": true, "pending": true }))
                 } else {
                     take_place(self.item(id).unwrap(), target);
@@ -317,7 +320,7 @@ impl App {
                     std::thread::spawn(move || {
                         let value = match mdm_engine::verify::digest(&file, hash.algo) {
                             Ok(actual) => {
-                                json!({ "state": if actual == hash.value { "match" } else { "mismatch" }, "actual": mdm_engine::verify::Hash { algo: hash.algo, value: actual }.display() })
+                                json!({ "state": if actual == hash.value { "match" } else { "mismatch" }, "actual": mdm_engine::verify::Hash { algo: hash.algo, value: actual, origin: hash.origin }.display() })
                             }
                             Err(_) => json!({ "state": "error", "code": "file-unavailable" }),
                         };
@@ -406,7 +409,7 @@ impl App {
                     spec.upload_limit = (limit > 0).then_some(limit * 1024);
                     spec.in_order = order;
                     spec.ends_first = ends;
-                    if let Some(model::Job::Torrent(run)) = item.live.as_ref().map(|l| &l.dl) {
+                    if let Some(model::Job::Torrent(run)) = item.live.as_ref().map(|l| &*l.dl) {
                         run.set_upload_limit(spec.upload_limit);
                         run.set_order(spec.order());
                     }

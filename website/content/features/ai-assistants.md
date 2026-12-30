@@ -27,8 +27,10 @@ Code, Cursor, VS Code and others.
 The assistant can list your downloads with their status, size, progress and speed, and filter
 them by status or by name. It can add an http, https, ftp or ftps address and start it or only
 queue it, in the folder and under the name you say. A magnet link opens **Add torrent** in MDM,
-for you to choose the files. It can pause, resume and remove downloads, deleting the files only
-when asked, and start the main download queue.
+for you to choose the files. A video's page, such as a YouTube or Vimeo video, opens MDM's
+**Download video** window instead, in the folder you said, for you to pick the quality and start
+it. It can pause, resume and remove downloads, deleting the files only when asked, and start the
+main download queue.
 
 It can't change MDM's options, see your browser, or turn on MDM's automation API by itself. MDM
 has to be running: the server can't start it for you.
@@ -52,3 +54,9 @@ a token-protected local channel. But what the assistant reads, it passes on to i
 service. When it lists your downloads, their file names, addresses and folders go to that
 service, under that service's privacy terms. Turn the API off with `misterdownloadmanager-cli
 api off`, or remove the server from the assistant, when you don't want that.
+
+<!--@coming 0.6.0-->
+
+## Queues and categories
+
+The assistant can pick a queue and a category when it adds a download.

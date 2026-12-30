@@ -5,7 +5,7 @@
 //!
 //! Each service from its public API documentation (read 2026-11-06):
 //! - Real-Debrid: `torrents/addMagnet`, `torrents/info/{id}`, `torrents/selectFiles/{id}`
-//!   (`files=all`), `torrents/delete/{id}`; the finished torrent's `links` are its own hoster
+//!   (`files=all`, or the ids of the files ticked in Add torrent), `torrents/delete/{id}`; the finished torrent's `links` are its own hoster
 //!   links, unrestricted as any (`unrestrict/link`).
 //! - AllDebrid: `v4/magnet/upload` (`magnets[]`), `v4.1/magnet/status` (`statusCode` 0–3 working,
 //!   4 ready, 5 and up failed), `v4/magnet/files` (`id[]`, a tree of `n`/`s`/`l`/`e`),
@@ -15,6 +15,7 @@
 //!   the user's own cloud.
 //! - TorBox: `torrents/createtorrent` (`magnet`), `torrents/mylist?id=`, `torrents/requestdl` for
 //!   each file (a direct link), `torrents/controltorrent` (`delete`).
+//! - Mega-Debrid: not yet (`ServiceKind::takes_magnets`).
 
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -36,10 +37,15 @@ pub enum Status {
         progress: Option<f32>,
         what: String,
     },
-    /// Done on its servers: the torrent's name and files.
+    /// Done on its servers: the torrent's name and files; `partial` when the service's list of
+    /// them was cut short (Premiumize: more folders than MDM lists), the files found still are;
+    /// `some_left` when the service itself left files out as it was told (Real-Debrid's
+    /// `selectFiles`), so `files` isn't all the torrent has.
     Ready {
         name: String,
         files: Vec<RemoteFile>,
+        partial: bool,
+        some_left: bool,
     },
     Failed(ServiceFault),
 }
@@ -67,13 +73,15 @@ impl Session {
                 t.await
             }
             ServiceKind::AllDebrid => {
-                alldebrid::add_magnet(&self.http, &self.token(false).await?, magnet).await
+                alldebrid::add_magnet(&self.http, &self.token(None).await?, magnet).await
             }
+            // Never asked: `torrent_account` skips it.
+            ServiceKind::MegaDebrid => Err(Fault::Unsupported),
             ServiceKind::Premiumize => {
-                premiumize::create(&self.http, &self.token(false).await?, magnet).await
+                premiumize::create(&self.http, &self.token(None).await?, magnet).await
             }
             ServiceKind::TorBox => {
-                let key = self.token(false).await?;
+                let key = self.token(None).await?;
                 let id = torbox::create(&self.http, &key, torbox::Kind::Torrent, "magnet", magnet)
                     .await?;
                 Ok(id.to_string())
@@ -81,29 +89,40 @@ impl Session {
         }
     }
 
-    async fn torrent_status(&self, id: &str) -> Result<Status, Fault> {
+    /// `chosen`: the files ticked in Add torrent, else `skip` those left out (Real-Debrid
+    /// fetches only what is wanted).
+    async fn torrent_status(
+        &self,
+        id: &str,
+        chosen: Option<&[String]>,
+        skip: Option<&Skip>,
+    ) -> Result<Status, Fault> {
         match self.account.service {
             ServiceKind::RealDebrid => {
-                self.with_token(
-                    |t| async move { realdebrid::torrent_status(&self.http, &t, id).await },
-                )
+                self.with_token(|t| async move {
+                    realdebrid::torrent_status(&self.http, &t, id, chosen, skip).await
+                })
                 .await
             }
             ServiceKind::AllDebrid => {
-                alldebrid::magnet_status(&self.http, &self.token(false).await?, id).await
+                alldebrid::magnet_status(&self.http, &self.token(None).await?, id).await
             }
+            // Never asked: `torrent_account` skips it.
+            ServiceKind::MegaDebrid => Err(Fault::Unsupported),
             ServiceKind::Premiumize => {
-                premiumize::transfer_status(&self.http, &self.token(false).await?, id).await
+                premiumize::transfer_status(&self.http, &self.token(None).await?, id).await
             }
             ServiceKind::TorBox => {
                 let (kind, n) = (torbox::Kind::Torrent, torbox::torrent_id(id)?);
-                let key = self.token(false).await?;
+                let key = self.token(None).await?;
                 let i = torbox::item(&self.http, &key, kind, n).await?;
                 match torbox::state(&i) {
                     Some(s) => Ok(s),
                     None => Ok(Status::Ready {
                         files: torbox::files(&self.http, &key, kind, n, &i).await?,
                         name: i.name,
+                        partial: false,
+                        some_left: false,
                     }),
                 }
             }
@@ -119,16 +138,18 @@ impl Session {
                 .await
             }
             ServiceKind::AllDebrid => {
-                alldebrid::magnet_delete(&self.http, &self.token(false).await?, id).await
+                alldebrid::magnet_delete(&self.http, &self.token(None).await?, id).await
             }
+            // Never asked: `torrent_account` skips it.
+            ServiceKind::MegaDebrid => Err(Fault::Unsupported),
             ServiceKind::Premiumize => {
-                premiumize::transfer_delete(&self.http, &self.token(false).await?, id).await
+                premiumize::transfer_delete(&self.http, &self.token(None).await?, id).await
             }
             ServiceKind::TorBox => {
                 let n = torbox::torrent_id(id)?;
                 torbox::delete(
                     &self.http,
-                    &self.token(false).await?,
+                    &self.token(None).await?,
                     torbox::Kind::Torrent,
                     n,
                 )
@@ -139,12 +160,13 @@ impl Session {
 }
 
 impl Debrid {
-    /// The account torrents go to: the first one (every service takes magnets).
+    /// The account torrents go to: the first one whose service takes magnets.
     pub fn torrent_account(&self) -> Option<(u64, ServiceKind)> {
         self.sessions
             .read()
             .unwrap()
-            .first()
+            .iter()
+            .find(|s| s.account.service.takes_magnets())
             .map(|s| (s.account.id, s.account.service))
     }
 
@@ -183,6 +205,35 @@ pub fn safe_path(path: &str) -> Option<PathBuf> {
     (!out.as_os_str().is_empty()).then_some(out)
 }
 
+/// Which of a torrent's files are left out, told by a file's path in the torrent (`/`-separated,
+/// relative to its name): the excluded file names, for a magnet link sent to the service before
+/// anyone saw its files.
+#[derive(Clone)]
+pub struct Skip(Arc<dyn Fn(&str) -> bool + Send + Sync>);
+
+impl Skip {
+    pub fn new(skips: impl Fn(&str) -> bool + Send + Sync + 'static) -> Skip {
+        Skip(Arc::new(skips))
+    }
+
+    /// Whether the service's `path` in the torrent called `name` is left out.
+    pub(crate) fn skips(&self, path: &str, name: &str) -> bool {
+        let p = parts(path);
+        // Under a folder of the torrent's name or not, as the service has it (`same_file`).
+        let inside = match p.split_first() {
+            Some((first, rest)) if !rest.is_empty() && *first == name.trim() => rest,
+            _ => &p[..],
+        };
+        (self.0)(&inside.join("/"))
+    }
+}
+
+impl std::fmt::Debug for Skip {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Skip")
+    }
+}
+
 /// What the app gives a torrent through the service.
 #[derive(Clone, Debug)]
 pub struct Order {
@@ -194,6 +245,16 @@ pub struct Order {
     pub transfer: Option<String>,
     /// Its folder: the files go under it, in their paths.
     pub folder: PathBuf,
+    /// Custom file or folder name chosen in Add torrent (#517), when renamed from the torrent's own.
+    pub renamed: Option<String>,
+    /// The files ticked in Add torrent, by their path in the torrent (`/`-separated, relative to
+    /// its name, as `.torrent` files list them; never a padding file). None: all of them. Matched
+    /// to the service's list by path (`chosen`), never by index: each service numbers files its
+    /// own way.
+    pub files: Option<Vec<String>>,
+    /// The files left out when none were ticked in Add torrent (`files` None: a magnet link sent
+    /// straight to the service). None: none.
+    pub skip: Option<Skip>,
     /// The downloads' options (connections, proxy, DNS, adapter, speed limit); the unlocker is
     /// set here.
     pub net: mdm_engine::Options,
@@ -301,9 +362,46 @@ impl RemoteTorrent {
         // The service at work: asked every `poll`, the event log told when its word or the
         // percentage (by tens) changes.
         let mut said = String::new();
-        let (name, files) = loop {
-            match s.torrent_status(&id).await? {
-                Status::Ready { name, files } => break (name, files),
+        // A "ready" with no files yet is not a finished torrent: asking again a few times gives
+        // the service time to list them, and a list that never comes fails without deleting the
+        // torrent (which was the only handle to try it again).
+        let mut empty = 0;
+        let (name, files, some_left) = loop {
+            match s
+                .torrent_status(&id, order.files.as_deref(), order.skip.as_ref())
+                .await?
+            {
+                Status::Ready { files, .. } if files.is_empty() && empty >= 5 => {
+                    return Err(Fault::Service(ServiceFault::Other(
+                        "the service listed no files for the torrent".into(),
+                    )));
+                }
+                Status::Ready { files, .. } if files.is_empty() => {
+                    empty += 1;
+                    let line = format!(
+                        "{service} says the torrent is ready but lists no files yet ({} of 5)",
+                        empty
+                    );
+                    if line != said {
+                        self.note(line.clone());
+                        said = line;
+                    }
+                }
+                Status::Ready {
+                    name,
+                    files,
+                    partial,
+                    some_left,
+                } => {
+                    if partial {
+                        let max = premiumize::MAX_FOLDERS;
+                        self.note(format!(
+                            "{service} has more than {max} folders in the torrent: downloading the {} file(s) in the first {max}; the rest stay in your {service} cloud",
+                            files.len()
+                        ));
+                    }
+                    break (name, files, some_left);
+                }
                 Status::Failed(f) => return Err(Fault::Service(f)),
                 Status::Working { progress, what } => {
                     self.shared.lock().unwrap().working = Some(progress);
@@ -326,10 +424,49 @@ impl RemoteTorrent {
             }
         };
         self.shared.lock().unwrap().working = None;
-        self.note(format!(
-            "{service} has the torrent: {} file(s), downloading them",
-            files.len()
-        ));
+        // Several files in the torrent: also when only one of them was ticked, or left by the
+        // excluded names (it keeps its place in the torrent's folder, as when downloaded from
+        // peers).
+        let multi = files.len() > 1 || order.files.is_some() || some_left;
+        let files = match &order.files {
+            // Real-Debrid was asked for those only (`selectFiles`): its list is theirs.
+            Some(_) if s.account.service == ServiceKind::RealDebrid => {
+                self.note(format!(
+                    "{service} has the {} file(s) chosen in Add torrent, downloading them",
+                    files.len()
+                ));
+                files
+            }
+            Some(wanted) => {
+                let all = files.len();
+                let files = chosen(files, &name, wanted)
+                    .map_err(|p| Fault::Service(ServiceFault::ChosenFileMissing(p)))?;
+                self.note(format!(
+                    "{service} has the torrent: {all} file(s), downloading the {} chosen in Add torrent",
+                    files.len()
+                ));
+                files
+            }
+            None => {
+                let all = files.len();
+                let files: Vec<RemoteFile> = files
+                    .into_iter()
+                    .filter(|f| !order.skip.as_ref().is_some_and(|s| s.skips(&f.path, &name)))
+                    .collect();
+                if files.is_empty() {
+                    return Err(Fault::Service(ServiceFault::EveryFileExcluded));
+                }
+                self.note(if files.len() == all {
+                    format!("{service} has the torrent: {all} file(s), downloading them")
+                } else {
+                    format!(
+                        "{service} has the torrent: {all} file(s), downloading {} (the others are excluded file names)",
+                        files.len()
+                    )
+                });
+                files
+            }
+        };
         let total: u64 = files.iter().map(|f| f.size).sum();
         self.shared.lock().unwrap().total = (total > 0).then_some(total);
         // Real-Debrid's and AllDebrid's links are their hoster links: unlocked through the
@@ -341,28 +478,30 @@ impl RemoteTorrent {
         };
         // As torrent programs do: one file goes into the folder itself, several into a folder
         // named after the torrent (a path that already starts with that name isn't doubled).
-        let folder = if files.len() == 1 {
+        let folder = if !multi {
             order.folder.clone()
         } else {
-            order
-                .folder
-                .join(safe_path(&name).unwrap_or_else(|| PathBuf::from("torrent")))
+            let folder_name = order
+                .renamed
+                .as_deref()
+                .and_then(safe_path)
+                .or_else(|| safe_path(&name))
+                .unwrap_or_else(|| PathBuf::from("torrent"));
+            order.folder.join(folder_name)
         };
         let within = |path: &str| {
             let t = path.trim_start_matches(['/', '\\']);
             // The one file by its name, whatever folder the service keeps it in (TorBox's
             // `<torrent>/<file>`).
-            if files.len() == 1 {
+            if !multi {
                 return t.rsplit(['/', '\\']).next().unwrap_or(t).to_owned();
             }
             match t.split_once(['/', '\\']) {
-                Some((first, rest)) if files.len() > 1 && first.trim() == name.trim() => {
-                    rest.to_owned()
-                }
+                Some((first, rest)) if first.trim() == name.trim() => rest.to_owned(),
                 _ => t.to_owned(),
             }
         };
-        if files.len() > 1
+        if multi
             && order.transfer.is_none()
             && std::fs::read_dir(&folder).is_ok_and(|mut rd| rd.next().is_some())
         {
@@ -376,7 +515,16 @@ impl RemoteTorrent {
                     "the service gave a link MDM can't read".into(),
                 ))
             })?;
-            let dest = match safe_path(&within(&f.path)) {
+            let chosen_rel = if !multi {
+                order
+                    .renamed
+                    .as_deref()
+                    .and_then(safe_path)
+                    .or_else(|| safe_path(&within(&f.path)))
+            } else {
+                safe_path(&within(&f.path))
+            };
+            let dest = match chosen_rel {
                 Some(rel) => {
                     let path = folder.join(rel);
                     if let Some(dir) = path.parent() {
@@ -389,14 +537,22 @@ impl RemoteTorrent {
                 None if f.path.trim().is_empty() => PathBuf::new(),
                 None => return Err(Fault::Service(ServiceFault::UnsafeName(f.path.clone()))),
             };
+            // Done in an earlier run: there, whole (no resume state beside it), and of the
+            // service's size when the service gives one. Another file of that name (another
+            // site's download, an earlier attempt whose state is gone) stays as it is: this one
+            // downloads beside it, under the engine's next numbered name.
             if !dest.as_os_str().is_empty()
                 && dest.is_file()
                 && !mdm_engine::state::state_path(&dest).exists()
+                && (f.size == 0 || std::fs::metadata(&dest).is_ok_and(|m| m.len() == f.size))
             {
-                // Done in an earlier run.
                 let mut sh = self.shared.lock().unwrap();
                 sh.done += f.size;
-                sh.saved_files.push(dest);
+                sh.saved_files.push(dest.clone());
+                // One file: the download is that file, as when it comes down below.
+                if !multi {
+                    sh.folder = Some(dest);
+                }
                 continue;
             }
             let opts = mdm_engine::Options {
@@ -419,6 +575,9 @@ impl RemoteTorrent {
                         if let Some(d) = &self.shared.lock().unwrap().current {
                             d.cancel();
                         }
+                        // Ready on every turn from now on: without a pause, the loop keeps the
+                        // worker the file needs to end.
+                        tokio::time::sleep(Duration::from_millis(1)).await;
                     }
                 }
                 let sh = self.shared.lock().unwrap();
@@ -453,7 +612,7 @@ impl RemoteTorrent {
             sh.done += out.size;
             sh.saved_files.push(out.path.clone());
             // One file: the download is that file.
-            if files.len() == 1 {
+            if !multi {
                 sh.folder = Some(out.path);
             }
         }
@@ -467,7 +626,7 @@ impl RemoteTorrent {
             )),
         }
         let mut sh = self.shared.lock().unwrap();
-        if files.len() != 1 || sh.folder.is_none() {
+        if multi || sh.folder.is_none() {
             sh.folder = Some(folder);
         }
         Ok(())
@@ -512,6 +671,16 @@ impl RemoteTorrent {
         if let Some(d) = &self.shared.lock().unwrap().current {
             d.set_speed_limit(rate);
         }
+    }
+
+    /// The speed limit of the file downloading now (None: none, or no file yet).
+    pub fn speed_limit(&self) -> Option<u64> {
+        self.shared
+            .lock()
+            .unwrap()
+            .current
+            .as_ref()
+            .and_then(Download::speed_limit)
     }
 
     /// As one download: the service's work first (no bytes yet), then its files' bytes in all.
@@ -575,8 +744,49 @@ impl RemoteTorrent {
             events,
             server,
             at_service,
+            finishing: None,
+            kept: None,
+            checksum_warning: None,
+            mirrors: Vec::new(),
         }
     }
+}
+
+/// A path's parts (`/` or `\`), empty ones dropped.
+fn parts(path: &str) -> Vec<&str> {
+    path.split(['/', '\\'])
+        .map(str::trim)
+        .filter(|p| !p.is_empty() && *p != ".")
+        .collect()
+}
+
+/// Whether the service's `path` is the torrent's `wanted` one: the same parts, or the same under
+/// the torrent's `name` (the services keep a torrent's files in a folder of its name; the
+/// torrent's own paths are relative to it).
+pub(crate) fn same_file(path: &str, name: &str, wanted: &str) -> bool {
+    let (have, want) = (parts(path), parts(wanted));
+    !want.is_empty()
+        && (have == want
+            || (have.len() == want.len() + 1 && have[0] == name.trim() && have[1..] == want[..]))
+}
+
+/// The service's files ticked in Add torrent, matched by path. Err: a ticked path the service's
+/// list doesn't hold (then nothing is picked, rather than every file).
+pub(crate) fn chosen(
+    files: Vec<RemoteFile>,
+    name: &str,
+    wanted: &[String],
+) -> Result<Vec<RemoteFile>, String> {
+    if let Some(w) = wanted
+        .iter()
+        .find(|w| !files.iter().any(|f| same_file(&f.path, name, w)))
+    {
+        return Err(w.clone());
+    }
+    Ok(files
+        .into_iter()
+        .filter(|f| wanted.iter().any(|w| same_file(&f.path, name, w)))
+        .collect())
 }
 
 fn request(link: &Url, dest: &Path, folder: &Path) -> mdm_engine::Request {
@@ -611,11 +821,53 @@ pub(crate) struct RdInfo {
 #[derive(Debug, Deserialize)]
 pub(crate) struct RdFile {
     #[serde(default)]
+    pub id: u64,
+    #[serde(default)]
     pub path: String,
     #[serde(default)]
     pub bytes: u64,
     #[serde(default)]
     pub selected: i64,
+}
+
+/// Real-Debrid's `selectFiles` value for the files ticked in Add torrent: `all`, or their ids,
+/// comma-separated (matched by path); with none ticked, the files `skip` doesn't leave out. Err:
+/// a ticked path it doesn't list, or every file left out.
+pub(crate) fn rd_selection(
+    i: &RdInfo,
+    wanted: Option<&[String]>,
+    skip: Option<&Skip>,
+) -> Result<String, ServiceFault> {
+    let Some(wanted) = wanted else {
+        let kept: Vec<String> = i
+            .files
+            .iter()
+            .filter(|f| !skip.is_some_and(|s| s.skips(&f.path, &i.filename)))
+            .map(|f| f.id.to_string())
+            .collect();
+        return match kept.len() {
+            // Nothing left out (or no list yet): the service's own word for every file.
+            n if n == i.files.len() => Ok("all".into()),
+            0 => Err(ServiceFault::EveryFileExcluded),
+            _ => Ok(kept.join(",")),
+        };
+    };
+    let mut ids = Vec::new();
+    for w in wanted {
+        let found: Vec<u64> = i
+            .files
+            .iter()
+            .filter(|f| same_file(&f.path, &i.filename, w))
+            .map(|f| f.id)
+            .collect();
+        if found.is_empty() {
+            return Err(ServiceFault::ChosenFileMissing(w.clone()));
+        }
+        ids.extend(found);
+    }
+    ids.sort_unstable();
+    ids.dedup();
+    Ok(ids.iter().map(u64::to_string).collect::<Vec<_>>().join(","))
 }
 
 /// What Real-Debrid's answer means. `waiting_files_selection` is answered by the caller.
@@ -624,6 +876,7 @@ pub(crate) fn rd_status(i: RdInfo) -> Status {
     match i.status.as_str() {
         "downloaded" => {
             let chosen: Vec<&RdFile> = i.files.iter().filter(|f| f.selected == 1).collect();
+            let some_left = !chosen.is_empty() && chosen.len() < i.files.len();
             // One link per chosen file, in order; otherwise (packed in an archive) the service
             // names each link's file itself.
             let files = if chosen.len() == i.links.len() {
@@ -649,6 +902,8 @@ pub(crate) fn rd_status(i: RdInfo) -> Status {
             Status::Ready {
                 name: i.filename,
                 files,
+                partial: false,
+                some_left,
             }
         }
         "magnet_error" | "dead" => Status::Failed(F::TorrentUnavailable),
@@ -790,6 +1045,89 @@ mod tests {
     }
 
     #[test]
+    fn the_ticked_files_are_matched_by_path_under_the_torrents_name_or_not() {
+        // The torrent's own paths are relative to its name; the services' with it or without it.
+        assert!(same_file("/Show/S01/e1.mkv", "Show", "S01/e1.mkv"));
+        assert!(same_file("Show/S01/e1.mkv", "Show", "S01/e1.mkv"));
+        assert!(same_file("S01/e1.mkv", "Show", "S01/e1.mkv"));
+        assert!(same_file("S01\\e1.mkv", "Show", "S01/e1.mkv"));
+        assert!(!same_file("Show/S01/e2.mkv", "Show", "S01/e1.mkv"));
+        assert!(!same_file("Other/S01/e1.mkv", "Show", "S01/e1.mkv"));
+        assert!(!same_file("Show/S01/e1.mkv", "Show", ""));
+        // A folder of the torrent's name inside it isn't taken for the torrent's.
+        assert!(same_file("Show/Show/x.txt", "Show", "Show/x.txt"));
+        let file = |p: &str| RemoteFile {
+            path: p.into(),
+            size: 1,
+            link: format!("https://x.test/{p}"),
+        };
+        let files = vec![file("Show/a.mkv"), file("Show/b/c.srt"), file("Show/d.nfo")];
+        let picked = chosen(files.clone(), "Show", &["b/c.srt".into(), "a.mkv".into()]).unwrap();
+        assert_eq!(
+            picked.iter().map(|f| f.path.as_str()).collect::<Vec<_>>(),
+            vec!["Show/a.mkv", "Show/b/c.srt"]
+        );
+        assert_eq!(
+            chosen(files, "Show", &["a.mkv".into(), "gone.mkv".into()]),
+            Err("gone.mkv".into())
+        );
+    }
+
+    /// The excluded names see a file's path in the torrent, whether the service puts it under
+    /// the torrent's name or not: a torrent called "sample pack" isn't left out whole by
+    /// `*sample*`.
+    #[test]
+    fn a_left_out_file_is_told_by_its_path_inside_the_torrent() {
+        let skip = Skip::new(|p| p.contains("sample"));
+        assert!(!skip.skips("/sample pack/a.mkv", "sample pack"));
+        assert!(skip.skips("/sample pack/sample/a.mkv", "sample pack"));
+        assert!(skip.skips("sample/a.mkv", "Show"));
+        assert!(!skip.skips("a.mkv", "sample pack"));
+        // A torrent of one file is its name.
+        assert!(skip.skips("/sample.mkv", "sample.mkv"));
+        let seen = Skip::new(|p| p == "Subs/en.srt");
+        assert!(seen.skips("Show\\Subs\\en.srt", "Show"));
+    }
+
+    #[test]
+    fn real_debrid_is_sent_the_ticked_files_ids() {
+        let info: RdInfo = serde_json::from_str(
+            r#"{"filename":"Show","status":"waiting_files_selection","files":[
+            {"id":1,"path":"/a.mkv","bytes":2,"selected":0},{"id":2,"path":"/x.nfo","bytes":1,"selected":0},
+            {"id":7,"path":"/sub/b.srt","bytes":1,"selected":0}]}"#,
+        )
+        .unwrap();
+        assert_eq!(rd_selection(&info, None, None), Ok("all".into()));
+        assert_eq!(
+            rd_selection(&info, Some(&["sub/b.srt".into(), "a.mkv".into()]), None),
+            Ok("1,7".into())
+        );
+        assert_eq!(
+            rd_selection(&info, Some(&["a.mkv".into(), "nope".into()]), None),
+            Err(ServiceFault::ChosenFileMissing("nope".into()))
+        );
+        // Nothing ticked (a magnet link sent as it is): the excluded names' files stay out.
+        let skip = |end: &'static str| Skip::new(move |p| p.ends_with(end));
+        assert_eq!(
+            rd_selection(&info, None, Some(&skip(".nfo"))),
+            Ok("1,7".into())
+        );
+        assert_eq!(
+            rd_selection(&info, None, Some(&skip(".exe"))),
+            Ok("all".into())
+        );
+        assert_eq!(
+            rd_selection(&info, None, Some(&Skip::new(|_| true))),
+            Err(ServiceFault::EveryFileExcluded)
+        );
+        // What was ticked wins over the list.
+        assert_eq!(
+            rd_selection(&info, Some(&["x.nfo".into()]), Some(&skip(".nfo"))),
+            Ok("2".into())
+        );
+    }
+
+    #[test]
     fn real_debrids_documented_states() {
         let ready: RdInfo = serde_json::from_str(
             r#"{"id":"T","filename":"Show","hash":"h","bytes":3,"original_bytes":4,"host":"real-debrid.com",
@@ -799,7 +1137,7 @@ mod tests {
             "links":["https://real-debrid.com/d/A","https://real-debrid.com/d/B"],"ended":"2026-11-06T00:00:00.000Z"}"#,
         )
         .unwrap();
-        let Status::Ready { name, files } = rd_status(ready) else {
+        let Status::Ready { name, files, .. } = rd_status(ready) else {
             panic!("ready")
         };
         assert_eq!(name, "Show");

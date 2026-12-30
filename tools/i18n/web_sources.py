@@ -6,7 +6,7 @@ import re
 def collect(out, root, files, split_args, literal):
     # Macro arguments are not ordinary i18n calls. The generic extractor still handles
     # mark/t/fmt calls in Rust modules, including this fork's nested adapters.
-    for file in files:
+    for file in files.values():
         if file.name != "web.rs":
             continue
         source = file.read_text(encoding="utf-8")

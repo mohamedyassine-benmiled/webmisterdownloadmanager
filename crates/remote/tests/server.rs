@@ -155,6 +155,8 @@ fn start_with_qbit(
         rtl: false,
         texts: [("Pair".to_owned(), "Koppeln".to_owned())].into(),
     });
+    // Tests listen on 127.0.0.1 only: anything else makes Windows ask about its firewall.
+    mdm_remote::loopback_only(true);
     let remote = Remote::new(rt.handle().clone(), dir.path().join("remote"), sink, texts);
     remote.apply(Config {
         on: true,
@@ -165,6 +167,7 @@ fn start_with_qbit(
         port: 0,
         listen: "127.0.0.1".into(),
         hosts: vec!["mdm.example".into()],
+        ..Default::default()
     });
     let Status::Listening(addrs) = remote.status() else {
         panic!("not listening: {:?}", remote.status());
@@ -184,7 +187,7 @@ fn qbittorrent_bypass_is_explicit_and_rejects_forwarded_requests() {
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (remote, base, _, _dir) = start_with_qbit(&rt, false, true, true);
     rt.block_on(async {
-        let c = client();
+        let c = any_client();
         let url = format!("{base}api/v2/app/webapiVersion");
         assert_eq!(c.get(&url).send().await.unwrap().status(), 200);
         assert_eq!(
@@ -223,7 +226,7 @@ fn qbittorrent_controls_reach_owner_bridge_with_validated_hashes() {
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (remote, base, seen, _dir) = start_with_qbit(&rt, false, true, true);
     rt.block_on(async {
-        let client = client();
+        let client = any_client();
         let pause = format!("{base}api/v2/torrents/stop");
         assert_eq!(
             client
@@ -285,7 +288,7 @@ fn qbittorrent_remove_maps_the_delete_files_choice() {
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (remote, base, seen, _dir) = start_with_qbit(&rt, false, true, true);
     rt.block_on(async {
-        let client = client();
+        let client = any_client();
         let url = format!("{base}api/v2/torrents/delete");
         assert_eq!(
             client
@@ -330,7 +333,7 @@ fn qbittorrent_files_translate_the_owner_bridge_response() {
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (remote, base, seen, _dir) = start_with_qbit(&rt, false, true, true);
     rt.block_on(async {
-        let client = client();
+        let client = any_client();
         let url =
             format!("{base}api/v2/torrents/files?hash=0123456789abcdef0123456789abcdef01234567");
         let result = client.get(url).send().await.unwrap();
@@ -364,7 +367,7 @@ fn qbittorrent_info_translates_owner_bridge_and_rejects_unsupported_filters() {
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (remote, base, seen, _dir) = start_with_qbit(&rt, false, true, true);
     rt.block_on(async {
-        let client = client();
+        let client = any_client();
         let result = client
             .get(format!("{base}api/v2/torrents/info?category=tv"))
             .send()
@@ -415,7 +418,7 @@ fn qbittorrent_preferences_report_mdm_default_folder() {
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (remote, base, seen, _dir) = start_with_qbit(&rt, false, true, true);
     rt.block_on(async {
-        let response = client()
+        let response = any_client()
             .get(format!("{base}api/v2/app/preferences"))
             .send()
             .await
@@ -440,7 +443,7 @@ fn qbittorrent_category_assignment_uses_owner_bridge() {
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (remote, base, seen, _dir) = start_with_qbit(&rt, false, true, true);
     rt.block_on(async {
-        let response = client()
+        let response = any_client()
             .post(format!("{base}api/v2/torrents/setCategory"))
             .header("content-type", "application/x-www-form-urlencoded")
             .body("hashes=all&category=tv-sonarr")
@@ -463,7 +466,7 @@ fn qbittorrent_share_limits_use_mdm_torrent_settings() {
     let (remote, base, seen, _dir) = start_with_qbit(&rt, false, true, true);
     rt.block_on(async {
         let url = format!("{base}api/v2/torrents/setShareLimits");
-        let response = client()
+        let response = any_client()
             .post(&url)
             .header("content-type", "application/x-www-form-urlencoded")
             .body("hashes=all&ratioLimit=1.5&seedingTimeLimit=60")
@@ -471,7 +474,7 @@ fn qbittorrent_share_limits_use_mdm_torrent_settings() {
             .await
             .unwrap();
         assert_eq!(response.status(), 200);
-        let response = client()
+        let response = any_client()
             .post(&url)
             .header("content-type", "application/x-www-form-urlencoded")
             .body("hashes=all&ratioLimit=-2&seedingTimeLimit=-2&inactiveSeedingTimeLimit=5")
@@ -496,12 +499,12 @@ fn qbittorrent_add_magnet_uses_existing_owner_bridge() {
     let (remote, base, seen, _dir) = start_with_qbit(&rt, false, true, true);
     rt.block_on(async {
         let body = "--test-boundary\r\nContent-Disposition: form-data; name=\"urls\"\r\n\r\nmagnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567\r\n--test-boundary\r\nContent-Disposition: form-data; name=\"category\"\r\n\r\ntv-sonarr\r\n--test-boundary--\r\n";
-        let response = client().post(format!("{base}api/v2/torrents/add"))
+        let response = any_client().post(format!("{base}api/v2/torrents/add"))
             .header("content-type", "multipart/form-data; boundary=test-boundary")
             .body(body).send().await.unwrap();
         assert_eq!(response.status(), 200);
         assert_eq!(response.text().await.unwrap(), "Ok.");
-        let response = client().post(format!("{base}api/v2/torrents/add"))
+        let response = any_client().post(format!("{base}api/v2/torrents/add"))
             .header("content-type", "application/x-www-form-urlencoded")
             .body("urls=magnet%3A%3Fxt%3Durn%3Abtih%3A0123456789abcdef0123456789abcdef01234567&category=tv-sonarr&paused=False")
             .send().await.unwrap();
@@ -524,7 +527,7 @@ fn qbittorrent_login_is_opt_in_and_uses_owner_credentials() {
     let (disabled, disabled_base, _, _dir) = start_mode(&rt, false);
     let (remote, base, _, _dir2) = start_with_qbit(&rt, false, true, false);
     rt.block_on(async {
-        let c = client();
+        let c = any_client();
         let login = |url: String| c.post(url).header("content-type", "application/x-www-form-urlencoded")
             .body("username=owner&password=correct+horse+battery+staple");
         assert_eq!(login(format!("{disabled_base}api/v2/auth/login")).send().await.unwrap().status(), 404);
@@ -567,7 +570,7 @@ fn http_owner_session_and_origin_protection() {
     assert!(remote.fingerprint().is_none());
     assert!(remote.urls()[0].starts_with("http://"));
     rt.block_on(async {
-        let c = client();
+        let c = any_client();
         let origin = base.trim_end_matches('/');
         let setup = c.post(format!("{base}api/v1/auth/setup"))
             .header("origin", origin)
@@ -583,7 +586,8 @@ fn http_owner_session_and_origin_protection() {
     remote.stop();
 }
 
-fn client() -> reqwest::Client {
+/// For the fork's plain HTTP and browser-session checks.
+fn any_client() -> reqwest::Client {
     reqwest::Client::builder()
         .danger_accept_invalid_certs(true)
         .redirect(reqwest::redirect::Policy::none())
@@ -592,12 +596,17 @@ fn client() -> reqwest::Client {
         .unwrap()
 }
 
+/// A client that trusts `remote`'s own certificate only (pinned, as a paired MDM's are).
+fn client(remote: &Remote) -> reqwest::Client {
+    mdm_remote::client::pinned_client(&remote.fingerprint().unwrap()).unwrap()
+}
+
 #[test]
 fn pair_then_control() {
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (remote, base, seen, _dir) = start(&rt);
     rt.block_on(async {
-        let c = client();
+        let c = client(&remote);
         // The page, hardened.
         let page = c.get(&base).send().await.unwrap();
         assert_eq!(page.status(), 200);
@@ -804,6 +813,7 @@ fn pair_then_control() {
 
 #[test]
 fn never_every_address() {
+    mdm_remote::loopback_only(true);
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (tx, _rx) = std::sync::mpsc::channel();
     let dir = tempfile::tempdir().unwrap();
@@ -824,6 +834,7 @@ fn never_every_address() {
             port: 0,
             listen: listen.into(),
             hosts: Vec::new(),
+            ..Default::default()
         });
         assert_eq!(remote.status(), Status::NoAddress, "{listen}");
     }
@@ -834,7 +845,7 @@ fn owner_authentication_and_csrf_end_to_end() {
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (remote, base, _seen, dir) = start(&rt);
     rt.block_on(async {
-        let c = client();
+        let c = any_client();
         let endpoint = |path: &str| format!("{base}api/v1/{path}");
         let r = c.get(endpoint("auth/session")).send().await.unwrap();
         let view: serde_json::Value = r.json().await.unwrap();
@@ -899,7 +910,7 @@ fn new_device_tokens_default_to_capture_only() {
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (remote, base, _, _dir) = start(&rt);
     rt.block_on(async {
-        let c = client();
+        let c = any_client();
         let code = remote.start_pairing();
         let r = c
             .post(format!("{base}api/pair"))

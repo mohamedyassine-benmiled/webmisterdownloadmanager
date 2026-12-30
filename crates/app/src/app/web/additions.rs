@@ -15,6 +15,8 @@ pub(crate) struct PendingTorrent {
     pub queue: Option<usize>,
     pub queue_name: Option<String>,
     pub from_magnet: bool,
+    /// The files that were there when the owner was asked, to reuse once they agree.
+    pub consent: Vec<crate::torrent_ownership::Consent>,
 }
 
 pub(crate) fn source_hash(source: &mdm_torrent::Source) -> Option<String> {
@@ -208,7 +210,8 @@ impl App {
             };
             reserved.extend(paths.iter().map(|p| location_key(p)));
         }
-        for (_, target, _) in &self.moving {
+        let coming = self.web.moves.iter().map(|(_, target, _)| target);
+        for target in coming.chain(self.items.iter().filter_map(|i| i.move_from.as_ref())) {
             reserved.extend(
                 [
                     target.clone(),
@@ -232,11 +235,7 @@ impl App {
         approved: bool,
     ) {
         let fail = |code| json!({ "state": "error", "code": code });
-        let current_dir = crate::model::category_folder(
-            torrent.category,
-            &self.downloads,
-            &self.settings.category_dirs,
-        );
+        let current_dir = self.settings.save_dir(torrent.category, &self.downloads);
         if current_dir != torrent.dir
             || torrent
                 .queue
@@ -281,25 +280,51 @@ impl App {
         if !approved && !found.is_empty() {
             let result = json!({ "state": "confirmation", "code": "torrent-files-exist", "name": torrent.meta.name,
                 "destination": base, "existing_count": found.len(), "files": found.iter().take(20).map(|p| p.strip_prefix(&base).unwrap_or(p).to_string_lossy()).collect::<Vec<_>>() });
-            self.web.additions.hold(request, torrent, result);
+            let consent = crate::torrent_ownership::consent_for(&found);
+            self.web
+                .additions
+                .hold(request, PendingTorrent { consent, ..torrent }, result);
             return;
         }
+        // Nobody ticks files here: the excluded names' files stay out (Torrent settings).
+        let taken =
+            crate::excludednames::Taken::of(&self.settings.torrent_excluded, &torrent.meta.files);
+        let Some((files, left_out)) = taken.files() else {
+            self.web
+                .additions
+                .finish(request, fail("torrent-files-excluded"));
+            return;
+        };
         let next_id = self.next_id;
-        self.add_torrent(crate::torrentdlg::TorrentAdd {
+        let added = self.add_torrent(crate::torrentdlg::TorrentAdd {
+            existing: torrent.consent,
             meta: torrent.meta,
             dir: torrent.dir,
-            files: None,
+            create_subfolder: true,
+            files,
             category: torrent.category,
             start_now: torrent.queue.is_none(),
             from_magnet: torrent.from_magnet,
             in_order: false,
+            priorities: Vec::new(),
             queue: torrent.queue,
             quiet: true,
         });
-        let result = if self.items.iter().any(|i| i.id == next_id) {
-            json!({ "state": "added", "id": next_id, "reused": approved })
-        } else {
-            fail("torrent-save-failed")
+        // A debrid account's torrent joins the list without an id handed back.
+        let added = added.or_else(|| {
+            self.items
+                .iter()
+                .any(|i| i.id == next_id)
+                .then_some(next_id)
+        });
+        if let (Some(note), Some(id)) = (crate::excludednames::note(left_out), added)
+            && let Some(item) = self.item(id)
+        {
+            item.note(note);
+        }
+        let result = match added {
+            Some(id) => json!({ "state": "added", "id": id, "reused": approved }),
+            None => fail("torrent-save-failed"),
         };
         self.web.additions.finish(request, result);
     }
@@ -486,6 +511,7 @@ mod tests {
                 queue: None,
                 queue_name: None,
                 from_magnet: false,
+                consent: Vec::new(),
             },
             json!({ "state": "confirmation" }),
         );

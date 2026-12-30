@@ -15,7 +15,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 BRAND = "Webmister Download Manager"
 PROGRAMS = ("misterdownloadmanager", "misterdownloadmanager-cli", "misterdownloadmanager-nmhost", "misterdownloadmanager-mcp")
-EXTENSION_SOURCES = ("remote.js", "background.js", "video.js", "page.js", "popup.html", "popup.js", "popup.css")
+EXTENSION_SOURCES = ("remote.js", "background.js", "video.js", "page.js", "popup.html", "popup.js", "popup.css", "popup-ui.js", "popup-downloads.js")
 VERSION = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*))?")
 
 

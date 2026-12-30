@@ -87,6 +87,12 @@ pub enum ServiceFault {
     /// A torrent's file whose name can't be written safely in its folder (it climbs out of it,
     /// `../`): nothing is written.
     UnsafeName(String),
+    /// A torrent's file ticked in Add torrent that the service's list doesn't hold (by its path
+    /// in the torrent): nothing is downloaded rather than every file.
+    ChosenFileMissing(String),
+    /// Every file of a torrent is one the user's list of excluded file names leaves out:
+    /// nothing is downloaded.
+    EveryFileExcluded,
     /// Anything else, in the service's own words.
     Other(String),
 }
@@ -126,6 +132,13 @@ impl std::fmt::Display for ServiceFault {
             ServiceFault::UnsafeName(n) => {
                 return write!(f, "a file's name can't be written safely: {n}");
             }
+            ServiceFault::ChosenFileMissing(p) => {
+                return write!(
+                    f,
+                    "a file chosen in Add torrent isn't in the service's list: {p}"
+                );
+            }
+            ServiceFault::EveryFileExcluded => "every file of the torrent is an excluded name",
             ServiceFault::Other(m) => return f.write_str(m),
         };
         f.write_str(s)

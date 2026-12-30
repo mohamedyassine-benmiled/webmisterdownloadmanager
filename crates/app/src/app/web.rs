@@ -16,6 +16,7 @@ type Checks = HashMap<u64, Arc<std::sync::Mutex<Value>>>;
 pub(super) struct State {
     checks: Checks,
     additions: additions::Additions,
+    moves: transfers::Moves,
 }
 
 pub(crate) fn specs() -> Vec<Value> {
@@ -788,7 +789,7 @@ impl App {
             return Ok(
                 json!({ "id": i.id, "file": i.file_name, "url": url, "path": i.dest, "description": i.description, "resumable": i.resumable,
                 "limit_kb": i.own_limit.map(|n| n / 1024).unwrap_or(0), "category": i.category.key(), "log": i.log, "connections": connections, "segments": segments,
-                "moving": self.moving.iter().any(|(id, _, _)| *id == i.id),
+                "moving": self.web_busy(i.id),
                 "relative_folder": i.dest.parent().and_then(|p| transfers::relative_folder(&self.downloads, p)),
                 "expected_checksum": i.checksum.as_ref().map(mdm_engine::verify::Hash::display),
                 "checksum_result": self.web.checks.get(&i.id).map(|c| c.lock().unwrap().clone()),
@@ -1048,6 +1049,7 @@ impl App {
                             id,
                             name: name.into(),
                             types: types.into(),
+                            sites: String::new(),
                             folder: Some(folder.to_string_lossy().into_owned()),
                         });
                         id

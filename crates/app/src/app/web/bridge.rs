@@ -4,8 +4,65 @@ use super::super::*;
 use super::additions::{PendingTorrent, source_hash};
 
 impl App {
+    /// Its file is being moved, by the web's own move or the desktop's.
     pub(in crate::app) fn web_busy(&self, id: u64) -> bool {
-        self.moving.iter().any(|(moving, _, _)| *moving == id)
+        self.web.moves.iter().any(|(moving, _, _)| *moving == id)
+            || self.mover.is_moving(id)
+            || self
+                .items
+                .iter()
+                .any(|i| i.id == id && i.move_from.is_some())
+    }
+
+    pub(in crate::app) fn web_has_moves(&self) -> bool {
+        !self.web.moves.is_empty()
+    }
+
+    pub(in crate::app) fn web_moving_ids(&self) -> impl Iterator<Item = u64> + '_ {
+        self.web.moves.iter().map(|(id, _, _)| *id)
+    }
+
+    /// Each frame: the web's finished-file moves that are done take their rows' new places.
+    pub(in crate::app) fn web_poll_moves(&mut self) {
+        let mut done = Vec::new();
+        self.web
+            .moves
+            .retain(|(id, target, rx)| match rx.try_recv() {
+                Ok(result) => {
+                    done.push((*id, target.clone(), result));
+                    false
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => true,
+                Err(_) => false,
+            });
+        for (id, target, result) in done {
+            match result {
+                Ok(()) => {
+                    if let Some(item) = self.item(id) {
+                        let old = item.dest.clone();
+                        take_place(item, target.clone());
+                        self.missing.invalidate(&old);
+                        self.missing.invalidate(&target);
+                    }
+                    for c in &mut self.complete {
+                        if c.id == id {
+                            c.path = target.clone();
+                        }
+                    }
+                    self.dirty = true;
+                }
+                Err(e) => {
+                    let why = crate::i18n::fmt(
+                        crate::i18n::t("The file could not be moved: {error}"),
+                        &[("error", &e)],
+                    );
+                    if let Some(item) = self.item(id) {
+                        item.note(why.clone());
+                    }
+                    self.notice = Some((crate::i18n::mark("Move/Rename"), why));
+                }
+            }
+        }
     }
 
     /// Before the legacy API gate: local recovery or internally authenticated owner commands.
@@ -127,8 +184,7 @@ impl App {
             return;
         }
         let category = category.unwrap_or_else(|| crate::torrentdlg::category_of(&meta));
-        let dir =
-            crate::model::category_folder(category, &self.downloads, &self.settings.category_dirs);
+        let dir = self.settings.save_dir(category, &self.downloads);
         self.web_admit_torrent(
             request_id,
             PendingTorrent {
@@ -138,6 +194,7 @@ impl App {
                 queue,
                 queue_name,
                 from_magnet,
+                consent: Vec::new(),
             },
             false,
         );
