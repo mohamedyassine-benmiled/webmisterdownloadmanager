@@ -127,7 +127,7 @@ impl App {
         });
         let files = meta.as_ref().map(|m| m.files.iter().enumerate().filter(|(_, f)| !f.padding).take(10000).map(|(index, f)| {
             let done = progress.as_ref().and_then(|p| p.get(&index).copied());
-            json!({ "index": index, "path": f.path, "size": f.size, "selected": chosen.as_ref().is_none_or(|files| files.contains(&index)), "downloaded": done })
+            json!({ "index": index, "path": super::bridge::torrent_ui_path(&f.path), "size": f.size, "selected": chosen.as_ref().is_none_or(|files| files.contains(&index)), "downloaded": done })
         }).collect::<Vec<_>>()).unwrap_or_default();
         let peers = live.as_ref().map(|d| d.peers.iter().take(500).map(|p| json!({ "address": p.addr, "client": p.client, "downloaded": p.fetched, "uploaded": p.uploaded, "transport": p.kind })).collect::<Vec<_>>()).unwrap_or_default();
         let trackers = meta

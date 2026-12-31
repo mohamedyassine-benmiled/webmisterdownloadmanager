@@ -307,7 +307,42 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).map(e => [e.tagName, e.id, e.className, Math.round(e.getBoundingClientRect().right)]).slice(0, 15))));
   await screenshot('torrent-details-mobile');
   check('torrent files/order/upload, tracker additions, recheck and peer details work on desktop/mobile');
-  await page.setViewportSize({ width: 1440, height: 1000 }); await page.goto(preview.url); await loaded();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(preview.url + '?mode=torrent'); await loaded();
+  await rowFor('sample-open-data').locator('.filename').click();
+  await page.locator('#details').waitFor({ state: 'visible' }); await page.waitForTimeout(150);
+  await page.locator('#detail-tab-torrent').click(); await page.locator('#torrent-files').waitFor({ state: 'visible' });
+  const filesHeight = await page.locator('#details').evaluate((d) => d.getBoundingClientRect().height);
+  await page.locator('#detail-tab-general').click(); await page.locator('#torrent-info').waitFor({ state: 'visible' });
+  const general = await page.evaluate(() => {
+    const dd = document.querySelector('#torrent-info dd');
+    const info = document.querySelector('#torrent-info').getBoundingClientRect();
+    const health = document.querySelector('#torrent-health').getBoundingClientRect();
+    return { w: dd.getBoundingClientRect().width, h: dd.getBoundingClientRect().height, line: parseFloat(getComputedStyle(dd).lineHeight) || 18, infoBottom: info.bottom, healthTop: health.top, dialog: document.querySelector('#details').getBoundingClientRect().height };
+  });
+  assert.ok(general.w > 200, `hash dd width ${general.w}`);
+  assert.ok(general.h <= general.line * 2 + 1, `hash dd height ${general.h} vs line ${general.line}`);
+  assert.ok(general.healthTop >= general.infoBottom - 1 && general.healthTop <= general.infoBottom + 16, `hint directly below facts: ${JSON.stringify(general)}`);
+  assert.ok(Math.abs(general.dialog - filesHeight) <= 1, `General dialog height ${general.dialog} vs Files ${filesHeight}`);
+  await page.locator('#detail-tab-peers').click();
+  const peers = await page.evaluate(() => {
+    const panel = [...document.querySelectorAll('#win-lower .panel-content')].find((w) => !w.hidden);
+    return { table: !!panel.querySelector('.table-wrap table.wtable'), heads: [...panel.querySelectorAll('.table-wrap table.wtable thead th')].map((th) => th.textContent.trim()), dialog: document.querySelector('#details').getBoundingClientRect().height };
+  });
+  assert.equal(peers.table, true, 'Peers uses the mock-up table');
+  assert.deepEqual(peers.heads, ['Address', 'Client', 'Done', 'Down', 'Up']);
+  await page.locator('#detail-tab-trackers').click();
+  const trackers = await page.evaluate(() => {
+    const panel = [...document.querySelectorAll('#win-lower .panel-content')].find((w) => !w.hidden);
+    return { table: !!panel.querySelector('.table-wrap table.wtable'), heads: [...panel.querySelectorAll('.table-wrap table.wtable thead th')].map((th) => th.textContent.trim()), dialog: document.querySelector('#details').getBoundingClientRect().height, form: !!panel.querySelector('#trackers-form') };
+  });
+  assert.equal(trackers.table, true, 'Trackers uses the mock-up table');
+  assert.deepEqual(trackers.heads, ['Tracker', 'Status', 'Peers']);
+  assert.equal(trackers.form, true);
+  assert.ok(Math.abs(trackers.dialog - peers.dialog) <= 1, `Trackers dialog height ${trackers.dialog} vs Peers ${peers.dialog}`);
+  await page.locator('#close-details').click(); await page.locator('#details').waitFor({ state: 'hidden' });
+  check('torrent General, Peers and Trackers panels match the mock-up layout and heights');
+  await page.goto(preview.url); await loaded();
   await page.locator('#btn-add').click(); await page.locator('#add-text').fill('https://downloads.example.test/web-draft.zip');
   assert.equal(await page.locator('#torrent-file').isVisible(), false);
   await page.keyboard.press('Escape'); await page.locator('#add-panel').waitFor({ state: 'hidden' });
@@ -1219,7 +1254,7 @@ try {
     && ![
       'MDM', 'Webmister', 'Webmister Download Manager', 'Mister Download Manager', 'Webmister/1.0',
       'DNS', 'DNS-over-HTTPS', 'HTTPS', 'HTTP', 'FTP', 'FTPS', 'TLS', 'PAC', 'SOCKS5', 'UPnP', 'KB', 'MB', 'GB', 'KB/s', 'MB/s', 'B', 'N',
-      'Downloads', 'Info', 'Name', 'Peers', 'Proxy', 'Server', 'Status', 'System', 'Torrent', 'Torrents', 'Web',
+      'Client', 'Downloads', 'Info', 'Name', 'Peers', 'Proxy', 'Server', 'Status', 'System', 'Torrent', 'Torrents', 'Tracker', 'Web',
       'ZIP 7Z ISO',
     ].includes(t)
     && !/^(sample-|fixture|reuse|open-data|long-filename|a-long-filename-|overflow|-amd64\.iso|tation\.pdf|kspace\.tar\.gz|readme\.txt|assets\.zip|Main download queue|Synchronization queue|Night downloads|General|Compressed|owner|192\.0\.2\.\d+:\d+|Synthetic |Synthetic peer|Synthetic Firefox extension|downloads\.example\.test|https?:\/\/|magnet:|readme\/|\/downloads\/|\d|[.\-: ]+$)/.test(t)).sort();

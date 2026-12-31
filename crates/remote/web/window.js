@@ -58,7 +58,7 @@ function buildReal() {
   real.limit = W.el('input', { id: 'detail-limit', type: 'number', min: '0', max: '1073741824', required: true });
   real.category = W.el('select', { id: 'detail-category', form: 'detail-form' });
   real.description = W.el('textarea', { id: 'detail-description', maxlength: '4096', rows: '2', form: 'detail-form' });
-  real.destination = W.el('p', { id: 'detail-destination', class: 'field-help' });
+  real.destination = W.el('p', { id: 'detail-destination', class: 'field-help full' });
   real.saveProperties = W.el('button', { type: 'submit', form: 'detail-form', class: 'win-btn', id: 'detail-save-properties', text: T('Save changes') });
   real.torrentSpeed = W.el('div', { id: 'torrent-speed', class: 'field' });
   real.upload = W.el('input', { id: 'torrent-upload', type: 'number', min: '0', max: '1073741824', required: true, form: 'torrent-form' });
@@ -138,8 +138,8 @@ function buildReal() {
   real.ends = W.el('input', { id: 'torrent-ends', type: 'checkbox', form: 'torrent-form' });
   real.torrentHealth = W.el('p', { id: 'torrent-health', class: 'field-help', role: 'status' });
   real.torrentInfo = W.el('dl', { id: 'torrent-info', class: 'facts' });
-  real.torrentPeers = W.el('div', { id: 'torrent-peers', class: 'data-list' });
-  real.torrentTrackers = W.el('ul', { id: 'torrent-trackers', class: 'activity-list' });
+  real.torrentPeers = W.el('tbody', { id: 'torrent-peers' });
+  real.torrentTrackers = W.el('tbody', { id: 'torrent-trackers' });
   real.trackerAddresses = W.el('textarea', { id: 'tracker-addresses', dir: 'ltr', rows: '3', maxlength: '16384', required: true });
   real.trackersForm = W.el('form', { id: 'trackers-form' });
   real.trackersForm.append(fld(T('Add tracker addresses (one per line)'), real.trackerAddresses), W.el('div', { class: 'save-row' }, W.el('button', { type: 'submit', class: 'win-btn', text: T('Add trackers') })));
@@ -248,11 +248,11 @@ function limiterPanel(owner) {
 
 function propertiesPanel(owner) {
   if (!owner) return { node: W.el('p', { class: 'muted', text: T('Owner login required') }), update: function () {} };
-  var node = W.el('div', { class: 'win-form' },
+  var node = W.el('div', { class: 'win-form properties-form' },
     W.el('div', { class: 'field wide' }, W.el('label', { for: 'detail-category', text: T('Category') }), real.category),
     W.el('div', { class: 'field wide' }, W.el('label', { for: 'detail-description', text: T('Description') }), real.description),
     real.destination,
-    W.el('div', { class: 'save-row' }, real.saveProperties));
+    W.el('div', { class: 'save-row full' }, real.saveProperties));
   return { node: node, update: function () {} };
 }
 
@@ -311,11 +311,19 @@ function torrentFilesPanel() {
 }
 
 function peersPanel() {
-  return { node: W.el('div', { class: 'table-wrap', tabindex: '0', role: 'group', 'aria-label': W.t('w_peers') }, real.torrentPeers), update: function () {}, framed: true };
+  var table = W.el('table', { class: 'wtable' },
+    W.el('colgroup', null, W.el('col'), W.el('col', { style: 'width:120px' }), W.el('col', { style: 'width:52px' }), W.el('col', { style: 'width:82px' }), W.el('col', { style: 'width:76px' })),
+    W.el('thead', null, W.el('tr', null, W.el('th', { scope: 'col', text: T('Address') }), W.el('th', { scope: 'col', text: T('Client') }), W.el('th', { scope: 'col', class: 'num', text: W.t('done_') }), W.el('th', { scope: 'col', class: 'num', text: T('Down') }), W.el('th', { scope: 'col', class: 'num', text: T('Up') }))),
+    real.torrentPeers);
+  return { node: W.el('div', { class: 'table-wrap', tabindex: '0', role: 'group', 'aria-label': W.t('w_peers') }, table), update: function () {}, framed: true };
 }
 
 function trackersPanel() {
-  return { node: [W.el('h3', { text: T('Trackers') }), real.torrentTrackers, real.trackersForm], update: function () {}, framed: true };
+  var table = W.el('table', { class: 'wtable' },
+    W.el('colgroup', null, W.el('col'), W.el('col', { style: 'width:110px' }), W.el('col', { style: 'width:60px' })),
+    W.el('thead', null, W.el('tr', null, W.el('th', { scope: 'col', text: T('Tracker') }), W.el('th', { scope: 'col', text: T('Status') }), W.el('th', { scope: 'col', class: 'num', text: T('Peers') }))),
+    real.torrentTrackers);
+  return { node: W.el('div', { class: 'table-wrap', tabindex: '0', role: 'group', 'aria-label': T('Trackers') }, table, real.trackersForm), update: function () {}, framed: true };
 }
 
 function generalPanel() {
@@ -329,13 +337,15 @@ function generalPanel() {
       catch (e) { W.toast(message(e), true); } finally { b.disabled = b.dataset.blocked === 'true'; }
     });
   }
-  var node = W.el('div', { class: 'win-form' },
-    real.torrentHealth,
+  var infoBox = W.el('div', { class: 'table-wrap', tabindex: '0', role: 'group', 'aria-label': T('General'), style: 'padding:4px 8px' },
     real.torrentInfo,
+    real.torrentHealth,
     W.el('label', { class: 'check' }, real.order, W.el('span', { text: T('Download in order') })),
     W.el('label', { class: 'check' }, real.ends, W.el('span', { text: T('First and last pieces first') })),
-    W.el('div', { class: 'save-row' }, W.el('button', { type: 'submit', form: 'torrent-form', class: 'win-btn', text: T('Save torrent changes') })),
     actions);
+  var node = W.el('div', null,
+    infoBox,
+    W.el('div', { class: 'save-row' }, W.el('button', { type: 'submit', form: 'torrent-form', class: 'win-btn', text: T('Save torrent changes') })));
   return { node: node, update: function () {}, framed: true };
 }
 
@@ -800,11 +810,17 @@ function renderTorrent(t, full) {
   paintTorrentSave();
   for (const action of document.querySelectorAll('[data-torrent-action]')) { action.dataset.blocked = String(!!t.busy); action.disabled = !!t.busy; }
   blockSubmit(real.trackersForm, !!t.busy);
-  real.torrentTrackers.replaceChildren(...(t.trackers?.length ? t.trackers.map(function (url) { return W.el('li', { dir: 'ltr', text: url }); }) : [W.el('li', { text: T('No trackers listed.') })]));
+  real.torrentTrackers.replaceChildren(...(t.trackers?.length ? t.trackers.map(function (url) {
+    return W.el('tr', null, W.el('td', { dir: 'ltr', title: url }, W.el('bdi', { text: url })), W.el('td', { text: '—' }), W.el('td', { class: 'num', text: '—' }));
+  }) : [W.el('tr', null, W.el('td', { colspan: '3', class: 'muted', text: T('No trackers listed.') }))]));
   real.torrentPeers.replaceChildren(...(t.peers?.length ? t.peers.map(function (peer) {
-    var row = W.el('div', { class: 'peer-row' }); row.append(W.el('b', { text: peer.address }), W.el('small', { text: peer.client || T('Unknown') }), W.el('small', { text: F('Received {received} · uploaded {uploaded}', { received: W.fmtSize(peer.downloaded || 0), uploaded: W.fmtSize(peer.uploaded || 0) }) }));
-    return row;
-  }) : [W.el('p', { class: 'muted', text: T('No connected peers.') })]));
+    return W.el('tr', null,
+      W.el('td', null, W.el('bdi', { dir: 'ltr', text: peer.address })),
+      W.el('td', { text: peer.client || T('Unknown') }),
+      W.el('td', { class: 'num', text: '—' }),
+      W.el('td', { class: 'num' }, W.el('bdi', { dir: 'ltr', text: W.fmtSize(peer.downloaded || 0) })),
+      W.el('td', { class: 'num' }, W.el('bdi', { dir: 'ltr', text: W.fmtSize(peer.uploaded || 0) })));
+  }) : [W.el('tr', null, W.el('td', { colspan: '5', class: 'muted', text: T('No connected peers.') }))]));
 }
 
 function closeDetails() {

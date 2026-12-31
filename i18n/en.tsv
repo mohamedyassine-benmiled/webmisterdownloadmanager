@@ -876,7 +876,7 @@
 #. web interface text in remote/web/add.js
 #. the trailing ... means it is still going on: keep it
 	Adding...	Adding...
-#. text in the Batch download window; text in batchphone.rs; text in a dialog box; label in the Options window; text in the Options window; text in phoneoptions.rs; text in a download's progress window; web interface text in remote/web/add.js
+#. text in the Batch download window; text in batchphone.rs; text in a dialog box; label in the Options window; text in the Options window; text in phoneoptions.rs; text in a download's progress window; web interface text in remote/web/add.js; web interface text in remote/web/window.js
 #. noun: the web address (URL)
 #. column title: a paired device's network address
 #. column title: the web address (URL)
@@ -1835,7 +1835,7 @@
 #. text in settingsnames.rs
 #. Import settings: the sites allowed or blocked from sending links by Click'n'Load
 	Click'n'Load sites	Click'n'Load sites
-#. text in a download's progress window
+#. text in a download's progress window; web interface text in remote/web/window.js
 #. column title: the peer's torrent program
 	Client	Client
 #. message or event log entry in the main window
@@ -2424,7 +2424,7 @@
 #. the phone's queue page: a download of the queue that is done
 #. column title in a torrent's files: how much of each file is downloaded
 	Done	Done
-#. button in the Options window; text in phoneoptions.rs; web interface text in remote/web/settings.js
+#. button in the Options window; text in phoneoptions.rs; web interface text in remote/web/settings.js; web interface text in remote/web/window.js
 #. button (short): move the account down the list
 	Down	Down
 #. text in android/selfupdate.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonebrowser.rs; text in phonesystem.rs; button in softgl.rs; text in the Download video window
@@ -3393,7 +3393,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Gambia	Gambia
-#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window; web interface text in remote/web/core.js
+#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 #. category name: files of no particular kind
 #. tab title: general settings
 #. tab title: general information
@@ -5972,7 +5972,7 @@
 	Peer and piece information appears while the torrent session is available.	Peer and piece information appears while the torrent session is available.
 #. web interface text in remote/web/settings.js
 	Peer connections and seeding.	Peer connections and seeding.
-#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window; web interface text in remote/web/core.js
+#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 #. tab title: the other computers sharing the torrent
 #. Torrent settings: tab title: finding peers, encryption, blocked and banned peers
 	Peers	Peers
@@ -6294,8 +6294,6 @@
 #. message or event log entry in the main window
 #. a download's event log: its file was handed over by a paired phone or computer; {device} = its name
 	Received from {device}	Received from {device}
-#. web interface text in remote/web/window.js
-	Received {received} · uploaded {uploaded}	Received {received} · uploaded {uploaded}
 #. text in a download's progress window
 #. a connection's state: receiving data from one of the download's mirrors (another server with the same file); {host} is its name
 #. {host} = a server name such as "example.com" (keep the braces as they are)
@@ -7510,7 +7508,7 @@
 #. text in statswin.rs
 #. Statistics window, at the right of the period: the statistics record is turned off (Options → General → Keep download statistics), so downloads that end now aren't counted
 	Statistics are off: new downloads aren't counted.	Statistics are off: new downloads aren't counted.
-#. text in the Link grabber window; group box title in the Options window; text in phonedl.rs; text in a download's progress window; text in the Scheduler window; text in torrentfiles.rs; web interface text in remote/web/core.js
+#. text in the Link grabber window; group box title in the Options window; text in phonedl.rs; text in a download's progress window; text in the Scheduler window; text in torrentfiles.rs; web interface text in remote/web/core.js; web interface text in remote/web/window.js
 #. the phone's sort dialog: grouped by status (downloading, paused, finished...)
 #. noun: label before the download's state
 #. column title: the download's state
@@ -9017,7 +9015,7 @@
 #. text in preview.rs
 #. label in the preview pane: the size of the selected downloads added up
 	Total size:	Total size:
-#. text in a download's progress window
+#. text in a download's progress window; web interface text in remote/web/window.js
 #. column title: a server that lists the peers
 	Tracker	Tracker
 #. text in the Add torrent window
@@ -9262,7 +9260,7 @@
 #. text in phone.rs
 #. the phone's Browser page, under "The browser is coming soon"
 	Until then, share a link from any browser to Mister Download Manager, or copy it and tap Add link.	Until then, share a link from any browser to Mister Download Manager, or copy it and tap Add link.
-#. button in the Options window; text in phoneoptions.rs; web interface text in remote/web/settings.js
+#. button in the Options window; text in phoneoptions.rs; web interface text in remote/web/settings.js; web interface text in remote/web/window.js
 #. button (short): move the account up the list (accounts are asked in the list's order)
 	Up	Up
 #. text in helpers.rs

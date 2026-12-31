@@ -302,7 +302,7 @@ impl App {
         let found = torrent.meta.existing_in(&torrent.dir);
         if !approved && !found.is_empty() {
             let result = json!({ "state": "confirmation", "code": "torrent-files-exist", "name": torrent.meta.name,
-                "destination": base, "existing_count": found.len(), "files": found.iter().take(20).map(|p| p.strip_prefix(&base).unwrap_or(p).to_string_lossy()).collect::<Vec<_>>() });
+                "destination": base, "existing_count": found.len(), "files": found.iter().take(20).map(|p| super::bridge::torrent_ui_path(p.strip_prefix(&base).unwrap_or(p))).collect::<Vec<_>>() });
             let consent = crate::torrent_ownership::consent_for(&found);
             self.web
                 .additions
@@ -703,6 +703,77 @@ mod tests {
         );
         let again = inspect(&mut app, bytes, true);
         assert_eq!(again["duplicate"], 1);
+    }
+
+    #[test]
+    fn torrent_paths_sent_to_the_page_use_forward_slashes() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut app = web_app(&[], &dir);
+        let bytes = torrent_bytes(&[("alpha/one.bin", 5), ("beta/two.bin", 7)]);
+        let meta = mdm_torrent::inspect(&bytes).unwrap();
+        crate::torrents::save_torrent(&meta.info_hash, &bytes).unwrap();
+        let spec = crate::torrents::TorrentSpec {
+            from_magnet: false,
+            ownership: None,
+            hash: meta.info_hash.clone(),
+            files: None,
+            folder: dir.path().join("f"),
+            create_subfolder: true,
+            uploaded: 0,
+            seeded_secs: 0,
+            peers: 0,
+            up_speed: 0.0,
+            upload_limit: None,
+            ratio_override: false,
+            ratio_limit: None,
+            seed_time_override: false,
+            seed_time_limit: None,
+            in_order: false,
+            ends_first: false,
+            public_list: 0,
+            share: None,
+            idle_secs: 0,
+            other_seeds: 0,
+            priorities: Vec::new(),
+        };
+        let details = app.web_torrent(&spec);
+        assert_eq!(details["files"][0]["path"], "alpha/one.bin");
+        assert_eq!(details["files"][1]["path"], "beta/two.bin");
+
+        let pending = mdm_torrent::Meta {
+            name: "Show".into(),
+            info_hash: "c".repeat(40),
+            files: vec![mdm_torrent::FileEntry {
+                path: PathBuf::from("alpha").join("one.bin"),
+                size: 5,
+                padding: false,
+            }],
+            piece_length: 16384,
+            torrent: b"d4:infodee".to_vec(),
+            peers: Vec::new(),
+        };
+        let target = app.settings.save_dir(Category::General, &app.downloads);
+        let base = pending.folder_in(&target);
+        std::fs::create_dir_all(base.join("alpha")).unwrap();
+        std::fs::write(base.join("alpha").join("one.bin"), b"x").unwrap();
+        let request = app.web.additions.begin().unwrap();
+        app.web_admit_torrent(
+            &request,
+            PendingTorrent {
+                meta: pending,
+                category: Category::General,
+                dir: target,
+                queue: None,
+                queue_name: None,
+                from_magnet: false,
+                files: None,
+                consent: Vec::new(),
+            },
+            false,
+        );
+        let result = app.web.additions.status(&request).unwrap();
+        assert_eq!(result["state"], "confirmation");
+        assert_eq!(result["files"][0], "alpha/one.bin");
     }
 
     #[test]

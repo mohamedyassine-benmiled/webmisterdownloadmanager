@@ -84,14 +84,12 @@
 #torrent-files .wtable td .tree-name .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .activity-list { list-style: none; margin: 0; padding: 4px 6px; }
 .activity-list li { display: flex; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--line); }
-#torrent-trackers { margin-bottom: 8px; }
-#torrent-peers .peer-row { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 4px 2px; border-bottom: 1px solid var(--line); font-size: 12px; }
-#torrent-peers .peer-row small { color: var(--muted); }
-#torrent-peers p { padding: 6px; }
 #torrent-health { margin: 0 0 6px; }
-#torrent-info { margin: 0 0 8px; }
+#torrent-info { margin: 0 0 4px; }
+#trackers-form { margin-top: 8px; }
+.dlwin:not(.is-torrent) .properties-form { min-height: 188px; }
 #detail-form .save-row, #torrent-speed .save-row { margin-top: 2px; }
-#detail-destination { margin: 0; }
+#detail-destination { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .torrent-actions { margin-top: 8px; }
 #detail-progress { display: block; }
 
