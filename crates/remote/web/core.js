@@ -47,6 +47,7 @@ W.el = function (tag, props) {
       else if (k === 'text') node.textContent = v;
       else if (k.slice(0, 2) === 'on') node.addEventListener(k.slice(2), v);
       else if (k === 'value') node.value = v;
+      else if (k === 'style') node.style.cssText = v;
       else if (k === 'checked' || k === 'disabled' || k === 'hidden' || k === 'selected') node[k] = !!v;
       else node.setAttribute(k, v === true ? '' : v);
     });

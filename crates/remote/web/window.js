@@ -406,7 +406,7 @@ W.openWindow = function (id, opener, tab, ltab) {
   /* Panels stay in the DOM and only toggle hidden, so shared real forms keep their form association. */
   var upperCache = {}, lowerCache = {};
   function panelWrapper(container, view, tab) {
-    var wrapper = W.el('div', { class: 'panel-content', 'data-panel': tab, style: 'display:contents' });
+    var wrapper = W.el('div', { class: 'panel-content', 'data-panel': tab });
     (Array.isArray(view.node) ? view.node : [view.node]).filter(Boolean).forEach(function (node) { wrapper.appendChild(node); });
     container.appendChild(wrapper);
     return wrapper;

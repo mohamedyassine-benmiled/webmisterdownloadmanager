@@ -5668,7 +5668,7 @@
 #. text in netcheck.rs
 #. the network notice's steps (#2545) for Bitdefender; Protection, Firewall, Settings, Rules, Add rule, Browse, Allow, Outbound, Save are Bitdefender's own names; {program} = MDM's program file
 	Open Bitdefender → Protection → Firewall → Settings → Rules → Add rule: Browse to {program}, Permission Allow, direction Outbound, then Save.	Open Bitdefender → Protection → Firewall → Settings → Rules → Add rule: Browse to {program}, Permission Allow, direction Outbound, then Save.
-#. web interface text in remote/web/api.js
+#. web interface text in remote/web/add.js; web interface text in remote/web/api.js
 	Open download	Open download
 #. text in netcheck.rs
 #. the network notice's steps (#2545) for ESET; Advanced setup, Protections, Network access protection, Firewall, Rules, Edit, Add, Allow, Out, Application are ESET's own names; {program} = MDM's program file
@@ -8765,6 +8765,8 @@
 #. Add torrent, a question: the torrent added is already in the download list, and the new .torrent or magnet link has {n} trackers the list's copy doesn't; answered with the Add trackers button
 #. {n} = a number (keep the braces as they are)
 	This torrent is already in the download list. Add its {n} new tracker to it?	This torrent is already in the download list. Add its {n} new tracker to it?
+#. web interface text in remote/web/add.js
+	This torrent is already in the list	This torrent is already in the list
 #. message or event log entry in the main window
 #. said when a torrent is added again while an action on the same torrent is still running
 	This torrent is busy. Wait for its current operation to finish before adding it again.	This torrent is busy. Wait for its current operation to finish before adding it again.
@@ -9058,7 +9060,7 @@
 	Trusted networks	Trusted networks
 #. web interface text in remote/web/settings.js
 	Trusted reverse proxies	Trusted reverse proxies
-#. text in android/selfupdate.rs; text in a dialog box; text in phonebrowser.rs; text in videophone.rs; web interface text in remote/web/index.html; web interface text in remote/web/core.js
+#. text in android/selfupdate.rs; text in a dialog box; text in phonebrowser.rs; text in videophone.rs; web interface text in remote/web/index.html; web interface text in remote/web/add.js; web interface text in remote/web/core.js
 #. the phone's Add a link sheet: looks at the address again after it failed
 #. the phone's browser: a button, try loading the page again
 	Try again	Try again

@@ -3,6 +3,17 @@
 use super::super::*;
 use super::additions::{PendingTorrent, source_hash};
 
+/// A torrent file's path for the page: components joined with '/', invalid Unicode replaced.
+pub(super) fn torrent_ui_path(path: &std::path::Path) -> String {
+    path.components()
+        .filter_map(|part| match part {
+            std::path::Component::Normal(part) => Some(part.to_string_lossy().into_owned()),
+            _ => None,
+        })
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
 impl App {
     /// Its file is being moved, by the web's own move or the desktop's.
     pub(in crate::app) fn web_busy(&self, id: u64) -> bool {
@@ -136,6 +147,11 @@ impl App {
                 return serde_json::json!({ "error": "not-a-torrent", "code": "not-a-torrent" });
             }
         };
+        let duplicate = self
+            .items
+            .iter()
+            .find(|i| i.torrent.as_ref().is_some_and(|t| t.hash == meta.info_hash))
+            .map(|i| i.id);
         let chosen =
             crate::filematch::Excluded::new(&self.settings.torrent_excluded).chosen(&meta.files);
         let files: Vec<serde_json::Value> = meta
@@ -147,7 +163,7 @@ impl App {
             .map(|(index, f)| {
                 serde_json::json!({
                     "index": index,
-                    "path": f.path,
+                    "path": torrent_ui_path(&f.path),
                     "size": f.size,
                     "selected": chosen.get(index).copied().unwrap_or(false),
                 })
@@ -158,6 +174,7 @@ impl App {
             "hash": meta.info_hash,
             "size": meta.total(),
             "files_truncated": meta.files.len() > 10000,
+            "duplicate": duplicate,
             "files": files,
         })
     }
@@ -244,5 +261,25 @@ impl App {
             },
             false,
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn torrent_ui_paths_use_forward_slashes() {
+        let path = std::path::Path::new("folder").join("sub").join("file.bin");
+        assert_eq!(torrent_ui_path(&path), "folder/sub/file.bin");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn torrent_ui_paths_replace_invalid_unicode() {
+        use std::os::windows::ffi::OsStringExt;
+        let bad = std::ffi::OsString::from_wide(&[0x66, 0x6f, 0xD800, 0x2e, 0x62, 0x69, 0x6e]);
+        let path = std::path::PathBuf::from("folder").join(bad);
+        assert_eq!(torrent_ui_path(&path), "folder/fo\u{FFFD}.bin");
     }
 }

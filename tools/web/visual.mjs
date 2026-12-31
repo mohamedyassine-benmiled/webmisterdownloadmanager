@@ -88,6 +88,20 @@ function seed(state, url) {
 const preview = await startPreview(0, { seed });
 const browser = await chromium.launch({ headless: true });
 const compare = await browser.newPage();
+const cspFailures = [];
+async function watchCsp(context, page, label) {
+  await context.addInitScript(() => {
+    window.__cspViolations = [];
+    document.addEventListener('securitypolicyviolation', (e) => window.__cspViolations.push(e.violatedDirective + ' ' + e.blockedURI));
+  });
+  page.on('console', (msg) => { const text = msg.text(); if (/content security policy|refused to .* because it violates/i.test(text)) cspFailures.push(`${label}: ${text}`); });
+}
+async function collectCsp(page, label) {
+  try {
+    const events = await page.evaluate(() => window.__cspViolations || []);
+    for (const event of events) cspFailures.push(`${label}: ${event}`);
+  } catch { /* page gone */ }
+}
 
 const ready = async (page) => { await page.locator('#tbody tr').first().waitFor({ state: 'visible' }); await page.waitForTimeout(150); };
 const openRow = async (page, text, timeout = 4000) => {
@@ -261,6 +275,7 @@ for (const file of files) {
   const context = await browser.newContext({ viewport: size, colorScheme: theme === 'dark' ? 'dark' : 'light' });
   await context.addInitScript((t) => { try { localStorage.setItem('mdm-ui-theme', t); } catch (e) { /* about:blank */ } }, theme);
   const page = await context.newPage();
+  await watchCsp(context, page, file);
   if (spec.clock && page.clock && page.clock.install) await page.clock.install({ time: spec.clock });
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(e.stack || e.message));
@@ -288,6 +303,7 @@ for (const file of files) {
     results.push({ file, status: 'error', viewport: `${size.width}x${size.height}`, error: String(e && e.message || e), note: '' });
     console.log(`error ${file}: ${e && e.message || e}`);
   } finally {
+    await collectCsp(page, file);
     await context.close();
   }
 }
@@ -359,6 +375,7 @@ for (const [file, geo] of Object.entries(GEOMETRY)) {
   const rctx = await browser.newContext({ viewport: size, colorScheme: theme === 'dark' ? 'dark' : 'light' });
   await rctx.addInitScript((t) => { try { localStorage.setItem('mdm-ui-theme', t); } catch (e) { /* about:blank */ } }, theme);
   const rpage = await rctx.newPage();
+  await watchCsp(rctx, rpage, 'geometry ' + file);
   await rpage.goto(preview.url.replace(/\/$/, '/') + setupQuery(file, spec), { waitUntil: 'domcontentloaded' });
   await spec.setup(rpage);
   await rpage.waitForTimeout(250);
@@ -370,6 +387,7 @@ for (const [file, geo] of Object.entries(GEOMETRY)) {
     geometryResults.push(entry);
     console.log(`geometry ${file.slice(0, 2)} ${name}: M=${mRect ? `${mRect.x},${mRect.y} ${mRect.w}x${mRect.h}` : 'missing'} R=${rRect ? `${rRect.x},${rRect.y} ${rRect.w}x${rRect.h}` : 'missing'} d=${diff ? `x${diff.x} y${diff.y} w${diff.w} h${diff.h}` : 'n/a'}${over ? ' **OVER 1px**' : ''}`);
   }
+  await collectCsp(rpage, 'geometry ' + file);
   await mctx.close(); await rctx.close();
 }
 const geoLines = ['# Web UI geometry differences (M vs shipped page)', '', 'Rects are x,y width x height in CSS px. Only rows whose x, y, w or h differs by more than 1 px are listed.', '',
@@ -406,4 +424,5 @@ await compare.close();
 await browser.close();
 await preview.close();
 console.log(`visual: ${captured} captured (${perfect} exact), ${blocked} blocked; report at target/web-redesign/report.md`);
-if (results.some((r) => r.status === 'error')) process.exitCode = 1;
+if (cspFailures.length) console.error(`CSP violations: ${cspFailures.length}\n` + [...new Set(cspFailures)].slice(0, 10).join('\n'));
+if (results.some((r) => r.status === 'error') || cspFailures.length) process.exitCode = 1;

@@ -10,9 +10,19 @@ await mkdir(shots, { recursive: true });
 const preview = await startPreview();
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+await context.addInitScript(() => {
+  window.__cspViolations = [];
+  document.addEventListener('securitypolicyviolation', (e) => window.__cspViolations.push(e.violatedDirective + ' ' + e.blockedURI));
+});
 const page = await context.newPage();
 const errors = [];
+const cspMessages = [];
 page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (msg) => { const text = msg.text(); if (/content security policy|refused to .* because it violates/i.test(text)) cspMessages.push(text); });
+const checkSecurityHeaders = async (response, label) => {
+  const headers = response.headers();
+  for (const [name, value] of Object.entries(preview.securityHeaders)) assert.equal(headers[name.toLowerCase()], value, `${label} header ${name}`);
+};
 let discardPrompts = 0;
 page.on('dialog', (d) => { if (d.message().includes('Discard unsaved')) discardPrompts++; d.accept(); });
 const password = 'correct horse battery staple';
@@ -34,7 +44,10 @@ const loaded = () => page.locator('#tbody tr').first().waitFor({ state: 'visible
 const eventually = async (predicate) => { for (let n = 0; n < 100; n++) { if (await predicate()) return; await new Promise((r) => setTimeout(r, 50)); } throw new Error('Expected fixture state was not reached'); };
 const rowFor = (name) => page.locator('#tbody tr').filter({ hasText: name });
 try {
-  await page.goto(preview.url); await loaded();
+  const first = await page.goto(preview.url); await loaded();
+  await checkSecurityHeaders(first, 'page');
+  await checkSecurityHeaders(await page.request.get(preview.url + 'core.js'), 'asset');
+  await checkSecurityHeaders(await page.request.get(preview.url + 'api/v1/auth/session'), 'api');
   assert.equal(await page.locator('#tbody tr').count(), 5);
   const runningRow = rowFor('sample-debian');
   assert.match(await runningRow.locator('.q-act').getAttribute('aria-label'), /^Pause:/);
@@ -416,6 +429,108 @@ try {
   assert.equal(await page.locator('#add-submit').isDisabled(), true);
   assert.equal(await page.locator('#add-torrent-files').count(), 0);
   check('a torrent that fails inspection says so and cannot be added');
+  // Checklist DOM, focus, scroll and ticks survive snapshots; one click stays fast with 5000 rows.
+  await page.goto(preview.url + '?mode=torrent-many'); await loaded();
+  await page.locator('#btn-add').click();
+  await page.locator('#torrent-file').setInputFiles({ name: 'many.torrent', mimeType: 'application/x-bittorrent', buffer: Buffer.from('de') });
+  await page.locator('#add-torrent-files').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#add-torrent-files input').count(), 300);
+  await page.evaluate(() => {
+    const box = document.querySelector('#add-torrent-files');
+    box.scrollTop = 1200;
+    window.__manyBox = box; window.__manyScroll = box.scrollTop;
+    const a = box.querySelector('input[data-file-index="120"]'), b = box.querySelector('input[data-file-index="121"]');
+    a.click(); b.click(); a.focus({ preventScroll: true });
+  });
+  await page.evaluate(async () => {
+    const snap = await (await fetch('api/v1/downloads')).json();
+    for (let i = 0; i < 5; i++) W.applySnapshot(snap, { structure: true });
+  });
+  const manyState = await page.evaluate(() => {
+    const box = document.querySelector('#add-torrent-files');
+    return {
+      same: box === window.__manyBox, scroll: box.scrollTop, saved: window.__manyScroll,
+      active: document.activeElement && document.activeElement.dataset.fileIndex,
+      a: box.querySelector('input[data-file-index="120"]').checked, b: box.querySelector('input[data-file-index="121"]').checked,
+      total: box.querySelectorAll('input').length
+    };
+  });
+  assert.equal(manyState.same, true, 'snapshot keeps the checklist node');
+  assert.equal(manyState.scroll, manyState.saved, 'snapshot keeps checklist scroll');
+  assert.equal(manyState.active, '120', 'snapshot keeps checkbox focus');
+  assert.equal(manyState.a, false); assert.equal(manyState.b, false); assert.equal(manyState.total, 300);
+  await page.keyboard.press('Escape'); await page.locator('#add-panel').waitFor({ state: 'hidden' });
+  check('snapshots keep the 300-file checklist node, focus, scroll and ticks');
+  await page.goto(preview.url + '?mode=torrent-huge'); await loaded();
+  await page.locator('#btn-add').click();
+  await page.locator('#torrent-file').setInputFiles({ name: 'huge.torrent', mimeType: 'application/x-bittorrent', buffer: Buffer.from('de') });
+  await page.locator('#add-torrent-files').waitFor({ state: 'visible', timeout: 20000 });
+  assert.equal(await page.locator('#add-torrent-files input').count(), 5000);
+  const clickTimes = await page.evaluate(() => {
+    const cb = document.querySelector('#add-torrent-files input[data-file-index="2500"]');
+    const out = [];
+    for (let i = 0; i < 7; i++) { const t = performance.now(); cb.click(); out.push(performance.now() - t); }
+    return out.sort((a, b) => a - b);
+  });
+  assert.ok(clickTimes[3] < 16, `median click is ${clickTimes[3].toFixed(2)} ms`);
+  await page.keyboard.press('Escape'); await page.locator('#add-panel').waitFor({ state: 'hidden' });
+  check('a 5000-file checklist click updates in under 16 ms median');
+  // A failed inspection other than not-a-torrent still lets the owner add with server defaults.
+  await page.goto(preview.url); await loaded();
+  let inspectMode = 'network';
+  await page.route('**/api/v1/torrent/inspect', (route) => {
+    if (inspectMode === 'network') return route.abort('failed');
+    if (inspectMode === 'busy') return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'busy', code: 'busy' }) });
+    return route.continue();
+  });
+  await page.locator('#btn-add').click();
+  await page.locator('#torrent-file').setInputFiles({ name: 'retry.torrent', mimeType: 'application/x-bittorrent', buffer: Buffer.from('de') });
+  await eventually(async () => (await page.locator('#add-panel').textContent()).includes('Try again'));
+  assert.equal(await page.locator('#add-submit').isEnabled(), true);
+  inspectMode = 'busy'; await page.locator('#add-inspect-retry').click();
+  await eventually(async () => (await page.locator('#add-panel').textContent()).includes('busy'));
+  assert.equal(await page.locator('#add-submit').isEnabled(), true);
+  inspectMode = 'ok'; await page.locator('#add-inspect-retry').click();
+  await page.locator('#add-torrent-files').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#add-inspect-retry').count(), 0);
+  await page.keyboard.press('Escape'); await page.locator('#add-panel').waitFor({ state: 'hidden' });
+  inspectMode = 'network'; await page.locator('#btn-add').click();
+  await page.locator('#torrent-file').setInputFiles({ name: 'retry.torrent', mimeType: 'application/x-bittorrent', buffer: Buffer.from('de') });
+  await eventually(async () => (await page.locator('#add-panel').textContent()).includes('Try again'));
+  await page.locator('#add-submit').click(); await page.locator('#add-panel').waitFor({ state: 'hidden' });
+  assert.equal('files' in preview.requests.filter((r) => r.path === '/api/v1/torrent').at(-1).query, false, 'failed inspection adds without files');
+  await page.unroute('**/api/v1/torrent/inspect');
+  check('failed inspection (network or busy) offers Try again and still allows adding without files; not-a-torrent stays disabled');
+  // Folder indentation and duplicate handling from the inspect answer.
+  await page.goto(preview.url + '?mode=torrent-inspect-duplicate'); await loaded();
+  await page.locator('#btn-add').click();
+  await page.locator('#torrent-file').setInputFiles({ name: 'duplicate.torrent', mimeType: 'application/x-bittorrent', buffer: Buffer.from('de') });
+  await eventually(async () => (await page.locator('#add-panel').textContent()).includes('This torrent is already in the list'));
+  assert.equal(await page.locator('#add-submit').isDisabled(), true);
+  const openDownload = page.locator('#add-panel button').filter({ hasText: 'Open download' });
+  assert.equal(await openDownload.count(), 1);
+  await openDownload.click();
+  await page.locator('#details').waitFor({ state: 'visible' });
+  await page.locator('#add-panel').waitFor({ state: 'hidden' });
+  await page.locator('#close-details').click(); await page.locator('#details').waitFor({ state: 'hidden' });
+  check('a duplicate inspect answer disables adding and opens the existing download');
+  // All files ticked when the server defaults were all ticked: no files query.
+  await page.goto(preview.url + '?mode=torrent-inspect-all'); await loaded();
+  await page.locator('#btn-add').click();
+  await page.locator('#torrent-file').setInputFiles({ name: 'all.torrent', mimeType: 'application/x-bittorrent', buffer: Buffer.from('de') });
+  await page.locator('#add-torrent-files').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#add-torrent-files input:checked').count(), 3);
+  await page.locator('#add-submit').click(); await page.locator('#add-panel').waitFor({ state: 'hidden' });
+  assert.equal('files' in preview.requests.filter((r) => r.path === '/api/v1/torrent').at(-1).query, false, 'all defaults ticked omits files');
+  check('an unchanged all-files selection omits the files query round trip');
+  await page.goto(preview.url); await loaded();
+  await page.locator('#btn-add').click();
+  await page.locator('#torrent-file').setInputFiles({ name: 'nested.torrent', mimeType: 'application/x-bittorrent', buffer: Buffer.from('de') });
+  await page.locator('#add-torrent-files').waitFor({ state: 'visible' });
+  const pads = await page.locator('#add-torrent-files label').evaluateAll((els) => els.map((e) => getComputedStyle(e).paddingInlineStart));
+  assert.deepEqual(pads, ['8px', '8px', '28px'], 'folder nesting is indented like the mock-up');
+  await page.keyboard.press('Escape'); await page.locator('#add-panel').waitFor({ state: 'hidden' });
+  check('torrent checklist folders are indented like the mock-up');
   await page.goto(preview.url); await loaded();
   await page.locator('#btn-add').click(); await page.locator('#add-text').fill('https://downloads.example.test/debian.iso'); await page.locator('#add-form [type="submit"]').click();
   await page.locator('#duplicate-dialog').waitFor({ state: 'visible' }); await screenshot('duplicate-link-confirmation');
@@ -1135,6 +1250,8 @@ try {
   await page.locator('.th-sort[data-col="eta"]').click(); assert.deepEqual(await fits(), []);
   check('RTL size, speed and time columns and the header speed fit without truncation or overlap');
 
+  assert.deepEqual(cspMessages, [], 'CSP console messages: ' + JSON.stringify(cspMessages.slice(0, 5)));
+  assert.deepEqual(await page.evaluate(() => window.__cspViolations || []), [], 'CSP securitypolicyviolation events');
   assert.deepEqual(errors, [], 'no uncaught browser errors');
   console.log(`web: ${checks} checks passed; screenshots in target/web-shots`);
 } finally { await context.close(); await browser.close(); await preview.close(); }

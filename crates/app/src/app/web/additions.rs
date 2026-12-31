@@ -571,7 +571,11 @@ mod tests {
     fn torrent_bytes(files: &[(&str, u64)]) -> Vec<u8> {
         let mut t = b"d4:infod5:filesl".to_vec();
         for (name, len) in files {
-            t.extend(format!("d6:lengthi{len}e4:pathl{}:{}ee", name.len(), name).bytes());
+            t.extend(format!("d6:lengthi{len}e4:pathl").bytes());
+            for part in name.split('/') {
+                t.extend(format!("{}:{part}", part.len()).bytes());
+            }
+            t.extend(b"ee");
         }
         t.extend(b"e4:name4:test12:piece lengthi16384e6:pieces20:");
         t.extend([0u8; 20]);
@@ -628,7 +632,7 @@ mod tests {
     fn inspect_lists_files_with_excluded_names_unticked_and_rejects_garbage() {
         let dir = tempfile::tempdir().unwrap();
         let mut app = web_app(&["*.lnk"], &dir);
-        let bytes = torrent_bytes(&[("video.mkv", 700), ("video.mkv.lnk", 1)]);
+        let bytes = torrent_bytes(&[("video.mkv", 700), ("folder/video.mkv.lnk", 1)]);
         let inspect = |app: &mut App, bytes: Vec<u8>, owner: bool| {
             let answer = app.web_answer(&mdm_ipc::Command {
                 remote: true,
@@ -649,8 +653,10 @@ mod tests {
         assert_eq!(files[0]["size"], 700);
         assert_eq!(files[0]["selected"], true);
         assert_eq!(files[1]["index"], 1);
+        assert_eq!(files[1]["path"], "folder/video.mkv.lnk");
         assert_eq!(files[1]["selected"], false, "excluded names start unticked");
         assert_eq!(body["files_truncated"], false);
+        assert!(body["duplicate"].is_null());
         // Garbage, missing bytes, and a non-owner request.
         assert_eq!(
             inspect(&mut app, b"not a torrent".to_vec(), true)["code"],
@@ -667,7 +673,36 @@ mod tests {
         )
         .unwrap();
         assert_eq!(answer["code"], "not-a-torrent");
-        assert_eq!(inspect(&mut app, bytes, false)["code"], "owner-required");
+        assert_eq!(
+            inspect(&mut app, bytes.clone(), false)["code"],
+            "owner-required"
+        );
+        // Once the same torrent is in the list, inspect names that entry.
+        let request = app.web.additions.begin().unwrap();
+        app.remote_torrents.push(crate::remote::Lookup {
+            request_id: request.clone(),
+            queue_name: Some("Main download queue".into()),
+            slot: std::sync::Arc::new(std::sync::Mutex::new(Some(Ok(mdm_torrent::inspect(
+                &bytes,
+            )
+            .unwrap())))),
+            category: None,
+            queue: Some(0),
+            start: false,
+            from_magnet: false,
+            dir: None,
+            files: Some(vec![0]),
+            group: None,
+            tell: false,
+            aria2: None,
+        });
+        app.poll_remote_torrents();
+        assert_eq!(
+            app.web.additions.status(&request).unwrap()["state"],
+            "added"
+        );
+        let again = inspect(&mut app, bytes, true);
+        assert_eq!(again["duplicate"], 1);
     }
 
     #[test]

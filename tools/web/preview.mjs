@@ -7,6 +7,22 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const password = 'correct horse battery staple';
+// Read the CSP text from the real server (src/http.rs) so the simulator and the app cannot drift.
+function serverCsp() {
+  const source = read('crates/remote/src/http.rs');
+  const match = /header::CONTENT_SECURITY_POLICY,\s*"((?:[^"\\]|\\.)*)"/s.exec(source);
+  if (!match) throw new Error('CSP text missing from crates/remote/src/http.rs');
+  return match[1].replace(/\\\r?\n\s*/g, '');
+}
+const SECURITY_HEADERS = {
+  'Content-Security-Policy': serverCsp(),
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Cache-Control': 'no-store',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+};
 const decode = (s) => s.replace(/\\([\\nt])/g, (_, c) => ({ n: '\n', t: '\t', '\\': '\\' })[c]);
 function translations(lang) {
   const texts = {};
@@ -66,6 +82,7 @@ export async function startPreview(port = 0, options = {}) {
   const config = () => ({ revision: String(state.revision), fields: state.definitions, values: state.values, categories: state.categories, queues: state.queues, server: { version: 'synthetic-fixture', downloads_root: '/downloads', timezone: 'Etc/UTC' } });
   const security = () => ({ revision: state.revision, username: state.username, policy: state.policy, bans: {} });
   const server = http.createServer(async (req, res) => {
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
     const url = new URL(req.url, 'http://127.0.0.1');
     const path = url.pathname.replace(/^\/mdm\//, '/');
     const send = (value, status = 200) => { res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(value)); };
@@ -127,12 +144,25 @@ export async function startPreview(port = 0, options = {}) {
     if (path === '/api/v1/torrent/inspect') {
       if (!state.owner) { fail('owner-login-required', 403); return; }
       if (state.mode === 'torrent-inspect-error') { fail('not-a-torrent', 400); return; }
+      if (state.mode === 'torrent-inspect-busy') { fail('busy', 503); return; }
+      if (state.mode === 'torrent-many' || state.mode === 'torrent-huge') {
+        const count = state.mode === 'torrent-huge' ? 5000 : 300;
+        const files = Array.from({ length: count }, (_, i) => ({ index: i, path: `folder-${Math.floor(i / 50)}/file-${i}.bin`, size: 1024 + i, selected: true }));
+        send({ name: 'large-dataset', hash: '1'.repeat(40), size: files.reduce((n, f) => n + f.size, 0), files_truncated: false, duplicate: null, files }); return;
+      }
       const mb = 1024 * 1024;
+      if (state.mode === 'torrent-inspect-duplicate') {
+        send({
+          name: 'sample-dataset', hash: '0123456789abcdef0123456789abcdef01234567', size: 4096, files_truncated: false, duplicate: 1,
+          files: [{ index: 0, path: 'sample-dataset/readme.txt', size: 4096, selected: true }],
+        }); return;
+      }
+      const allSelected = state.mode === 'torrent-inspect-all';
       send({
-        name: 'sample-dataset', hash: '0123456789abcdef0123456789abcdef01234567', size: 4096 + 640 * mb + 12 * mb, files_truncated: false,
+        name: 'sample-dataset', hash: '0123456789abcdef0123456789abcdef01234567', size: 4096 + 640 * mb + 12 * mb, files_truncated: false, duplicate: null,
         files: [
           { index: 0, path: 'sample-dataset/readme.txt', size: 4096, selected: true },
-          { index: 1, path: 'sample-dataset/measurements-2026.csv', size: 640 * mb, selected: false },
+          { index: 1, path: 'sample-dataset/measurements-2026.csv', size: 640 * mb, selected: allSelected },
           { index: 2, path: 'sample-dataset/images/overview.png', size: 12 * mb, selected: true },
         ],
       }); return;
@@ -232,7 +262,7 @@ export async function startPreview(port = 0, options = {}) {
     fail('not-found', 404);
   });
   await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve));
-  return { url: `http://127.0.0.1:${server.address().port}/mdm/`, requests, state: () => state, delayNextOperation: (op, ms) => { delayed = { op, ms }; }, close: () => new Promise((resolve) => server.close(resolve)) };
+  return { url: `http://127.0.0.1:${server.address().port}/mdm/`, requests, state: () => state, securityHeaders: SECURITY_HEADERS, delayNextOperation: (op, ms) => { delayed = { op, ms }; }, close: () => new Promise((resolve) => server.close(resolve)) };
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const preview = await startPreview(8767); console.log('Synthetic workspace: ' + preview.url);

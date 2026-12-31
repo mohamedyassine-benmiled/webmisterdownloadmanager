@@ -32,10 +32,23 @@ function torrentRanges(indexes) {
   if (start !== null) parts.push(start === prev ? String(start) : start + '-' + prev);
   return parts.join(',');
 }
+function torrentRetryable(tl) {
+  return !!(tl && !tl.loading && tl.error && tl.error.code !== 'not-a-torrent');
+}
 function torrentCanAdd(tl) {
-  if (!tl || tl.loading || tl.error || !tl.info) return false;
+  if (!tl || tl.loading) return false;
+  if (tl.error) return tl.error.code !== 'not-a-torrent';
+  if (!tl.info) return false;
+  if (tl.info.duplicate != null) return false;
   if (tl.info.files_truncated) return true;
   return torrentSelected(tl).length > 0;
+}
+function torrentPathDepth(info, path) {
+  var p = String(path || '').replace(/\\/g, '/');
+  var prefix = info && info.name ? String(info.name).replace(/\\/g, '/') + '/' : '';
+  if (prefix && p.indexOf(prefix) === 0) p = p.slice(prefix.length);
+  var parts = p.split('/').filter(Boolean);
+  return Math.max(0, parts.length - 1);
 }
 
 function detectAdd(text, file) {
@@ -96,48 +109,92 @@ function buildAdd() {
     main.disabled = !enabled || W.state.offline;
   }
   function startLookup(file) {
-    var tl = { file: file, loading: true, info: null, error: null, checks: {} };
+    var tl = { id: ++addSeq, file: file, loading: true, info: null, error: null, checks: {}, boxes: null, view: null, version: 0, defaultsAll: false };
     torrentLookup = tl;
     (async function () {
       try {
         var info = await api('v1/torrent/inspect', { body: await file.arrayBuffer(), headers: { 'Content-Type': 'application/x-bittorrent' } });
         if (torrentLookup !== tl) return;
-        tl.loading = false; tl.info = info;
+        tl.loading = false; tl.info = info; tl.version++;
+        tl.defaultsAll = !!(info.files && info.files.length && info.files.every(function (f) { return !!f.selected; }));
         (info.files || []).forEach(function (f) { tl.checks[f.index] = !!f.selected; });
       } catch (e) {
         if (torrentLookup !== tl) return;
-        tl.loading = false; tl.error = e;
+        tl.loading = false; tl.error = e; tl.version++;
       }
       if (dlg.open) render();
     })();
     return tl;
   }
   function paintTorrentSummary(tl) {
-    var out = detectBox.querySelector('#add-sel-summary');
+    var out = tl && tl.view && tl.view.summary;
     if (!out || !tl || !tl.info) return;
     var files = tl.info.files || [];
-    var picked = files.filter(function (f) { return !!tl.checks[f.index]; });
-    var sum = picked.reduce(function (n, f) { return n + (f.size || 0); }, 0);
-    out.textContent = F('{selected} of {total} files selected · {size}', { selected: picked.length, total: files.length, size: W.fmtSize(sum) });
+    var picked = 0, sum = 0;
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      if (tl.checks[f.index]) { picked++; sum += f.size || 0; }
+    }
+    out.textContent = F('{selected} of {total} files selected · {size}', { selected: picked, total: files.length, size: W.fmtSize(sum) });
   }
-  function paintTorrentBox(tl) {
-    if (!tl || !tl.info) return;
-    (tl.info.files || []).forEach(function (f) {
-      var box = detectBox.querySelector('input[data-file-index="' + f.index + '"]');
-      if (box) box.checked = !!tl.checks[f.index];
-    });
-    paintTorrentSummary(tl);
+  function paintTorrentButton(tl) {
     on = torrentCanAdd(tl);
     if (addUi) addUi.ready = on;
     paintButton();
   }
+  function setAllTorrent(tl, value) {
+    tl.boxes.forEach(function (box, index) { box.checked = value; tl.checks[index] = value; });
+    paintTorrentSummary(tl);
+    paintTorrentButton(tl);
+  }
+  function buildTorrentView(tl, removeBtn) {
+    var box = W.el('div', { class: 'checklist', id: 'add-torrent-files', role: 'group', 'aria-label': T('Files') });
+    tl.boxes = new Map();
+    (tl.info.files || []).forEach(function (f) {
+      var cb = W.el('input', { type: 'checkbox', 'data-file-index': String(f.index), checked: !!tl.checks[f.index] });
+      tl.boxes.set(f.index, cb);
+      cb.addEventListener('change', function () {
+        tl.checks[f.index] = cb.checked;
+        paintTorrentSummary(tl);
+        paintTorrentButton(tl);
+      });
+      var depth = torrentPathDepth(tl.info, f.path);
+      var label = W.el('label', depth ? { style: 'padding-inline-start:' + (8 + depth * 20) + 'px' } : null, cb,
+        W.el('span', { class: 'cl-name', dir: 'auto', text: f.path, title: f.path }),
+        W.el('bdi', { class: 'cl-size', dir: 'ltr', text: W.fmtSize(f.size) }));
+      box.appendChild(label);
+    });
+    var summary = W.el('span', { class: 'detect-sub', id: 'add-sel-summary' });
+    var row = W.el('div', { class: 'add-row' },
+      W.el('button', { type: 'button', class: 'btn-link', id: 'add-select-all', text: T('Select all'), onclick: function () { setAllTorrent(tl, true); } }),
+      W.el('button', { type: 'button', class: 'btn-link', id: 'add-select-none', text: T('Select none'), onclick: function () { setAllTorrent(tl, false); } }),
+      summary, W.el('span', { class: 'grow' }), removeBtn);
+    tl.view = { nodes: [box, row], box: box, summary: summary };
+    paintTorrentSummary(tl);
+    return tl.view.nodes;
+  }
+  function torrentDetectKey(d, chosenFile, tl) {
+    return [owner ? 'o' : 'v', d.type, d.name || '', d.url || '',
+      chosenFile ? (chosenFile.name + ':' + chosenFile.size + ':' + chosenFile.lastModified) : '', tl ? tl.id + ':' + tl.version : ''].join('\n');
+  }
+  var renderedSig = null;
   function render() {
     var d = detectAdd(area.value, chosenFile);
+    var torrentOwner = d.type === 'torrent' && chosenFile && owner;
+    var tl = torrentOwner ? (torrentLookup && torrentLookup.file === chosenFile ? torrentLookup : startLookup(chosenFile)) : null;
     lastDet = d;
-    W.clear(detectBox);
-    detectBox.hidden = d.type === 'none';
     discard.hidden = !(area.value || chosenFile);
     syncOptions();
+    var sig = torrentDetectKey(d, chosenFile, tl);
+    if (sig === renderedSig && detectBox.childNodes.length > 0) {
+      on = d.type === 'invalid' || d.type === 'many' || d.type === 'none' ? false : torrentOwner ? torrentCanAdd(tl) : true;
+      paintButton();
+      if (addUi) addUi.ready = on;
+      return;
+    }
+    renderedSig = sig;
+    W.clear(detectBox);
+    detectBox.hidden = d.type === 'none';
     if (d.type === 'invalid') {
       detectBox.appendChild(W.el('div', { class: 'detect-head' }, W.icon('warning'),
         W.el('div', { class: 'grow' }, W.el('div', { class: 'detect-title', text: T('Not an address yet') }), W.el('div', { class: 'detect-sub', text: T('Enter a link that starts with http, https, ftp or magnet.') }))));
@@ -163,31 +220,26 @@ function buildAdd() {
         ? W.el('button', { type: 'button', class: 'btn-link', text: T('Remove file'), onclick: function () { chosenFile = null; torrentLookup = null; fileInput.value = ''; render(); area.focus(); } })
         : null;
       if (d.type === 'torrent' && chosenFile && owner) {
-        var tl = torrentLookup && torrentLookup.file === chosenFile ? torrentLookup : startLookup(chosenFile);
         if (tl.loading) {
           detectBox.appendChild(W.el('div', { class: 'detect-sub', text: T('Reading the torrent...') }));
         } else if (tl.error) {
-          detectBox.appendChild(W.el('div', { class: 'detect-sub add-error', text: message(tl.error) }));
+          if (torrentRetryable(tl)) {
+            detectBox.appendChild(W.el('div', { class: 'add-row' },
+              W.el('span', { class: 'detect-sub add-error', text: message(tl.error) }),
+              W.el('button', { type: 'button', class: 'btn-link', id: 'add-inspect-retry', text: T('Try again'), onclick: function () { startLookup(chosenFile); render(); } })));
+          } else {
+            detectBox.appendChild(W.el('div', { class: 'detect-sub add-error', text: message(tl.error) }));
+          }
         } else if (tl.info) {
-          if (tl.info.files_truncated) {
+          if (tl.info.duplicate != null) {
+            detectBox.appendChild(W.el('div', { class: 'add-row' },
+              W.el('span', { class: 'detect-sub', text: T('This torrent is already in the list') }),
+              W.el('button', { type: 'button', class: 'btn btn-small', id: 'add-open-duplicate', text: T('Open download'), onclick: function () { var id = tl.info.duplicate; closeAdd(); W.openWindow(id); } })));
+          } else if (tl.info.files_truncated) {
             detectBox.appendChild(W.el('div', { class: 'detect-sub', text: T('This torrent has too many files to choose here; it will be added with its default file selection.') }));
           } else {
-            var box = W.el('div', { class: 'checklist', id: 'add-torrent-files', role: 'group', 'aria-label': T('Files') });
-            (tl.info.files || []).forEach(function (f) {
-              var cb = W.el('input', { type: 'checkbox', 'data-file-index': String(f.index), checked: !!tl.checks[f.index] });
-              cb.addEventListener('change', function () { tl.checks[f.index] = cb.checked; paintTorrentBox(tl); });
-              box.appendChild(W.el('label', null, cb,
-                W.el('span', { class: 'cl-name', dir: 'auto', text: f.path, title: f.path }),
-                W.el('bdi', { class: 'cl-size', dir: 'ltr', text: W.fmtSize(f.size) })));
-            });
-            detectBox.appendChild(box);
-            var all = tl.info.files || [];
-            detectBox.appendChild(W.el('div', { class: 'add-row' },
-              W.el('button', { type: 'button', class: 'btn-link', id: 'add-select-all', text: T('Select all'), onclick: function () { all.forEach(function (f) { tl.checks[f.index] = true; }); paintTorrentBox(tl); } }),
-              W.el('button', { type: 'button', class: 'btn-link', id: 'add-select-none', text: T('Select none'), onclick: function () { all.forEach(function (f) { tl.checks[f.index] = false; }); paintTorrentBox(tl); } }),
-              W.el('span', { class: 'detect-sub', id: 'add-sel-summary' }),
-              W.el('span', { class: 'grow' }), removeBtn));
-            paintTorrentSummary(tl);
+            var nodes = tl.view ? tl.view.nodes : buildTorrentView(tl, removeBtn);
+            nodes.forEach(function (n) { detectBox.appendChild(n); });
           }
         }
         on = torrentCanAdd(tl);
@@ -237,7 +289,11 @@ function buildAdd() {
         if (file) {
           var query = new URLSearchParams({ category: category, queue: queue, start: String(startNow) });
           var tl = owner && torrentLookup && torrentLookup.file === file ? torrentLookup : null;
-          if (tl && tl.info && !tl.info.files_truncated) query.set('files', torrentRanges(torrentSelected(tl)));
+          if (tl && tl.info && !tl.info.files_truncated && tl.info.duplicate == null) {
+            var picked = torrentSelected(tl);
+            var allPicked = picked.length === (tl.info.files || []).length;
+            if (!(allPicked && tl.defaultsAll)) query.set('files', torrentRanges(picked));
+          }
           result = await api('v1/torrent?' + query, { body: await file.arrayBuffer(), headers: { 'Content-Type': 'application/x-bittorrent' } });
         } else if (owner) {
           result = await manage({ op: 'download.add', url: url, category: category, queue: queue, start: startNow });

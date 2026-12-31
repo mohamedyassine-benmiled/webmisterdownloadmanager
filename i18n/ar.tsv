@@ -14322,3 +14322,5 @@ menu	Text &under the icons	النص &أسفل الرموز
 	Using the existing download.	يُستخدم التنزيل الموجود.
 #, machine
 	Who can use this web interface.	من يمكنه استخدام واجهة الويب هذه.
+#, machine
+	This torrent is already in the list	هذا التورنت موجود بالفعل في القائمة

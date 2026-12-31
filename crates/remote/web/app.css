@@ -1,4 +1,6 @@
 /* Workspace additions on top of the approved styles: login, notices, real management forms and dialogs. */
+.panel-content { display: contents; }
+.panel-content[hidden] { display: none; }
 
 /* ---------- Add dialog layout: same top as the mock-up, footer at the phone bottom ---------- */
 #add-form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
