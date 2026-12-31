@@ -12,7 +12,16 @@ const preview = await startPreview();
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 940 }, deviceScaleFactor: 1 });
 const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+page.on('dialog', (d) => d.accept());
 const captures = [];
+const menuItem = (text) => page.locator('dialog.menu .mi').filter({ hasText: text }).first();
+const rowFor = (name) => page.locator('#tbody tr').filter({ hasText: name });
+const listReady = () => page.locator('#tbody tr').first().waitFor({ state: 'visible' });
+async function selectTheme(label) {
+  await page.locator('#btn-account').click();
+  await menuItem('Theme').click();
+  await menuItem(label).click();
+}
 async function capture(name, subject, selector = null) {
   await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); });
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -24,62 +33,68 @@ async function capture(name, subject, selector = null) {
     viewport: page.viewportSize(), origin: 'Unretouched Chromium screenshot of the shipped Web UI against tools/web/preview.mjs. All transfers are synthetic, as labeled in the image.' });
 }
 try {
-  await page.goto(preview.url); await page.locator('#downloads-table').waitFor({ state: 'visible' });
-  await page.locator('#theme').selectOption('light');
+  await page.goto(preview.url); await listReady();
+  await selectTheme('Light');
   assert.equal(await page.title(), 'Webmister Download Manager');
   await capture('workspace-light', 'Downloads, categories and persistent queue toolbar, light theme');
-  await page.locator('#theme').selectOption('dark');
+  await selectTheme('Dark');
   await capture('workspace-dark', 'Same workspace, dark theme');
-  await page.locator('#theme').selectOption('light');
-  await page.locator('#download-list tr').filter({ hasText: 'sample-debian' }).locator('.file-source').click();
-  await page.locator('#detail-connections tr').first().waitFor();
+  await selectTheme('Light');
+  await rowFor('sample-debian').locator('.filename').click();
+  await page.locator('#details').waitFor({ state: 'visible' });
+  await page.waitForFunction(() => document.querySelectorAll('#detail-connections tr').length === 6);
   await capture('download-details', 'Desktop-familiar progress dialog with connection details', '#details');
   await page.locator('#close-details').click();
-  await page.goto(preview.url + '?mode=torrent'); await page.locator('#downloads-table').waitFor({ state: 'visible' });
-  await page.locator('#download-list tr').filter({ hasText: 'sample-open-data' }).locator('.file-source').click();
+  await page.locator('#details').waitFor({ state: 'hidden' });
+  await page.goto(preview.url + '?mode=torrent'); await listReady();
+  await rowFor('sample-open-data').locator('.filename').click();
+  await page.locator('#details').waitFor({ state: 'visible' });
   await page.locator('#detail-tab-torrent').click();
+  await page.locator('#torrent-files').waitFor({ state: 'visible' });
   await capture('torrent-files', 'Post-add torrent file selection and verification details', '#details');
   await page.locator('#close-details').click();
-  await page.goto(preview.url); await page.locator('#downloads-table').waitFor({ state: 'visible' });
-  await page.locator('#show-add').click();
-  await page.locator('#url').fill('https://downloads.example.test/sample-project-assets.zip');
+  await page.locator('#details').waitFor({ state: 'hidden' });
+  await page.goto(preview.url); await listReady();
+  await page.locator('#btn-add').click();
+  await page.locator('#add-text').fill('https://downloads.example.test/sample-project-assets.zip');
+  await page.locator('#add-panel').waitFor({ state: 'visible' });
   await capture('add-url', 'Add a synthetic public download link', '#add-panel');
-  await page.locator('#add-tab-torrent').click();
-  await page.locator('#url').fill('magnet:?xt=urn:btih:0123456789012345678901234567890123456789');
+  await page.locator('#add-text').fill('magnet:?xt=urn:btih:0123456789012345678901234567890123456789');
   await capture('add-torrent', 'Add a synthetic magnet or choose a torrent file', '#add-panel');
-  await page.locator('#dismiss-add').click();
+  await page.keyboard.press('Escape');
+  await page.locator('#add-panel').waitFor({ state: 'hidden' });
   await page.setViewportSize({ width: 1440, height: 1600 });
-  for (const [view, name, subject] of [
-    ['settings', 'settings-downloads', 'Supported application settings with synthetic server defaults'],
+  for (const [section, name, subject] of [
+    ['downloads', 'settings-downloads', 'Supported application settings with synthetic server defaults'],
     ['security', 'settings-security', 'Owner authentication and session policy with synthetic values'],
     ['devices', 'devices', 'Device pairing controls and a synthetic extension device'],
     ['queues', 'queues', 'Queue concurrency and a synthetic overnight schedule'],
     ['categories', 'categories', 'Category and bounded server folder controls with synthetic values'],
   ]) {
-    await page.locator(`[data-page="${view}"]`).first().click();
-    await page.locator(`[data-view="${view}"]`).waitFor({ state: 'visible' });
-    await page.locator('#section-loading').waitFor({ state: 'hidden' });
-    if (view === 'settings') await page.locator('#settings-fields input').first().waitFor();
-    if (view === 'devices') await page.locator('#device-list').getByText('Synthetic Firefox extension').waitFor();
-    if (view === 'queues') {
+    await page.locator('#btn-settings').click();
+    await page.locator(`#sidebar [data-section="${section}"]`).click();
+    await page.locator('#view-settings').waitFor({ state: 'visible' });
+    if (section === 'downloads') await page.locator('#settings-form').waitFor({ state: 'visible' });
+    if (section === 'security') await page.locator('#auth-settings-form').waitFor({ state: 'visible' });
+    if (section === 'devices') await page.locator('#device-list').getByText('Synthetic Firefox extension').waitFor();
+    if (section === 'queues') {
       await page.locator('#new-queue').click();
       await page.locator('#queue-name').fill('Synthetic overnight downloads');
       await page.locator('#queue-concurrency').fill('2');
-      await page.locator('#queue-start').fill('01:00:00');
-      await page.locator('#queue-stop').fill('06:00:00');
+      await page.locator('#queue-start').fill('01:00');
+      await page.locator('#queue-stop').fill('06:00');
     }
-    if (view === 'categories') {
+    if (section === 'categories') {
       await page.locator('#new-category').click();
       await page.locator('#category-name').fill('Synthetic archives');
       await page.locator('#category-types').fill('ZIP 7Z TAR GZ');
       await page.locator('#category-folder').fill('Archives');
     }
-    const selector = view === 'settings' ? '#settings-fields fieldset:first-child'
-      : view === 'security' ? '#auth-settings-form' : '#management-dialog';
-    await capture(name, subject, selector);
-    await page.locator('#close-management').click();
+    await capture(name, subject, '#view-settings');
+    await page.locator('#sidebar .side-back').click();
+    await page.locator('#view-settings').waitFor({ state: 'hidden' });
   }
-  await page.goto(preview.url); await page.locator('#downloads-table').waitFor({ state: 'visible' });
+  await page.goto(preview.url); await listReady();
   await page.setViewportSize({ width: 390, height: 844 });
   await capture('workspace-mobile', 'Downloads workspace on a narrow mobile viewport');
   assert.deepEqual(errors, []);

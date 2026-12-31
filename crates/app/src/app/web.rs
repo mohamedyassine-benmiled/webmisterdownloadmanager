@@ -468,8 +468,13 @@ impl App {
                  "folder": transfers::relative_folder(&self.downloads, &folder), "types": if let Category::Custom(id) = c { model::custom(id).map(|c| c.types).unwrap_or_default() } else { String::new() } })
         }).collect::<Vec<_>>();
         let mut h = std::collections::hash_map::DefaultHasher::new();
-        // Runtime queue state isn't part of the configuration revision.
-        serde_json::to_string(&json!([values, self.queues, categories]))
+        // Runtime queue state isn't part of the configuration revision: finished downloads
+        // leave download queues in the background, so their membership is not a settings edit.
+        let mut queues_for_revision = self.queues.clone();
+        for q in &mut queues_for_revision {
+            q.items.clear();
+        }
+        serde_json::to_string(&json!([values, queues_for_revision, categories]))
             .unwrap_or_default()
             .hash(&mut h);
         json!({ "revision": format!("{:016x}", h.finish()), "values": values, "fields": fields, "queues": queues, "categories": categories,

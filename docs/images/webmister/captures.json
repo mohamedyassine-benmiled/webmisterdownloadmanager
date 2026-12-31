@@ -2,10 +2,10 @@
   "command": "node tools/web/readme-shots.mjs",
   "source_hash_normalization": "UTF-8 text with LF line endings",
   "sources": {
-    "crates/remote/web/index.html": "9011cd0c66a60e056c7b9af15161f7c2b8bd608c00706e182906b3ade0acb47f",
-    "crates/remote/web/app.css": "d968bbf1254e1248be0e614ea0f002123e601083f7601e43d91c7bba5c28748c",
-    "crates/remote/web/app.js": "203dda83313175b20b9969cc2122d8f94e6c8b8d51110a8eebc6facee26153a7",
-    "tools/web/preview.mjs": "5b2a75498d8a6c9309b20bcf12e4708eb9a2cca19ec8baefaa295ba60821ed1d"
+    "crates/remote/web/index.html": "72b07ff3f94d2e644acb59151a9420d7b1e91f18812c0300922b2bf248489f00",
+    "crates/remote/web/app.css": "a593130f0b4242a3eb7f57c2c61cf4350239f8a3780f33ca59dce8d79d072b13",
+    "crates/remote/web/app.js": "2a23848699862921a6c069fc717d1719b6f23048e5e42cfaa5edbbc63260d539",
+    "tools/web/preview.mjs": "66054871264e828d31651855b677fd415a86e5721f413f355e1879185d6be647"
   },
   "captures": [
     {

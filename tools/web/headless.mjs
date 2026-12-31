@@ -116,7 +116,7 @@ try {
   await page.locator('#login-username').fill('owner');
   await page.locator('#login-password').fill(password);
   await page.locator('#login-submit').click();
-  await page.locator('#empty').waitFor({ state: 'visible' });
+  await page.locator('#list-state').waitFor({ state: 'visible' });
   csrf = (await request('v1/auth/session')).csrf;
   const cookie = (await context.cookies()).find((c) => c.name === '__Secure-mdm-session');
   assert.ok(cookie?.httpOnly && cookie.secure && cookie.sameSite === 'Strict');
@@ -132,10 +132,18 @@ try {
   assert.equal(config.values.max_connections, 12);
   const conflict = await context.request.post(base + 'api/v1/manage', { headers: { 'x-csrf-token': csrf }, data: { op: 'settings.save', revision: oldRevision, values: { max_connections: 8 } } });
   assert.equal((await conflict.json()).code, 'configuration-changed-reload');
-  await page.locator('[data-page="settings"]').first().click();
-  await page.locator('[data-setting="capture_opened"]').check();
-  await page.locator('#settings-form [type="submit"]').click();
-  await waitFor(async () => (await page.locator('#settings-result').textContent()).includes('Changes saved'), 'real settings form did not save its schema values');
+  await page.locator('#btn-settings').click();
+  await page.locator('#sidebar [data-section="browser-capture"]').click();
+  const captureToggle = page.locator('[data-setting="capture_opened"]');
+  await captureToggle.waitFor({ state: 'visible' });
+  await captureToggle.uncheck();
+  await page.locator('#settings-save').click();
+  await waitFor(async () => await page.locator('.toast').filter({ hasText: 'Changes saved' }).first().isVisible().catch(() => false), 'real settings form did not save its schema values');
+  config = await request('v1/manage');
+  assert.equal(config.values.capture_opened, false);
+  await captureToggle.check();
+  await page.locator('#settings-save').click();
+  await waitFor(async () => (await request('v1/manage')).values.capture_opened === true, 'real settings form did not save capture_opened back');
   config = await request('v1/manage');
   assert.equal(config.values.capture_opened, true);
   const categoryName = 'Integration files';
@@ -193,11 +201,11 @@ try {
   const reservedName = ['win32', 'darwin'].includes(process.platform) ? 'RESERVED.ZIP' : 'reserved.zip';
   const reserved = await context.request.post(base + 'api/v1/manage', { headers: { 'x-csrf-token': csrf }, data: { op: 'download.move', id: transfer.id, folder: '', name: reservedName } });
   assert.equal((await reserved.json()).code, 'destination-exists', 'canonical and case aliases cannot replace queued download destinations');
-  await page.locator('#close-management').click();
-  await page.locator('[data-page="downloads"]').first().click();
+  await page.locator('#sidebar .side-back').click();
+  await page.locator('#sidebar [data-type="status"][data-id="all"]').click();
   await page.locator('.filename').filter({ hasText: 'headless-test.zip' }).click();
   await page.locator('#detail-tab-files').click();
-  await page.locator('#file-tools summary').filter({ hasText: 'Move or rename' }).click();
+  await page.locator('#file-tools .tool-buttons button').filter({ hasText: 'Move or rename' }).click();
   assert.equal(await page.locator('#move-folder').inputValue(), 'Integration');
   await page.locator('#move-name').fill('renamed-test.bin'); await page.locator('#move-folder').fill('Moved');
   await page.locator('#move-form [type="submit"]').click();
@@ -338,6 +346,7 @@ try {
   const worker = extensionContext.serviceWorkers()[0] || await extensionContext.waitForEvent('serviceworker');
   const popup = await extensionContext.newPage();
   await popup.goto(`chrome-extension://${extensionID}/popup.html`);
+  await popup.locator('#tab-settings').click();
   await popup.locator('#to-remote').check();
   const extensionPairing = await request('v1/devices/pair', { current_password: password });
   await popup.locator('#remote-url').fill(base);
@@ -363,7 +372,8 @@ try {
   await extensionContext.close(); extensionContext = null;
   ok('revoked Chromium extension preserves the browser download and never falls back to a native host');
 
-  await page.locator('[data-page="security"]').first().click();
+  await page.locator('#btn-settings').click();
+  await page.locator('#sidebar [data-section="security"]').click();
   await page.locator('#max-failures').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#max-failures').inputValue(), '5');
   await page.locator('#max-failures').fill('3');
