@@ -955,7 +955,7 @@ try {
   await page.goto(preview.url + '?mode=torrent'); await loaded();
   await rowFor('sample-open-data').locator('.filename').click();
   await page.locator('#details').waitFor({ state: 'visible' });
-  await eventually(async () => (await page.locator('#detail-info').textContent()).includes('Peers'));
+  await eventually(async () => /Peers\s*1(?!\d)/.test(await page.locator('#detail-info').textContent())); // 0 until the details arrive
   const torrentFacts = await page.locator('#detail-info').evaluate((dl) => {
     const names = [...dl.querySelectorAll('dt')].filter((dt) => !dt.hidden).map((dt) => dt.textContent);
     const values = [...dl.querySelectorAll('dd')].filter((dd) => !dd.hidden).map((dd) => dd.textContent);
